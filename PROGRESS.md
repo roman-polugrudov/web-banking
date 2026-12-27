@@ -79,7 +79,7 @@ IP per hour; ends after 24 h. Chat (D141, D142; the windows slide): 30 messages 
 all demo accounts and visitors together; 500 per 24 h for the site; 1,000 characters a message. A chat is kept 7 days after its last message, a visitor's 24 h, a
 demo's until its account ends; at most 20 turns. The assistant's checkpoints (D165): 7 days after their last write, a demo thread's 24 h. Votes (D146): 30 per account per hour. Calls (D201): 20 per account per hour; per 30 days, 22 demo accounts and 25 accounts in all; 1 mail per new call, 30 mails per 24 h for the site (D212), one open call per customer (D210); a mailed link (D205) must be used within 15 minutes, then works in that browser for 60. A transfer's confirmation in the assistant (D170): 5 minutes.
 
-## Requirements (API: the route works as the spec says, and Postman checks its answers for 1b, 2c, 3c and 5b; Test: a test covers it; UI: the E2E checks it in Chrome, or only the parts named)
+## Requirements (API: sent by hand with Postman, empty = not by hand; Postman itself checks the answers of 1b, 2c, 3a and 5b; Test: a test covers it; UI: the E2E checks it in Chrome, or only the parts named)
 
 | Req | What | Endpoint | API | Test | UI |
 |---|---|---|---|---|---|

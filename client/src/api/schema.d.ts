@@ -1388,8 +1388,8 @@ export interface operations {
                 };
             };
             /**
-             * @description Too many failed logins for this email, or from this IP address
-             *     (D10; the per-IP number is set at the phase-2 kickoff)
+             * @description Too many failed logins in 15 minutes: 5 for this email, or 20
+             *     from this IP address (D10)
              */
             429: {
                 headers: {
@@ -1463,7 +1463,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description New access cookie set */
+            /** @description New access and refresh cookies set */
             204: {
                 headers: {
                     "Set-Cookie": components["headers"]["SetAccessCookie"];

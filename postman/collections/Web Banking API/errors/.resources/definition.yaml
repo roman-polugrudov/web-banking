@@ -13,13 +13,16 @@ description: |
   email (D67), so the runner cannot create them. D98: the server makes
   two dev seed users at start (seed env vars set, `NODE_ENV` not
   production). Pass them to the run, from the repo's root:
-  `postman collection run "postman/collections/Web Banking API" -i "Error cases"
-  --env-var seedEmail=... --env-var seedPassword=... --env-var
-  seedReceiverEmail=...` (and `--env-var baseUrl=...` for another server). The login request
+
+  `postman collection run "postman/collections/Web Banking API" -i "Error cases" --env-var seedPassword=...`
+
+  Add `--env-var seedEmail=... --env-var seedReceiverEmail=...` when the
+  seed users have other addresses, and `--env-var baseUrl=...` for another
+  server. The login request
   in this folder (POST /auth/login) puts the seed account's access
   cookie in the run's cookie jar (cookies only, D5).
 
-  The values are empty in the collection on purpose: no account or
+  The password is empty in the collection on purpose: no account or
   password is kept in a file. The CLI does not resolve variables kept
   on a folder, so they live in the collection's own variables.
 order: 9000

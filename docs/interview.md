@@ -2223,7 +2223,7 @@ questions an interviewer would ask about it, with the answer.
 
 ## `docs/old-text`: the documents say what the code does (WB-66, phase 13, 2026-12-27)
 
-- **What:** the API spec and the diagrams still spoke of three decisions as open, months after they were made. They now give the answer: the access token lives 15 minutes, the refresh token 7 days and works once, and log-out deletes its record.
+- **What:** the API spec and the diagrams still spoke of three decisions as open, weeks after they were made. They now give the answer: the access token lives 15 minutes, the refresh token 7 days and works once, and log-out deletes its record.
 - **"Why does old text matter?"** The client's types are generated from the spec, and the next reader builds from it. A sentence such as "if D32 rotates it" makes them guess.
 - **"What does Postman check?"** Nine requests with 16 checks: four error cases, a demo account that pays a real one, the health route and the demo login. All pass against the local server. The other requests are examples to send by hand, and the collection now says so.
 - **"Why not everything in Postman?"** The server's own tests cover every route on each pull request. Postman is for trying the API by hand.

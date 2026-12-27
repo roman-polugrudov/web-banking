@@ -1,7 +1,8 @@
 $kind: http-request
 description: |
   Setup for the next request (D125): its cookies replace the seed
-  account's. It is not an error case.
+  account's. The jar is emptied first: were this login refused (429, 20 an
+  hour), the next request would else pay from the seed account.
 url: "{{baseUrl}}/auth/demo"
 method: POST
 headers:
@@ -10,6 +11,11 @@ body:
   type: text
   content: ""
 scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+      // the URL still says {{baseUrl}} here; resolve it, or nothing matches
+      pm.cookies.jar().clear(pm.variables.replaceIn(pm.request.url.toString()), function () {});
   - type: afterResponse
     language: text/javascript
     code: |-

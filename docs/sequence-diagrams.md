@@ -115,10 +115,10 @@ sequenceDiagram
     alt a field breaks the schema
         A-->>B: 400 VALIDATION_FAILED
     else valid body
-        A->>D: count failed logins for this email in the last 15 minutes
-        alt 5 failures already (D10)
+        A->>D: count failed logins from this IP address and for this email in the last 15 minutes
+        alt 20 from this IP address, or 5 for this email, already (D10)
             A-->>B: 429 TOO_MANY_ATTEMPTS, Retry-After
-        else fewer than 5 failures
+        else fewer
             A->>D: find the user, compare the password hash
             alt unknown email or wrong password (4b)
                 A->>D: record a failed login
@@ -189,7 +189,7 @@ sequenceDiagram
 ## 4. Transfer and its notice
 
 Rows 5a-5c, 3c. Two people: the sender and the receiver. The checks run in
-the server's order: the first three before the one unit, the rest inside it.
+the server's order: the first four before the one unit, the rest inside it.
 
 ```mermaid
 sequenceDiagram

@@ -277,8 +277,8 @@ paths:
                 message: Verify your email first.
         '429':
           description: |
-            Too many failed logins for this email, or from this IP address
-            (D10; the per-IP number is set at the phase-2 kickoff)
+            Too many failed logins in 15 minutes: 5 for this email, or 20
+            from this IP address (D10)
           headers:
             Retry-After:
               $ref: '#/components/headers/RetryAfter'
@@ -352,7 +352,7 @@ paths:
         - refreshCookie: []
       responses:
         '204':
-          description: New access cookie set
+          description: New access and refresh cookies set
           headers:
             Set-Cookie:
               $ref: '#/components/headers/SetAccessCookie'
