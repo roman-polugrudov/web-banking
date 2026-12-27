@@ -331,7 +331,8 @@ local E2E and the page tests; K2 ★, D217):
   number and start; their layout was looked at in Chrome, both themes; an answer
   past the server's 20 turns shows no thumbs. Two votes at once both
   answer with one time (WB-235)
-- [ ] WB-84's item 6: page tests get 20 s; in the open PR #375 (D220)
+- [x] (2026-12-27, `vitest.pages.config.ts`) WB-84's item 6: page tests get
+  20 s (D220)
 - [x] (2026-12-27, the type check; `errors.test.ts`) `errors.ts` keys
   `BANNER_TEXT` by the spec's error-code union, so a new spec code is a
   compile error (WB-77)
