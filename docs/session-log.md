@@ -150,3 +150,4 @@ week's extract before it counts. Older rows stay as written.
 | 2026-12-27 | Phase 13: `fix/chat-lost-connection` (D218), step 10 of plan 317 | compared the saved chat with the screen of now, not of the send, so a question could go twice (the reviewer found it) | seven red page tests first, vitest |
 | 2026-12-27 | Phase 13: `fix/chat-votes` (WB-162, WB-235), step 11 of plan 317 | my test of 2026-12-27 pinned the earlier time in the database but not the times the replies carry | red tests first, Playwright screenshots of both themes |
 | 2026-12-27 | Phase 13: `fix/theme-leftovers` (WB-84), step 12 of plan 317 | nothing | red tests first, vitest |
+| 2026-12-27 | Phase 13: `fix/error-texts` (WB-77, D219), step 13 of plan 317 | three error codes had fallen back to the 500 text, unnoticed | the TypeScript compiler as the check; one planted break |

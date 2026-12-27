@@ -316,8 +316,8 @@ local E2E and the page tests; K2 ★, D217):
   answer shows neither; a logged-in resend then gets a 409
   while the assistant is on. Known limit: a visitor's first lost answer
   took its cookie with it, so that chat is not found again
-- [ ] (D219) The error page when the API is down: Log in and Sign up
-  links beside Retry
+- [x] (2026-12-27, `RequireLogin.test.tsx`) (D219) The error page when the
+  API is down: Log in and Sign up links under Retry
 - [x] (2026-12-27, `Y2kCalm.test.tsx`, `themes.test.ts`,
   `ThemeMode.test.tsx`) The phase-5 audit's leftovers (WB-84): `?theme=`
   wins and is not saved (4a); under
@@ -331,8 +331,9 @@ local E2E and the page tests; K2 ★, D217):
   past the server's 20 turns shows no thumbs. Two votes at once both
   answer with one time (WB-235)
 - [ ] WB-84's item 6: page tests get 20 s; in the open PR #375 (D220)
-- [ ] `errors.ts` keys `BANNER_TEXT` by the spec's error-code union, so
-  a new spec code is a compile error (WB-77)
+- [x] (2026-12-27, the type check; `errors.test.ts`) `errors.ts` keys
+  `BANNER_TEXT` by the spec's error-code union, so a new spec code is a
+  compile error (WB-77)
 - [ ] E2E for what phases 7-11 add to the pages, on fakes only (K2),
   never the real Anthropic, Langfuse or JaaS. The fake LLM returns each
   `kind` and a 503, so the panel's states are covered (D138), logged in

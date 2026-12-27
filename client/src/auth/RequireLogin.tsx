@@ -3,8 +3,8 @@
 // 200 shows the page; a failed refresh (SessionEnded) goes to Login with
 // "Log in again.", or the demo text when the page held a demo (WB-126),
 // or to `whenOut` (the front door's plain Login); any other error shows
-// the 500 banner with Retry.
-import { Alert, Button, LinearProgress } from '@mui/material';
+// the 500 banner with Retry, Log in and Sign up (D219).
+import { Alert, Box, Button, LinearProgress } from '@mui/material';
 import {
   createContext,
   type ReactNode,
@@ -13,7 +13,7 @@ import {
   useEffect,
   useState,
 } from 'react';
-import { Navigate } from 'react-router';
+import { Link, Navigate } from 'react-router';
 import { bannerText } from '../api/errors';
 import { SessionEnded, api } from '../api/http';
 import type { components } from '../api/schema';
@@ -117,6 +117,17 @@ export function RequireLogin(props: {
         >
           {bannerText('INTERNAL_ERROR')}
         </Alert>
+        {/* D219: nobody knows yet who this is. A new visitor has nothing to
+            retry, and Login works even while /account fails. Filled: there is
+            no card here, and Y2K's page is as dark as its link colour. */}
+        <Box sx={{ display: 'flex', gap: 1, mt: 2 }}>
+          <Button component={Link} to="/login" variant="contained">
+            Log in
+          </Button>
+          <Button component={Link} to="/signup" variant="contained">
+            Sign up
+          </Button>
+        </Box>
       </AppLayout>
     );
   return (

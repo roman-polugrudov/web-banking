@@ -2199,3 +2199,9 @@ questions an interviewer would ask about it, with the answer.
 - **"What happened to the keyboard?"** Closing an ad removes its [X], the very button that had the focus. The browser then forgets the place, and Tab can start again from the top. A small hidden marker stays where the ad was and takes the focus.
 - **"How do you know the colours are readable?"** A test computes the contrast. The old green had 2.8 to 1 on the grey card and the old red 2.2; the accessibility rule (WCAG AA) asks for 4.5.
 - **"How do you test that nothing new moves?"** The test reads the source files, finds each CSS animation, and checks that a "reduce motion" guard stands around it. It also removes the guards from a copy and expects to fail, so the check is checked. It can't see a timer; the ads' timers have their own tests.
+## `fix/error-texts`: every error code has words, and the error page a way out (WB-77, D219, 2026-12-27)
+
+- **What:** the list of error texts is now typed by the codes in the API spec. If the spec gets a new code, the build stops until someone writes its text.
+- **"Did it find something?"** Yes, at once: three codes had no text. Someone who met one read "Something went wrong on our side", with no word on what to do next. They are rare: only a bug in our page or a copy of it on another address gets them.
+- **"Why not a test?"** A test checks the codes someone thought of. The type comes from the generated spec, so it can't forget one.
+- **"What changed on the error page?"** When the server is down, the page can't know who you are. It showed only Retry and Log out, so a new visitor was stuck. Now Log in and Sign up are there too.
