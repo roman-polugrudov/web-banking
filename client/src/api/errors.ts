@@ -43,7 +43,7 @@ const BANNER_TEXT: Record<ErrorCode, string> = {
   INSUFFICIENT_FUNDS: 'The amount is more than your balance.',
   RECEIVER_NOT_FOUND: 'No verified account has that email.',
   SELF_TRANSFER: 'You cannot send money to yourself.',
-  IDEMPOTENCY_KEY_REUSED: 'This transfer was already tried with other details. Check your transactions, then start a new one.',
+  IDEMPOTENCY_KEY_REUSED: 'A transfer was already sent with other details. Check your transactions, then start a new one.',
   DEMO_RECEIVER_ONLY: `A demo account can send only to a demo account, such as ${DEMO_RECEIVER}.`,
   TOO_MANY_MESSAGES: 'Too many messages were sent. Try again later.',
   TOO_MANY_VOTES: 'Too many votes. Try again later.',

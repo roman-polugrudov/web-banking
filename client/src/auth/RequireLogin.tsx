@@ -118,12 +118,13 @@ export function RequireLogin(props: {
           {bannerText('INTERNAL_ERROR')}
         </Alert>
         {/* D219: nobody knows yet who this is. A new visitor has nothing to
-            retry, and Login works even while /account fails. */}
+            retry, and Login works even while /account fails. Filled: there is
+            no card here, and Y2K's page is as dark as its link colour. */}
         <Box sx={{ display: 'flex', gap: 1, mt: 2 }}>
-          <Button component={Link} to="/login" variant="outlined">
+          <Button component={Link} to="/login" variant="contained">
             Log in
           </Button>
-          <Button component={Link} to="/signup" variant="outlined">
+          <Button component={Link} to="/signup" variant="contained">
             Sign up
           </Button>
         </Box>

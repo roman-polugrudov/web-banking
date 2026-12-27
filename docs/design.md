@@ -77,7 +77,7 @@ One board per response: two codes never share a board.
 | Join a support call | D209 | `POST /calls/invited/end` | 500, or no answer | INTERNAL_ERROR | The customer was not told that you hung up, and the call is still open. | client | banner with Retry; a 404 shows the call as closed, or, when this page had not joined it, "This browser has no open call to close." |
 | none | 3a | `GET /account` | 401 | NOT_LOGGED_IN | You are not logged in. | spec | no board: the client calls refresh, then retries once |
 | none | 5a | `POST /transfers` | 401 | NOT_LOGGED_IN | You are not logged in. | spec | no board: refresh, retry once; a failed refresh shows Login's INVALID_REFRESH board |
-| none | 5a | `POST /transfers` | 422 | IDEMPOTENCY_KEY_REUSED | This transfer was already tried with other details. Check your transactions, then start a new one. | client | no board: the client makes a new key per transfer and reuses it only on Retry of the same body, so only a client bug gets it (D64) |
+| none | 5a | `POST /transfers` | 422 | IDEMPOTENCY_KEY_REUSED | A transfer was already sent with other details. Check your transactions, then start a new one. | client | no board: the client makes a new key per transfer and reuses it only on Retry of the same body, so only a client bug gets it (D64) |
 | none | - | any unknown route | 404 | NOT_FOUND | (no spec example) | spec | no board: only an unknown API route answers it |
 | none | - | any POST | 403 | FOREIGN_ORIGIN | This page can't do that. Open the bank at the bank's own address. | client | no board: only a page on another origin gets it; the app runs on `APP_ORIGIN` (D7) |
 
@@ -124,7 +124,7 @@ Dashboard's list and the chat.
 |---|---|---|---|---|
 | Registration | 15 | button disabled, spinner, fields disabled | none: a form | 10, section 1 |
 | Login | 10 | button disabled, spinner | none: a form | 5, plus 3 signed-out banners |
-| Dashboard | 4 | skeleton bars for the balance and the rows | "No transactions yet" | 1: 500 with Retry |
+| Dashboard | 4 | skeleton bars for the balance and the rows | "No transactions yet" | 1: 500 with Retry, Log in and Sign up (D219) |
 | Transfer | 8 | Send disabled, spinner | none: a form | 6, plus success |
 | Talk to support (phase 11) | none (low) | the button disabled, spinner; off too until a topic is picked | none: a form | none: banners, section 1 |
 | Join a support call (phase 11) | none (low) | Join disabled, spinner | "This link is incomplete." with no code in the address | none: banners, section 1 |
