@@ -35,7 +35,8 @@ Nodemailer in dev (D3, D67), Resend's HTTPS API when deployed (D112).
   on port 3000; it reads `server/.env` (D70, keys in `server/env.example`)
   and prints an Ethereal preview link per passcode mail (D67).
 - `gh pr checks <number> --watch` - waits for the pull request's checks;
-  `CI / checks` and `gitleaks / scan` must both pass before a merge.
+  `checks`, `pages`, `browser` (all CI) and `gitleaks / scan` must pass
+  before a merge.
 
 ## Rules for code
 

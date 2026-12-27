@@ -113,7 +113,7 @@ describe('Registration, step 2', () => {
     expect((wait as HTMLButtonElement).disabled).toBe(true);
     expect(screen.getByText('Wait a minute before asking for a new passcode.')).toBeTruthy();
     expect(body(calls[0])).toEqual({ email: EMAIL });
-    await vi.waitFor(() => expect(vi.getTimerCount()).toBe(1)); // interval set
+    await vi.waitFor(() => expect(vi.getTimerCount()).toBe(1), 5_000); // interval set
     act(() => vi.advanceTimersByTime(1000));
     expect(screen.getByRole('button', { name: 'Send a new passcode (41 s)' })).toBeTruthy();
     act(() => vi.advanceTimersByTime(41_000));

@@ -502,7 +502,7 @@ check in section 5 cover classic only.
   its own name; only a press changes anything (no timer, nothing new
   moves), and a banner or skyscraper you press stops rotating until its
   [X]. Tests:
-  `gags.test.ts` (CI), `Y2kAds.test.tsx` (by hand).
+  `gags.test.ts`, `Y2kAds.test.tsx` (both in CI, D220).
 
 | Ad (where it opens) | Behaviour |
 |---|---|
@@ -519,7 +519,7 @@ check in section 5 cover classic only.
   catch, which names the red flag ("A real bank never asks you to verify
   from a pop-up."); the [X] closes it. Limits: obvious parody, no field,
   no link, no real bank, brand or domain name, and nothing new moves
-  (`scams.test.ts` in CI, `Y2kSponsored.test.tsx` by hand).
+  (`scams.test.ts`, `Y2kSponsored.test.tsx`).
 
 - **Ads inside the pages** (`Y2kSponsored.tsx`, copy in `sponsors.ts`):
   a "presented by SYNERGEX(TM)!!!" line under the brand; a

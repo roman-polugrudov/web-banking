@@ -2233,4 +2233,6 @@ questions an interviewer would ask about it, with the answer.
 - **"Why three jobs, not one?"** They don't depend on each other. Side by side, a pull request waits for the slowest one, not for the sum.
 - **"Are there secrets in it?"** None. The browser tests use a throwaway database and stand-ins for every outside service, so a stranger's pull request can read nothing.
 - **"Why did you give the waits more time?"** Under load, 4 of 155 page tests failed once and then passed unchanged. The likely cause is a 1-second wait limit. It is now 5 seconds; a page that is ready still passes at once.
+- **"How do you know the new jobs catch anything?"** I broke two lines on a throwaway branch: the call page sent a wrong code, and a transfer moved one agora too much. The page job caught the first, the browser job the second.
+- **"What did the review find?"** A forgotten `test.only` would have skipped five of six browser tests and stayed green. In CI, Playwright now refuses it.
 - **"What is the cost?"** The live site deploys only after all checks pass on `main`, so a flaky browser test would hold up a deploy.

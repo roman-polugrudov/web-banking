@@ -4,4 +4,5 @@
 // once when the page is ready, so a passing test is no slower.
 import { configure } from '@testing-library/react';
 
+// `vi.waitFor` has no such setting: each call passes its own 5_000.
 configure({ asyncUtilTimeout: 5_000 });

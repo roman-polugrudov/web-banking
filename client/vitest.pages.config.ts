@@ -11,5 +11,6 @@ export default defineConfig({
     setupFiles: ['./vitest.pages.setup.ts'],
     // Not Vitest's 5 s: a busy machine passes it with nothing wrong (WB-84).
     testTimeout: 20_000,
+    expect: { poll: { timeout: 5_000 } }, // as in the setup file
   },
 });

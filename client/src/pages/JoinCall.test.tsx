@@ -31,7 +31,7 @@ function open(link: string, answers: Answer[]) {
 async function joined(answers: Answer[]) {
   const calls = open('/call#example-code', [CALL, ...answers]);
   press('Join');
-  await vi.waitFor(() => expect(jitsi.opened).toHaveLength(1));
+  await vi.waitFor(() => expect(jitsi.opened).toHaveLength(1), 5_000);
   return calls;
 }
 const hangUp = () => act(() => jitsi.opened[0]?.fire.readyToClose?.());
@@ -42,7 +42,7 @@ describe('Join a support call', () => {
     const calls = open('/call#example-code', [CALL]);
     expect(calls).toHaveLength(0); // a mail scanner must not use the code up
     press('Join');
-    await vi.waitFor(() => expect(jitsi.opened).toHaveLength(1));
+    await vi.waitFor(() => expect(jitsi.opened).toHaveLength(1), 5_000);
     expect(calls[0]?.url).toBe('/api/calls/invited');
     expect(body(calls[0])).toEqual({ code: 'example-code' });
     expect(jitsi.opened[0]?.options).toMatchObject({ roomName: 'app/room1', jwt: 'a.b.c' });
@@ -103,7 +103,7 @@ describe('Join a support call', () => {
     press('Join');
     expect(await screen.findByText('The call screen did not load.')).toBeTruthy();
     press('Join');
-    await vi.waitFor(() => expect(calls).toHaveLength(2)); // a new token
+    await vi.waitFor(() => expect(calls).toHaveLength(2), 5_000); // a new token
   });
 
   it('no answer: Join says so, and a hang-up is never called done', async () => {
