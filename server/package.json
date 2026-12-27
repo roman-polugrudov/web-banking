@@ -9,9 +9,12 @@
     "build": "tsc -p tsconfig.build.json",
     "start": "node --env-file=.env dist/src/server.js",
     "test": "sh ../scripts/halves.sh 2600M jest",
+    "mutate": "sh ../scripts/heavy.sh 2600M stryker run stryker.config.js",
     "typecheck": "tsc --noEmit -p tsconfig.build.json && tsc --noEmit -p tsconfig.json"
   },
   "devDependencies": {
+    "@stryker-mutator/core": "10.2.0",
+    "@stryker-mutator/jest-runner": "10.2.0",
     "@types/cors": "2.8.19",
     "@types/express": "5.0.6",
     "@types/jest": "30.0.0",
