@@ -19,13 +19,19 @@ const balanceOf = async (email: string) => (await store.getAccount(email))?.bala
 const cap = (email: string) => counted(`chat:account:${email}`);
 
 describe('the answer to a transfer card', () => {
-  it("a yes pays once: Claude's words, our outcome; then the card is gone", async () => {
+  it("a yes pays once: Claude's words, our outcome; a repeat gets the outcome again (D215)", async () => {
     const { answer } = await carded('kim@example.com');
     const sent = { transfer: { status: 'sent' } };
     expect(await answer(true)).toEqual({ id: expect.any(String), kind: 'answered', answer: 'ok', votable: false, ...sent });
     expect(await balanceOf('kim@example.com')).toBe(100_000 - 1050);
-    await expect(answer(true)).rejects.toMatchObject({ status: 404, code: 'CONFIRMATION_NOT_FOUND' });
-    expect(await cap('kim@example.com')).toBe(2); // the card and the yes; a 404 counts nothing
+    const words = 'Sent ₪10.50 to dov@example.com.';
+    const again = { id: expect.any(String), kind: 'answered', votable: false, ...sent };
+    expect(await answer(true)).toEqual({ ...again, answer: words });
+    // A no now changes nothing, and says why.
+    expect(await answer(false)).toMatchObject({ ...again, answer: expect.stringMatching(/already sent/) });
+    expect(await balanceOf('kim@example.com')).toBe(100_000 - 1050);
+    // The card and the yes; the repeats count, call and save nothing.
+    expect(await cap('kim@example.com')).toBe(2);
     const turns = ((await chatOf('kim@example.com'))?.turns ?? []).slice(2);
     expect(turns.map((t) => [t.content, t.transfer?.status])).toEqual([['Yes, send it.', undefined], ['ok', 'sent']]);
   });
@@ -38,8 +44,9 @@ describe('the answer to a transfer card', () => {
     const { answer } = await carded(email);
     clock.advance(wait);
     expect(await answer(confirm)).toMatchObject({ kind: 'answered', transfer: { status } });
+    // A yes to a settled card never pays: it reads how the card ended.
+    expect(await answer(true)).toMatchObject({ transfer: { status } });
     expect(await balanceOf(email)).toBe(100_000);
-    await expect(answer(confirm)).rejects.toMatchObject({ status: 404 }); // settled: gone
   });
 
   it("another card's id is a 404 that counts nothing; the card still waits", async () => {
@@ -90,6 +97,8 @@ describe('the answer to a transfer card', () => {
     const { answer, ask, assistant, asker } = await carded('oli@example.com', [], model);
     expect(await answer(false)).toMatchObject({ transfer: { status: 'cancelled' } });
     const { confirmation } = await ask('Send it after all.');
+    // The first card stays the last one settled while the second waits.
+    expect(await answer(true)).toMatchObject({ transfer: { status: 'cancelled' } });
     const confirmationId = String(confirmation?.confirmationId);
     const reply = (confirm: boolean) => answerCard({ store }, assistant, asker, 'oli@example.com', { confirmationId, confirm });
     const commit = store.transfer.bind(store);
@@ -101,6 +110,8 @@ describe('the answer to a transfer card', () => {
     expect(logged()).toEqual(['Assistant: the run failed: Error']); // never 'died after the commit'
     expect(await balanceOf('oli@example.com')).toBe(100_000 - 1050);
     expect(await reply(false)).toMatchObject({ transfer: { status: 'sent' } }); // the key's replay
+    // Only the last card settled is told again: the first is gone now.
+    await expect(answer(true)).rejects.toMatchObject({ status: 404, code: 'CONFIRMATION_NOT_FOUND' });
     expect(await balanceOf('oli@example.com')).toBe(100_000 - 1050);
   });
 });
