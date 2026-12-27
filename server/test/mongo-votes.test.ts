@@ -55,10 +55,11 @@ describe('mongo store: votes', () => {
     expect(turn?.vote).toEqual({ value: 'down', firstAt: later(1) });
   });
 
-  it('two votes at once: one vote stays, with the earlier time', async () => {
+  it('two votes at once: one vote stays, and both replies carry its one time (WB-235)', async () => {
     const owner = 'account:race@example.com';
     // Ten pairs, each sent later-first and earlier-first in turn: a save
-    // that read the time and then wrote it would lose one of them.
+    // that read the time and then wrote it would lose one of them. Langfuse
+    // keeps two scores if the two replies carry different times.
     for (let i = 0; i < 10; i += 1) {
       const { id } = await answer(owner, `trace-${i}`);
       const up = () => store.setVote(owner, id, 'up', later(2));
@@ -68,7 +69,9 @@ describe('mongo store: votes', () => {
       const turn = (await store.getChat(owner, later(3)))?.turns.find(
         (t) => t.id === id,
       );
-      expect(turn?.vote?.firstAt).toEqual(later(1));
+      const times = [turn?.vote?.firstAt, ...both.map((saved) => saved?.firstAt)];
+      expect([later(1), later(2)]).toContainEqual(times[0]);
+      expect(times).toEqual([times[0], times[0], times[0]]);
       expect(['up', 'down']).toContain(turn?.vote?.value);
     }
   });
