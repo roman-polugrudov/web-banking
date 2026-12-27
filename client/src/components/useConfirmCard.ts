@@ -78,7 +78,7 @@ export function useConfirmCard(panel: Panel) {
   /** A message went through: it settled any waiting card (D177), and may
    * have proposed a new one. A failed message left the card waiting, so
    * this never runs for one. */
-  function afterMessage(reply: ChatAnswer) {
+  function afterMessage(reply: Pick<ChatAnswer, 'confirmation' | 'transfer'>) {
     setCard(reply.confirmation ?? null);
     if (reply.transfer?.status === 'sent') panel.onSent(); // the card's earlier yes had paid
   }

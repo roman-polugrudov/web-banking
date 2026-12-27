@@ -147,3 +147,4 @@ week's extract before it counts. Older rows stay as written.
 | 2026-12-27 | Phase 12: `fix/paid-card-sent` (D214, WB-210), tests first | nothing | the red test, two reviewer agents |
 | 2026-12-27 | Phase 12: `fix/repeated-yes` (D215, WB-211), spec and tests first | nothing | the red tests, two reviewer agents |
 | 2026-12-27 | Phase 13: `test/e2e-fakes` (D217), step 8 of plan 317 | my chat test typed before the login had finished, then expected shekels from a tool that answers in agorot | Playwright on the installed Chrome |
+| 2026-12-27 | Phase 13: `fix/chat-lost-connection` (D218), step 10 of plan 317 | nothing | seven red page tests first, vitest |

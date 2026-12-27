@@ -2174,3 +2174,12 @@ questions an interviewer would ask about it, with the answer.
 - **"Why not a test switch in the server?"** Someone could turn it on in production. The fakes live in the tests' folder, and the server's start file can't reach them.
 - **"What is the cost?"** The start steps exist twice, in `server.ts` and `start-api.mjs`. A mistake only in `server.ts` is not caught here.
 - **"What did it add at once?"** Sign-up is now tested to its end: a wrong passcode is refused, the mailed one opens the account.
+
+## `fix/chat-lost-connection`: a chat message whose answer never came (D218, 2026-12-27)
+
+- **What:** when the connection drops, the chat page can't know if the server saved the question. It now reads the saved chat first, and sends the question again only if it isn't there.
+- **"Why not just retry?"** The first try may have worked, and only its answer was lost. A blind retry asks twice, and uses up one more message of the limit.
+- **"When does it clear the box?"** Only when the saved question equals the typed one, word for word. The server hides emails and codes in its copy, so those don't match: the page shows the chat, keeps the text, and says "Your message may already be answered above".
+- **"What about a lost transfer card?"** The card comes only with the answer, never with the saved chat. So the text stays in the box, and sending it again brings a new card. No money moves without a yes.
+- **"Which errors count as lost?"** No answer at all, or a 500 with no known code. A 429 or 503 says clearly that nothing was saved.
+- **"What is still open?"** A visitor who sends again while the first answer is still being made can get two answers. It costs one message, never money.
