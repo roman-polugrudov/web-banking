@@ -1158,6 +1158,11 @@ components:
           minimum: 0
           description: From `POST /calls` only, and only while support has not joined, the seconds until the call ends unanswered. If support is not in the room a minute after that (they may be on their way in), the page leaves the call and says so; if the customer had left the screen, it says only that the call may be over
           example: 900
+        rejoinWithinSeconds:
+          type: integer
+          minimum: 0
+          description: From `POST /calls` only, and only once support has joined, the seconds until nobody can join this call any more (60 minutes after support first joined). A customer who comes back may find support gone. If support is not in the room a minute after that, the page leaves the call and offers a new one; a talk that is still going is not cut off
+          example: 2400
         appId:
           type: string
           description: Our JaaS account's id; public

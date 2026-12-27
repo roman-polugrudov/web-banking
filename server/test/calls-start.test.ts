@@ -123,8 +123,12 @@ describe('POST /api/calls', () => {
     expect(res.status).toBe(201);
     const again = await postCall(app, customer.cookie, topic);
     expect(again.body.callId).toBe(res.body.callId);
-    // Support is in: there is no limit to answer in any more.
+    // Support is in: no limit to answer in any more, only the 60 minutes
+    // in which either side can come back.
     expect(again.body).not.toHaveProperty('answerWithinSeconds');
+    expect(again.body.rejoinWithinSeconds).toBe(3600);
+    clock.advance(59 * 60 * 1000);
+    expect((await postCall(app, customer.cookie, topic)).body).toMatchObject({ callId: res.body.callId, rejoinWithinSeconds: 60 });
   });
 
   it('support hangs up while the customer returns: a new call, not the closed one', async () => {

@@ -45,8 +45,8 @@ async function inCall(answers: Answer[] = []) {
 
 const wait = (seconds: number) => act(() => vi.advanceTimersByTimeAsync(seconds * 1000));
 /** Runs `steps` in a second call, opened under fake timers. */
-async function timed(steps: () => Promise<void>) {
-  await inCall([CALL]);
+async function timed(steps: () => Promise<void>, second: Answer = CALL) {
+  await inCall([second]);
   vi.useFakeTimers();
   try {
     fireEvent.click(screen.getByRole('button', { name: 'Leave the call' }));
@@ -138,5 +138,29 @@ describe('The end of a call with support', () => {
       await wait(5000);
       expect(jitsi.opened[1]?.disposed).toBe(false);
     });
+  });
+
+  // Support joined before, dropped, and may never come back (WB-231).
+  const { answerWithinSeconds: _, ...open60 } = CALL.body as Record<string, unknown>;
+  const RETURN: Answer = { status: 201, body: { ...open60, rejoinWithinSeconds: 600 } };
+
+  it('a return to a call that support left: it ends when support can no longer come back', async () => {
+    await timed(async () => {
+      await wait(659);
+      expect(jitsi.opened[1]?.disposed).toBe(false);
+      await wait(1);
+      expect(jitsi.opened[1]?.disposed).toBe(true);
+      expect(screen.getByText(/Support can't come back to this call/)).toBeTruthy();
+      expect(screen.queryByText(/Nobody could answer/)).toBeNull(); // somebody did
+      expect(button().disabled).toBe(false); // a new call, the same topic
+    }, RETURN);
+  });
+
+  it('support is still in the room: the talk goes on past that time', async () => {
+    await timed(async () => {
+      act(() => jitsi.opened[1]?.fire.participantJoined?.({ displayName: 'Support' }));
+      await wait(5000);
+      expect(jitsi.opened[1]?.disposed).toBe(false);
+    }, RETURN);
   });
 });
