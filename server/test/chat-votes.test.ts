@@ -54,7 +54,7 @@ async function answered(app: Express) {
 }
 
 describe('POST /api/chat/votes', () => {
-  it('204: saved and scored; a change keeps the first time', async () => {
+  it('204: saved and scored, or only saved with chat and tracing off; a change keeps the first time', async () => {
     const { app, clock, scores } = await voteApp();
     const { cookie, answerId } = await answered(app);
     const first = clock.now();
@@ -73,6 +73,20 @@ describe('POST /api/chat/votes', () => {
       votable: true,
     });
     expect(JSON.stringify(chat.body)).not.toContain('trace-1');
+
+    // Later the chat and the tracing are both off: an answer traced before
+    // still takes a vote, which is saved with no score to send.
+    const off = await buildApp();
+    const { email, cookie: login } = await demoLogin(off.app);
+    const old = await off.store.addToChat(
+      `account:${email}`,
+      { question: 'q', answer: 'a', kind: 'answered', traceId: 'trace-2' },
+      off.clock.now(),
+      new Date(off.clock.now().getTime() + 60_000),
+    );
+    await postVote(off.app, login, { answerId: old.id, vote: 'up' }).expect(204);
+    const kept = await request(off.app).get('/api/chat').set('Cookie', login);
+    expect(kept.body.turns[1]).toMatchObject({ id: old.id, vote: 'up' });
   });
 
   it('400 VALIDATION_FAILED for a vote that is not up or down', async () => {

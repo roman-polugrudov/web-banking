@@ -33,7 +33,8 @@ afterEach(() => {
 
 describe('POST /api/chat/visitor', () => {
   it('200: the cookie alone finds the chat; each answer renews it', async () => {
-    const llm = new FakeLlm();
+    // Traced, as on the live site, so only the owner check says "no vote".
+    const llm = new FakeLlm([{ traceId: 'trace-1' }]);
     const { app, store, clock } = await chatApp(llm, {
       ...PROXY,
       secureCookies: true,
@@ -44,8 +45,12 @@ describe('POST /api/chat/visitor', () => {
       id: expect.any(String),
       kind: 'answered',
       answer: 'A passcode is valid for 5 minutes.',
-      votable: false, // no trace from the fake model; a visitor never votes
+      votable: false, // traced, but a visitor never votes (D145)
     });
+    const reload = await request(app)
+      .get('/api/chat/visitor')
+      .set('Cookie', visitor(first));
+    expect(reload.body.turns[1]).toMatchObject({ votable: false });
     const [line] = setCookieLines(first);
     for (const part of [
       /^chat_visitor=[\w-]{43};/, // as long as 32 bytes in base64url

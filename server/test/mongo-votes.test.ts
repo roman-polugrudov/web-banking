@@ -55,6 +55,24 @@ describe('mongo store: votes', () => {
     expect(turn?.vote).toEqual({ value: 'down', firstAt: later(1) });
   });
 
+  it('two votes at once: one vote stays, with the earlier time', async () => {
+    const owner = 'account:race@example.com';
+    // Ten pairs, each sent later-first and earlier-first in turn: a save
+    // that read the time and then wrote it would lose one of them.
+    for (let i = 0; i < 10; i += 1) {
+      const { id } = await answer(owner, `trace-${i}`);
+      const up = () => store.setVote(owner, id, 'up', later(2));
+      const down = () => store.setVote(owner, id, 'down', later(1));
+      const both = await Promise.all(i % 2 ? [up(), down()] : [down(), up()]);
+      expect(both.every((saved) => saved?.traceId === `trace-${i}`)).toBe(true);
+      const turn = (await store.getChat(owner, later(3)))?.turns.find(
+        (t) => t.id === id,
+      );
+      expect(turn?.vote?.firstAt).toEqual(later(1));
+      expect(['up', 'down']).toContain(turn?.vote?.value);
+    }
+  });
+
   it("only in the caller's own chat: another owner's answer takes no vote", async () => {
     const { id } = await answer('account:a@example.com', 'trace-a');
     expect(
