@@ -12,7 +12,9 @@ export const balanceOn = (page: Page) => page.getByText(/^₪[\d,]+\.\d{2}$/);
  * the tests must not touch 8x8, Anthropic or Langfuse (D217). */
 export async function localPage(browser: Browser): Promise<Page> {
   const context = await browser.newContext();
-  await context.route(({ hostname }) => hostname !== 'localhost', (route) => route.abort());
+  const outside = ({ hostname }: URL) => hostname !== 'localhost';
+  await context.route(outside, (route) => route.abort());
+  await context.routeWebSocket(outside, (socket) => socket.close()); // `route` doesn't see these
   return context.newPage();
 }
 
