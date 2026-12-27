@@ -1,0 +1,24 @@
+$kind: http-request
+description: |
+  D125. Makes a verified account for 24 hours and logs it in. At most 20
+  calls per IP address per hour.
+url: "{{baseUrl}}/auth/demo"
+method: POST
+headers:
+  Accept: application/json
+body:
+  type: text
+  content: ""
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("status is 200", function () {
+        pm.response.to.have.status(200);
+      });
+      pm.test("a new demo account, logged in by cookies", function () {
+        pm.expect(pm.response.json().email).to.match(/^demo-[0-9a-f]{16}@example\.com$/);
+        pm.expect(pm.response.headers.filter((h) => h.key.toLowerCase() === "set-cookie")).to.have.length(2);
+      });
+settings: {}
+order: 2000

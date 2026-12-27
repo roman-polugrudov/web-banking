@@ -1,0 +1,20 @@
+$kind: http-request
+description: |
+  Setup for the next request (D125): its cookies replace the seed
+  account's. It is not an error case.
+url: "{{baseUrl}}/auth/demo"
+method: POST
+headers:
+  Accept: application/json
+body:
+  type: text
+  content: ""
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("status is 200", function () {
+        pm.response.to.have.status(200);
+      });
+settings: {}
+order: 3200

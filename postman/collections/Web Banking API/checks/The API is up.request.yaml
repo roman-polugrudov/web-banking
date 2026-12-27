@@ -1,0 +1,23 @@
+$kind: http-request
+description: |
+  D121. Reads nothing and needs no login; Render calls it before it moves
+  traffic to a new deploy.
+url: "{{baseUrl}}/health"
+method: GET
+headers:
+  Accept: application/json
+body:
+  type: text
+  content: ""
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("status is 200", function () {
+        pm.response.to.have.status(200);
+      });
+      pm.test("it says ok", function () {
+        pm.expect(pm.response.json()).to.eql({ status: "ok" });
+      });
+settings: {}
+order: 1000

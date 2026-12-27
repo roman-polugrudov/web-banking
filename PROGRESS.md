@@ -29,7 +29,7 @@ Run order (D77, D198, D199): 1, 2, 3 (4 beside it), 5 + 13, 10 + 6, 7, 8, 9, 11,
 
 ## Decisions
 
-**D99 (2026-11-17, WB-45):** files <=150 lines of code (comments not
+**D99 (2026-11-17, WB-45; what it removed: PR #26's text):** files <=150 lines of code (comments not
 counted, 2026-11-18); per endpoint 1 success + <=4 error tests (exception, his Q1 a 2026-11-26: `POST /transfers` + D125's 3 in `demo-transfers.test.ts`, the third for WB-164; `POST /chat` 6, D136; `POST /chat/visitor` 5, D140); CI + gitleaks,
 a 105-line pre-push hook (D130, D161); no test-writer or reviewer agents (D58's agent files; since 2026-11-30 each PR's review uses the `reviewer` agent, by his rule in GitProject's `ai-projects.md`); 1 endpoint per
 PR, <=500 added code lines (D172; 300 until 2026-12-06); this file <=100 lines; a 10-line card per PR (`docs/interview.md`; none owed for PRs merged before 2026-11-22, his pick);
@@ -79,7 +79,7 @@ IP per hour; ends after 24 h. Chat (D141, D142; the windows slide): 30 messages 
 all demo accounts and visitors together; 500 per 24 h for the site; 1,000 characters a message. A chat is kept 7 days after its last message, a visitor's 24 h, a
 demo's until its account ends; at most 20 turns. The assistant's checkpoints (D165): 7 days after their last write, a demo thread's 24 h. Votes (D146): 30 per account per hour. Calls (D201): 20 per account per hour; per 30 days, 22 demo accounts and 25 accounts in all; 1 mail per new call, 30 mails per 24 h for the site (D212), one open call per customer (D210); a mailed link (D205) must be used within 15 minutes, then works in that browser for 60. A transfer's confirmation in the assistant (D170): 5 minutes.
 
-## Requirements (API: Postman passes; Test: a test covers it; UI: the E2E checks it in Chrome, or only the parts named)
+## Requirements (API: the route works as the spec says, and Postman checks its answers for 1b, 2c, 3c and 5b; Test: a test covers it; UI: the E2E checks it in Chrome, or only the parts named)
 
 | Req | What | Endpoint | API | Test | UI |
 |---|---|---|---|---|---|
