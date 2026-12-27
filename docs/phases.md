@@ -244,7 +244,8 @@ From phase 9 (his picks, 2026-12-10), each with its test first:
 From phase 8's audit (WB-162, auto-picked (low): its server half here,
 its page half in phase 13):
 
-- [ ] A visitor test with a traced answer, so that removing the owner
+- [x] (2026-12-27, `chat-visitor.test.ts`, `chat-votes.test.ts`,
+  `mongo-votes.test.ts`) A visitor test with a traced answer, so that removing the owner
   check in `votable` (`services/chat.ts`) fails a test; a vote while chat
   is off; a traced answer with tracing off; two votes at once in the
   store

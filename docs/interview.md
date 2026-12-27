@@ -2143,3 +2143,8 @@ questions an interviewer would ask about it, with the answer.
 - **"Why must a second sign-up replace the password too?"** Otherwise a stranger signs up first with your email. You sign up later, type your code, and activate an account that has their password.
 - **"Why does the passcode's hash need a key?"** There are only a million codes. Without a key, anyone who reads the database can hash them all and compare.
 - **"What did the review find?"** My first test repeated the sign-up with the same password, so it could not see the stranger's case.
+## `test/vote-gaps`: vote rules nobody checked (WB-162, 2026-12-27)
+
+- **What:** a visitor never gets thumbs, a vote works while the chat and the tracing are off, and two votes at once keep the earlier time.
+- **"Why did the old visitor test miss it?"** Its fake model gave no trace, and an answer with no trace takes no vote anyway. The right result came from the wrong rule. Now the answer is traced, so only the visitor rule can say no.
+- **"How do you test a race?"** Ten pairs of votes at once, in both orders. The database does it in one update, so no pair may lose the earlier time.
