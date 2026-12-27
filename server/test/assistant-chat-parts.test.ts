@@ -8,7 +8,7 @@ import {
   openCheckpointers,
 } from '../src/store/mongo/checkpointers';
 import type { Store } from '../src/store/store';
-import { FakeClock } from './helpers';
+import { FakeClock } from './fakes';
 import { fileStore } from './mongo';
 
 const clock = new FakeClock();

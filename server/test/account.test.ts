@@ -9,6 +9,7 @@ import type { Express } from 'express';
 import { SignJWT } from 'jose';
 import { expectError, validBody } from './helpers';
 import { loggedIn } from './session';
+import { addVerified, receiver, send } from './transfer-helpers';
 
 // Sends GET /api/account. If an access token is given, it goes in the Cookie
 // header. `access?` = the parameter is optional.
@@ -30,10 +31,11 @@ describe('GET /api/account', () => {
   // `it(name, async () => {...})` = one test. `async` lets it `await`.
   it(
     '200: email, phone, a D10 starting balance in whole' +
-      ' shekels, no transactions yet, not a demo',
+      ' shekels, no transactions yet, not a demo; after 11 transfers' +
+      ' only the last 10, newest first (D10)',
     async () => {
       // Destructure: take `app` and `access` out of the logged-in setup.
-      const { app, access } = await loggedIn();
+      const { app, access, mailer, clock } = await loggedIn();
       const res = await getAccount(app, access);
       expect(res.status).toBe(200);
       // `expect.any(Number)` = matches any number, so the balance is not fixed.
@@ -51,6 +53,22 @@ describe('GET /api/account', () => {
       // Range check: 1,000 to 10,000 shekels in agorot (D10).
       expect(balance).toBeGreaterThanOrEqual(100_000);
       expect(balance).toBeLessThanOrEqual(1_000_000);
+
+      // One transfer past the limit, a second apart. Each amount names its
+      // own transfer; they are out of order, so only the time sorts them.
+      await addVerified(app, mailer, receiver);
+      const inTime = [7, 3, 11, 1, 9, 5, 10, 2, 8, 4, 6];
+      for (const amountAgorot of inTime) {
+        clock.advance(1000);
+        const sent = await send(app, access, { toEmail: receiver, amountAgorot });
+        expect(sent.status).toBe(201);
+      }
+      const after = await getAccount(app, access);
+      const amounts = (
+        after.body.transactions as { amountAgorot: number }[]
+      ).map((t) => t.amountAgorot);
+      // Newest first, sent money is negative, and the oldest (-7) is gone.
+      expect(amounts).toEqual([-6, -4, -8, -2, -10, -5, -9, -1, -11, -3]);
     },
   );
 

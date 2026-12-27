@@ -18,7 +18,7 @@ import {
   userConfig,
 } from '../src/assistant/tools';
 import { newVersion, type Store } from '../src/store/store';
-import { FakeClock } from './helpers';
+import { FakeClock } from './fakes';
 import { fileStore } from './mongo';
 import { ScriptedModel } from './scripted-model';
 
