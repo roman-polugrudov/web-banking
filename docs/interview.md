@@ -2192,3 +2192,10 @@ questions an interviewer would ask about it, with the answer.
 - **"Why hide thumbs on old answers?"** The server keeps 20 turns of a chat. The page showed more, and a vote on a dropped answer got a 404. The text stays, to read.
 - **"What was wrong with two votes at once?"** The earlier time was kept, so when the later vote landed first, its reply had one time and the next reply another. Langfuse replaces a score only when the time matches, so it could keep two. Now the first vote to land sets the time for good, in the same single update.
 - **"Isn't `$min` gone then?"** Yes; it replaces the answer in the first votes card above. A filter on the array ("only while it has no vote") does the work instead.
+## `fix/theme-leftovers`: the 1999 look for everyone (WB-84, 2026-12-27)
+
+- **What:** the joke theme now respects three groups: people who asked their device to reduce motion, people who use only a keyboard, and people who need readable colours.
+- **"What does reduce motion change?"** The CSS animations already stopped, but the ads still swapped every 12 seconds and came back after 6. Now nothing changes by itself, and a closed ad stays closed until the next page.
+- **"What happened to the keyboard?"** Closing an ad removes its [X], the very button that had the focus. The browser then forgets the place, and Tab can start again from the top. A small hidden marker stays where the ad was and takes the focus.
+- **"How do you know the colours are readable?"** A test computes the contrast. The old green had 2.8 to 1 on the grey card and the old red 2.2; the accessibility rule (WCAG AA) asks for 4.5.
+- **"How do you test that nothing new moves?"** The test reads the theme's source files and lists each one with an animation. A new one fails the test until someone adds it, and it must obey "reduce motion".

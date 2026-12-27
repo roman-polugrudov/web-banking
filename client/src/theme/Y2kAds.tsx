@@ -10,7 +10,7 @@
 import { Box } from '@mui/material';
 import { useState } from 'react';
 import { BANNERS, TOWERS, TOWER_STARTS, TOWER_STRIDE, adAt, bannerStart, closedNote } from './ads';
-import { AdBody, BEVEL, CloseX, LABEL } from './AdParts';
+import { AdBody, BEVEL, ClosedMark, CloseX, LABEL } from './AdParts';
 import { PopUpAd } from './PopUpAd';
 import { popAt, popOrder } from './popups';
 import { useThemeName } from './ThemeMode';
@@ -29,6 +29,7 @@ function Banner(props: Slot & { start: number }) {
   return (
     <Box component="aside" aria-label="Banner ad" sx={{ mx: 'auto', mb: 3, maxWidth: 468 }}>
       <Box sx={LABEL}>ADVERTISEMENT</Box>
+      <ClosedMark mark={slot.mark} open={slot.open} />
       {/* Closed, the space stays, so the form below does not jump. */}
       {slot.open ? (
         <Box
@@ -61,35 +62,39 @@ function Banner(props: Slot & { start: number }) {
  * hidden below 1280 px, where it would cover the 960 px column. */
 function Skyscraper(props: Slot & { start: number; side: 'left' | 'right' }) {
   const slot = useRecurringAd(true, props.onClosed);
-  if (!slot.open) return null;
   const ad = adAt(TOWERS, props.start, slot.turn, TOWER_STRIDE);
   return (
-    <Box
-      component="aside"
-      aria-label={`${props.side === 'left' ? 'Left' : 'Right'} skyscraper ad`}
-      sx={{
-        ...centred,
-        display: 'none',
-        '@media (min-width: 1280px)': { display: 'flex' },
-        justifyContent: 'space-around',
-        position: 'absolute',
-        top: 300,
-        [props.side]: 16,
-        width: 120,
-        height: 600,
-        textAlign: 'center',
-        p: 1,
-        border: BEVEL,
-        background: 'linear-gradient(180deg, #008000, #000000)',
-        fontSize: 14,
-      }}
-    >
-      <Box sx={{ alignSelf: 'flex-end' }}>
-        <CloseX label={`Close ${props.side} ad`} onClose={slot.close} />
-      </Box>
-      <Box sx={LABEL}>ADVERTISEMENT</Box>
-      <AdBody ad={ad} onPlay={slot.hold} />
-    </Box>
+    <>
+      <ClosedMark mark={slot.mark} open={slot.open} />
+      {slot.open && (
+        <Box
+          component="aside"
+          aria-label={`${props.side === 'left' ? 'Left' : 'Right'} skyscraper ad`}
+          sx={{
+            ...centred,
+            display: 'none',
+            '@media (min-width: 1280px)': { display: 'flex' },
+            justifyContent: 'space-around',
+            position: 'absolute',
+            top: 300,
+            [props.side]: 16,
+            width: 120,
+            height: 600,
+            textAlign: 'center',
+            p: 1,
+            border: BEVEL,
+            background: 'linear-gradient(180deg, #008000, #000000)',
+            fontSize: 14,
+          }}
+        >
+          <Box sx={{ alignSelf: 'flex-end' }}>
+            <CloseX label={`Close ${props.side} ad`} onClose={slot.close} />
+          </Box>
+          <Box sx={LABEL}>ADVERTISEMENT</Box>
+          <AdBody ad={ad} onPlay={slot.hold} />
+        </Box>
+      )}
+    </>
   );
 }
 
@@ -102,12 +107,16 @@ function PopUp(props: Slot & { closes: number }) {
   const slot = useRecurringAd(false, props.onClosed);
   // Shuffled once per page: 50 rounds = 300 comebacks before it repeats.
   const [order] = useState(() => popOrder(50));
-  if (!slot.open) return null;
   const offset = 16 + (slot.turn % 3) * 24;
   return (
-    <Box component="aside" aria-label="Pop-up ad" sx={{ position: 'fixed', right: offset, bottom: offset, width: 220, zIndex: 1200 }}>
-      <PopUpAd ad={popAt(slot.turn, order)} note={closedNote(props.closes)} onClose={slot.close} />
-    </Box>
+    <>
+      <ClosedMark mark={slot.mark} open={slot.open} />
+      {slot.open && (
+        <Box component="aside" aria-label="Pop-up ad" sx={{ position: 'fixed', right: offset, bottom: offset, width: 220, zIndex: 1200 }}>
+          <PopUpAd ad={popAt(slot.turn, order)} note={closedNote(props.closes)} onClose={slot.close} />
+        </Box>
+      )}
+    </>
   );
 }
 

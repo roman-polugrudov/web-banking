@@ -19,7 +19,8 @@ afterEach(() => {
 });
 
 const ADS = ['Banner ad', 'Left skyscraper ad', 'Right skyscraper ad', 'Pop-up ad', 'Scam ad'];
-const ad = (name: string) => screen.queryByRole('complementary', { name, hidden: true });
+// Not by role: a narrow screen's CSS hides the skyscrapers.
+const ad = (name: string) => document.querySelector(`aside[aria-label="${name}"]`);
 const show = () => render(<ThemeModeProvider><Y2kAds page="Login" /></ThemeModeProvider>);
 const wait = (seconds: number) => act(() => vi.advanceTimersByTime(seconds * 1000));
 
@@ -64,7 +65,10 @@ describe('the keyboard keeps its place', () => {
   ])('%s: the focus stays where the ad was, also when it comes back', (name) => {
     show();
     const close = screen.getByRole('button', { name, hidden: true });
+    // As on a wide screen: what CSS hides can't have the focus.
+    close.closest('aside')!.style.display = 'flex';
     close.focus();
+    expect(document.activeElement).toBe(close);
     fireEvent.click(close);
     const mark = document.activeElement;
     expect(mark?.textContent).toBe('Ad closed.');

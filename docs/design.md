@@ -456,7 +456,8 @@ check in section 5 cover classic only.
     1366, 1440 or 1920 px, in any of the pop-up's 3 spots: the form is
     410 px wide (WB-84, Playwright, 2026-11-24). Each is an `<aside>` with its own name
     ("Banner ad"), not a dialog: it blocks nothing.
-  - **[X] on every ad.** A closed ad comes back after 6 s with the next
+  - **[X] on every ad.** Under reduced motion it stays closed, and no
+    ad changes by itself (WB-84). Else a closed ad comes back after 6 s with the next
     one (`AD_SECONDS`); a closed banner keeps its space ("This ad was
     closed. It misses you already."), so the form never jumps. Banners
     and skyscrapers also rotate every 12 s. The pop-up counts the page's

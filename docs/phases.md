@@ -318,13 +318,13 @@ local E2E and the page tests; K2 ★, D217):
   took its cookie with it, so that chat is not found again
 - [ ] (D219) The error page when the API is down: Log in and Sign up
   links beside Retry
-- [ ] The phase-5 audit's leftovers (WB-84): a page test that `?theme=`
-  wins and is not saved (4a); page tests time out at Vitest's 5 s under
-  load, and `vitest.pages.config.ts` sets no `testTimeout` (6); reduced
-  motion stops CSS only, while banners and ads still move (7); Y2K
-  contrast under WCAG AA on money text (8); the scam ad's bait button
-  unmounts while focused, dropping keyboard focus to `body` (9); "nothing
-  new moves" checked only through `motion.ts`'s constants (10)
+- [x] (2026-12-27, `Y2kCalm.test.tsx`, `themes.test.ts`,
+  `ThemeMode.test.tsx`) The phase-5 audit's leftovers (WB-84): `?theme=`
+  wins and is not saved (4a); page tests have 20 s (6: D220's PR); under
+  reduced motion no ad changes by itself and a closed one stays closed (7);
+  Y2K's green and red text at 4.5 to 1 or more (8); a closed ad or a
+  pressed bait keeps the keyboard's place (9); "nothing new moves" is
+  checked in the code itself (10)
 - [x] (2026-12-27, `ChatVotes.test.tsx`, `mongo-votes.test.ts`) Phase 8's
   chat page gaps (WB-162): each thumb is named with its answer's
   number and start; their layout was looked at in Chrome, both themes; an answer
