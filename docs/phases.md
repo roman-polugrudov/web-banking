@@ -306,7 +306,8 @@ local E2E and the page tests; K2 ★, D217):
 - [ ] (D220) The page tests and the browser tests run in CI on each PR (a
   guarded file, D84)
 - [x] (2026-12-27, `e2e/fakes.mjs`, `e2e/chat.spec.ts`) (D217) The
-  browser tests' API runs on fakes: mail, Claude, Langfuse, JaaS
+  browser tests' API runs on fakes: mail, Claude, Langfuse. A fake JaaS
+  account is wired too; the call tests below use it
 - [ ] The chat panel after a lost connection (its review's L8, D162):
   the server may have saved the question, so sending it again repeats
   it. The fix (D218): reload the chat and show it before the retry; clear

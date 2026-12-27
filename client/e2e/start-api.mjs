@@ -37,6 +37,10 @@ const config = {
 };
 
 // From here on, the steps of server.ts, in its order, with the fakes.
+const { assistantOn, LEAKY_SETTINGS } = built('assistant/wiring');
+// One of these in the developer's shell would make LangChain send or print
+// every prompt; `createAssistant`, which refuses them, is not used here.
+for (const name of LEAKY_SETTINGS) delete process.env[name];
 const { startTracing, traceLlm } = built('tracing');
 const langfuse = await fakeLangfuse(PORT + 1);
 startTracing({ ...langfuse, environment: 'e2e' });
@@ -65,7 +69,7 @@ const app = built('app').createApp({
     rules: built('chat-rules').chatRules(),
   },
   scores: built('scores').createScoreSink(langfuse, 'e2e'),
-  assistant: built('assistant/wiring').assistantOn({ store, clock, notifier }, model, checkpointers),
+  assistant: assistantOn({ store, clock, notifier }, model, checkpointers),
   calls: fakeCalls('support@example.com'),
 });
 const server = createServer(app);
