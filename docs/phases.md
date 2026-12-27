@@ -314,6 +314,8 @@ local E2E and the page tests; K2 ★, D217):
   clears the box only on an exact match, since the saved copy is masked.
   The server saves a question only with its answer, so a read during the
   answer shows neither; a logged-in resend then gets a 409
+  while the assistant is on. Known limit: a visitor's first lost answer
+  took its cookie with it, so that chat is not found again
 - [ ] (D219) The error page when the API is down: Log in and Sign up
   links beside Retry
 - [ ] The phase-5 audit's leftovers (WB-84): a page test that `?theme=`

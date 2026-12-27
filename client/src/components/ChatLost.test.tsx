@@ -72,15 +72,17 @@ describe('a message whose answer was lost', () => {
     expect(posts()).toBe(3);
   });
 
-  it.each<[string, string, string, object]>([
-    ['a masked copy', 'Am I a@b.co?', 'Am I [email]?', {}],
-    ['a transfer card, lost with the answer', 'Pay Dana', 'Pay Dana', { kind: 'confirm' }],
-  ])('%s: shown, the text stays, and the user decides', async (_name, text, copy, more) => {
-    const { posts } = await ask(text, ['lost', saved(['1', 'Hi'], ['3', copy, more]), answered]);
+  it.each<[string, string, string, object, number]>([
+    // Only a guess, so the next Send reads once more.
+    ['a masked copy', 'Am I a@b.co?', 'Am I [email]?', {}, 1],
+    ['a transfer card, lost with the answer', 'Pay Dana', 'Pay Dana', { kind: 'confirm' }, 0],
+  ])('%s: shown, the text stays, and the user decides', async (_name, text, copy, more, reads) => {
+    const now = saved(['1', 'Hi'], ['3', copy, more]);
+    const { posts } = await ask(text, ['lost', now, ...Array<Answer>(reads).fill(now), answered]);
     expect(screen.getByText('Answer 3')).toBeTruthy();
     expect(screen.getByText(NOTE)).toBeTruthy();
     expect((await box()).value).toBe(text);
-    press(); // the second press sends it, with no more reads
+    press(); // the second press sends it: nothing newer was saved
     expect(await screen.findByText('Answer 2')).toBeTruthy();
     expect(screen.queryByText(NOTE)).toBeNull();
     expect(posts()).toBe(2);
@@ -95,5 +97,63 @@ describe('a message whose answer was lost', () => {
     expect(screen.getByText('Answer 3')).toBeTruthy();
     expect(onTransferSent).toHaveBeenCalledTimes(1); // money moved: the pages reload
     expect(posts()).toBe(2);
+  });
+
+  it.each([
+    ['', 'Is it?', 'Is it?'],
+    [' (masked)', 'Is a@b.co ok?', 'Is [email] ok?'],
+  ])("two lost in a row%s: the first one's answer is never taken for the second's", async (_name, text, copy) => {
+    const first = saved(['1', 'Hi'], ['3', copy]);
+    const { posts } = await ask(text, ['lost', 'lost', first, 'lost', first, saved(['1', 'Hi'], ['3', copy], ['4', 'And now?'])]);
+    fireEvent.change(await box(), { target: { value: 'And now?' } });
+    press(); // shows the first answer, sends the new text, and loses that too
+    expect(await screen.findByText(/Something went wrong/)).toBeTruthy();
+    expect(screen.queryByText(NOTE)).toBeNull();
+    press();
+    expect(await screen.findByText('Answer 4')).toBeTruthy();
+    expect((await box()).value).toBe('');
+    expect(posts()).toBe(2);
+  });
+
+  it("a lost yes to a card, then a lost message: the yes's payment counts, its answer is not the message's", async () => {
+    const card = { confirmationId: 'c1', toEmail: 'b@example.com', amountAgorot: 100, expiresAt: '2100-01-01T00:00:00Z' };
+    const propose: Answer = { status: 200, body: { id: '2', kind: 'confirm', answer: 'Answer 2', confirmation: card } };
+    const paid = ['3', 'Yes, send it.', { transfer: { status: 'sent' } }] as [string, string, object];
+    const upTo2: [string, string][] = [['1', 'Hi'], ['2', 'Pay b']];
+    const { posts } = await ask('Pay b', [propose, 'lost', 'lost', saved(...upTo2, paid), saved(...upTo2, paid, ['4', 'Is it?'])]);
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm transfer' }));
+    await screen.findByText(/Something went wrong/);
+    onTransferSent.mockClear();
+    fireEvent.change(await box(), { target: { value: 'Is it?' } });
+    press();
+    expect(await screen.findByText('Transfer sent')).toBeTruthy();
+    await ready();
+    expect(onTransferSent).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText(NOTE)).toBeNull();
+    expect((await box()).value).toBe('Is it?'); // not answered yet
+    press();
+    expect(await screen.findByText('Answer 4')).toBeTruthy();
+    expect((await box()).value).toBe('');
+    expect(posts()).toBe(3); // the proposal, the yes, the message once
+  });
+
+  it('its answer came in through a 404 on the card: Send still knows it was answered', async () => {
+    const card = { confirmationId: 'c1', toEmail: 'b@example.com', amountAgorot: 100, expiresAt: '2100-01-01T00:00:00Z' };
+    const propose: Answer = { status: 200, body: { id: '2', kind: 'confirm', answer: 'Answer 2', confirmation: card } };
+    const gone: Answer = { status: 404, body: { code: 'CONFIRMATION_NOT_FOUND', message: 'x' } };
+    const before = saved(['1', 'Hi'], ['2', 'Pay b']);
+    const after = saved(['1', 'Hi'], ['2', 'Pay b'], ['3', 'Is it?']);
+    const { posts } = await ask('Pay b', [propose, 'lost', before, gone, after, after]);
+    fireEvent.change(await box(), { target: { value: 'Is it?' } });
+    press();
+    await screen.findByText(/Something went wrong/);
+    await ready();
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm transfer' }));
+    expect(await screen.findByText('Answer 3')).toBeTruthy();
+    await waitFor(async () => expect((await box()).readOnly).toBe(false));
+    press();
+    await waitFor(async () => expect((await box()).value).toBe(''));
+    await ready();
+    expect(posts()).toBe(3); // the proposal, the message once, the yes
   });
 });

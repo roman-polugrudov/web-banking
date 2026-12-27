@@ -31,38 +31,56 @@ function isLost(err: unknown): boolean {
   return !(err instanceof SessionEnded);
 }
 
+/** A message of unknown fate, and the answers shown when it was sent: any
+ * other answer in the saved chat came later, so it may be this one's. */
+interface Lost {
+  message: string;
+  known: Set<string>;
+}
+
+const idsOf = (turns: ShownTurn[] | null) => new Set(turns?.map((t) => t.id));
+
+/** The saved copy hides emails and codes (the server's mask.ts), so a copy
+ * with one of these may be the message, though it reads differently. */
+const isMasked = (text: string) => /\[(email|code)\]/.test(text);
+
 /** The question being answered (null = none), whether the user must decide
  * to send the text again, and how to send the draft. */
 export function useChatSend(panel: Panel) {
   const [sending, setSending] = useState<ShownTurn | null>(null);
   const [maybeSaved, setMaybeSaved] = useState(false);
-  const lost = useRef<string | null>(null); // the message of unknown fate
+  const lost = useRef<Lost | null>(null);
+  const read = useRef(new Set<string>()); // the ids of the last read below
 
   /** Reads the saved chat for the lost message's answer. True = `message`
    * must not be sent now: it was answered, or the user has to look. */
-  async function wasSaved(message: string): Promise<boolean> {
-    const { asker, here, turns, setDraft, setTurns, onReply } = panel;
-    const chat = await api<Chat>(chatPath(asker));
+  async function wasSaved(message: string, { message: sent, known }: Lost): Promise<boolean> {
+    const { asker, here, setDraft, setTurns, onReply } = panel;
+    const { turns } = await api<Chat>(chatPath(asker));
     if (!here.current) return true;
-    const answer = chat.turns.at(-1);
-    // An answer keeps its server id; a question sent from here never had it.
-    if (!answer || turns?.some((t) => t.id === answer.id)) return false;
-    const same = message === lost.current;
-    lost.current = null;
-    setTurns(chat.turns);
-    onReply({ transfer: answer.transfer });
-    if (!same) return false; // another text by now: the old one is settled
-    // Only an exact match clears the box: the saved copy has its emails and
-    // codes masked. A transfer's card came with the lost answer only, so
-    // that text must go again to get a new one.
-    const exact = chat.turns.at(-2)?.content === message && answer.kind !== 'confirm';
-    setDraft(exact ? '' : message);
-    setMaybeSaved(!exact);
+    read.current = idsOf(turns);
+    // Each later answer, with the question before it.
+    const later = turns.flatMap((answer, i) =>
+      answer.role === 'assistant' && !known.has(answer.id) ? [{ answer, question: turns[i - 1]?.content ?? '' }] : [],
+    );
+    if (later.length === 0) return false;
+    setTurns(turns);
+    // The server settled any waiting card first (D177); one may have paid.
+    onReply({ transfer: later.find((l) => l.answer.transfer?.status === 'sent')?.answer.transfer });
+    const own = later.find((l) => l.question === sent) ?? later.find((l) => isMasked(l.question));
+    // Not found: it may still be running, so the next send looks again.
+    lost.current = own?.question === sent ? null : { message: sent, known: read.current };
+    if (!own || message !== sent) return false;
+    // A transfer's card came with the lost answer only, so that text must go
+    // again to get a new one.
+    const done = own.question === sent && own.answer.kind !== 'confirm';
+    setDraft(done ? '' : message);
+    setMaybeSaved(!done);
     return true;
   }
 
   async function send() {
-    const { asker, hidden, draft, setDraft, setTurns, fail, clearError, answering, onReply } = panel;
+    const { asker, hidden, draft, setDraft, turns, setTurns, fail, clearError, answering, onReply } = panel;
     const message = draft.trim(); // as the server does, before it counts
     const length = messageLength(message);
     // As the panel hides, Chrome can leave the focus in its box for a
@@ -76,7 +94,7 @@ export function useChatSend(panel: Panel) {
     clearError();
     let posted = false;
     try {
-      if (lost.current !== null && (await wasSaved(message))) return setSending(null);
+      if (lost.current && (await wasSaved(message, lost.current))) return setSending(null);
       posted = true;
       // Only the new message: the server holds the chat (D142).
       const reply = await api<ChatAnswer>(chatPath(asker), { method: 'POST', json: { message } });
@@ -90,9 +108,11 @@ export function useChatSend(panel: Panel) {
       onReply(reply);
     } catch (err) {
       if (posted && isLost(err)) {
-        lost.current = message;
+        // `turns` is as it was at the press; an earlier message's answer may
+        // have been read since, and is not this one's.
+        lost.current = { message, known: new Set([...idsOf(turns), ...read.current]) };
         // Still offline: the next send reads it again.
-        if (await wasSaved(message).catch(() => false)) return setSending(null);
+        if (await wasSaved(message, lost.current).catch(() => false)) return setSending(null);
       }
       setDraft(message); // back in the box, to send again
       fail(err);
