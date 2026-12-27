@@ -308,12 +308,14 @@ local E2E and the page tests; K2 ★, D217):
 - [x] (2026-12-27, `e2e/fakes.mjs`, `e2e/chat.spec.ts`) (D217) The
   browser tests' API runs on fakes: mail, Claude, Langfuse. A fake JaaS
   account is wired too; the call tests below use it
-- [ ] The chat panel after a lost connection (its review's L8, D162):
-  the server may have saved the question, so sending it again repeats
-  it. The fix (D218): reload the chat and show it before the retry; clear
-  the box only on an exact match, since the saved copy is masked. The
-  server saves a question only with its answer, so a reload during the
+- [x] (2026-12-27, `ChatLost.test.tsx`) The chat panel after a lost
+  connection (its review's L8, D162; D218): after a dropped connection or
+  a bare 500 it reads the saved chat, then again before the next send, and
+  clears the box only on an exact match, since the saved copy is masked.
+  The server saves a question only with its answer, so a read during the
   answer shows neither; a logged-in resend then gets a 409
+  while the assistant is on. Known limit: a visitor's first lost answer
+  took its cookie with it, so that chat is not found again
 - [ ] (D219) The error page when the API is down: Log in and Sign up
   links beside Retry
 - [ ] The phase-5 audit's leftovers (WB-84): a page test that `?theme=`

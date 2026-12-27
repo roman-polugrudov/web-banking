@@ -59,14 +59,8 @@ export function ChatPanel(props: {
   const votes = useChatVotes({ turns, setTurns, hidden, here, fail, clearError });
   const onSent = () => onTransferSent?.();
   const confirm = useConfirmCard({ setTurns, hidden, here, section, box, fail, clearError, onSent });
-  const { sending, send } = useChatSend({
-    asker,
-    hidden,
-    draft,
-    setDraft,
-    setTurns,
-    fail,
-    clearError,
+  const { sending, maybeSaved, send } = useChatSend({
+    asker, hidden, here, draft, setDraft, turns, setTurns, fail, clearError,
     answering: confirm.answering,
     onReply: confirm.afterMessage,
   });
@@ -170,6 +164,7 @@ export function ChatPanel(props: {
                 draft={draft}
                 onDraft={setDraft}
                 busy={sending !== null || confirm.answering}
+                maybeSaved={maybeSaved}
                 onSend={send}
                 inputRef={box}
               />
