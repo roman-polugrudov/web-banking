@@ -2167,3 +2167,10 @@ questions an interviewer would ask about it, with the answer.
 - **"What did the review find?"** Claude may propose a second card in the same reply that got lost. The repeat now returns that card too, or it would wait on the server with nobody seeing it.
 - **"Why only the last card?"** The thread keeps one result. An older card's repeat still gets the 404.
 - **"What is not covered?"** In that rare double failure, the saved chat has no line about the payment. The repeated answer shows it while the card is on the page; after a reload the card's buttons are gone, and the dashboard shows it. A card answered before this update still gets the 404.
+## `test/e2e-fakes`: browser tests with no outside services (D217, 2026-12-27)
+
+- **What:** the browser tests now run our real server on four stand-ins: mail goes to a file, Claude is a small script that answers by keyword, Langfuse is a local server that accepts everything, and the video-call account is made up.
+- **"What is still real?"** Everything we wrote: login, limits, masking, the transfer card, the payment, the database. Only the outside is fake, so a passing test says something about our code.
+- **"Why not a test switch in the server?"** Someone could turn it on in production. The fakes live in the tests' folder, and the server's start file can't reach them.
+- **"What is the cost?"** The start steps exist twice, in `server.ts` and `start-api.mjs`. A mistake only in `server.ts` is not caught here.
+- **"What did it add at once?"** Sign-up is now tested to its end: a wrong passcode is refused, the mailed one opens the account.

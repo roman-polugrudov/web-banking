@@ -1,10 +1,10 @@
-// The phase-5 E2E path (D8, D108; PROGRESS done-when). Sign-up stops at
-// the passcode step: the code goes to Ethereal, which never delivers
-// (D67). The seed sender logs in, sends ₪10.50, sees it, and logs out.
+// The phase-5 E2E path (D8, D108; PROGRESS done-when). Sign-up reads its
+// passcode from the fake mailer (D217). The seed sender logs in, sends ₪10.50, sees it, and logs out.
 // Selectors are roles and labels, never styling classes; no fixed waits.
 // Deployed (D113): the accounts come from e2e/deployed.env, which
 // playwright.config.ts loads and checks; locally, start-api.mjs's seeds.
 import { expect, test } from '@playwright/test';
+import { mailTo } from './mail.ts';
 
 const env = process.env;
 const DEPLOYED = env.E2E_DEPLOYED === '1';
@@ -15,7 +15,7 @@ const PASSWORD = env.E2E_SENDER_PASSWORD ?? 'e2e seed password only';
 // "₪5,432.10" -> 543210: digits only, no float (D4).
 const agorot = (text: string | null) => Number((text ?? '').replace(/[^\d]/g, ''));
 
-test('sign up reaches the passcode step (rows 1a, 2a)', async ({ page }) => {
+test('sign up, then the mailed passcode opens the account (rows 1a, 2a-c)', async ({ page }) => {
   // Deployed mail reaches only his Resend address, once (D112, D123): he
   // checks sign-up there by hand; a run here would get 422 or 409.
   test.skip(DEPLOYED, 'deployed: sign-up is checked by hand (D113)');
@@ -27,6 +27,17 @@ test('sign up reaches the passcode step (rows 1a, 2a)', async ({ page }) => {
   await page.getByRole('button', { name: 'Create account' }).click();
   await expect(page.getByText(`We sent a 6-digit passcode to ${email}.`)).toBeVisible();
   await expect(page).toHaveURL(/\/signup\/passcode$/);
+
+  const { code = '' } = await mailTo(email);
+  const passcode = page.getByLabel('Passcode');
+  await passcode.fill(code === '000000' ? '000001' : '000000'); // surely wrong
+  await page.getByRole('button', { name: 'Verify' }).click();
+  await expect(passcode).toHaveAttribute('aria-invalid', 'true');
+  await expect(page).toHaveURL(/\/signup\/passcode$/);
+  await passcode.fill(code);
+  await page.getByRole('button', { name: 'Verify' }).click();
+  await expect(page).toHaveURL(/\/dashboard$/);
+  await expect(page.getByText(/^₪[\d,]+\.\d{2}$/)).toBeVisible();
 });
 
 test('log in, send ₪10.50, see it, log out (rows 4a, 3b-c, 5a-c, 3d, 3a)', async ({ page }) => {
