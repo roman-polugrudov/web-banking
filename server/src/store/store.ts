@@ -237,12 +237,14 @@ export interface Store {
     transfer: Transfer,
     idempotencyKey?: string,
   ): Promise<TransferOutcome>;
-  /** The transfer `fromEmail` made under `idempotencyKey` (D64), or
-   * undefined: none, or the key's 24 hours ended and MongoDB deleted it. */
-  transferByKey(
+  /** Every transfer `fromEmail` made under `idempotencyKey`, however old
+   * (D214): more than one only when the key was used again after its 24
+   * hours (D64). A transfer made before D214 kept no key: it is found for
+   * 24 hours only, through the key's own record. */
+  transfersByKey(
     fromEmail: string,
     idempotencyKey: string,
-  ): Promise<Transfer | undefined>;
+  ): Promise<Transfer[]>;
   /** In one update: gives `caller` a place among the site's callers, or
    * renews the one it has, unless the places are full (D201). Undefined =
    * it has a place; else nothing changed for it, and the callers who hold

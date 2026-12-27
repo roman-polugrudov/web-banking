@@ -227,7 +227,8 @@ where an endpoint is at its test cap (D99; `POST /chat` 6, D136;
 
 From phase 9 (his picks, 2026-12-10), each with its test first:
 
-- [ ] (D194, WB-210) A paid card whose run died, answered by a message
+- [x] (2026-12-27, `fix/paid-card-sent`: `assistant-repair-paid.test.ts`,
+  "more than 24 hours later") (D194, WB-210) A paid card whose run died, answered by a message
   more than 24 hours later, is told "cancelled", though the money moved:
   the payment key lives 24 hours (D64), the card's checkpoint 7 days.
   The reply must say sent (`assistant/transfer.ts`, box 89). The fix

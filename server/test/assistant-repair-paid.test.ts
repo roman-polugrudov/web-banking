@@ -73,6 +73,25 @@ describe('a payment the bank committed before its run died', () => {
     expect(await both()).toEqual(after);
   });
 
+  // The card's checkpoint lives 7 days (D165), the key 24 hours (D64): from
+  // then on only the transfer itself can say that it was paid (D214).
+  it('more than 24 hours later, its key deleted: still sent', async () => {
+    const { connection } = await fileStore();
+    const keys = connection.collection('idempotencykeys');
+    const DAY_MS = 24 * 60 * 60_000;
+    const no = await died('d-5');
+    const message = await died('d-6');
+    clock.advance(DAY_MS + 1);
+    // What MongoDB's TTL monitor does; it runs on the real clock.
+    expect((await keys.deleteMany({})).deletedCount).toBeGreaterThan(0);
+    expect(await confirm('d-5', no.card.id, false)).toEqual(SENT);
+    const { model, graph } = build(ANSWER);
+    const input = await runInput(graph, 'd-6', [], 'Did it go?', paid, NOA);
+    await graph.invoke(input, on('d-6'));
+    expect(model.seen[0]?.at(-2)?.text).toBe('{"status":"sent"}');
+    expect(await both()).toEqual(message.after); // nothing moved again
+  });
+
   // `it.each` = the same test once per value; `%s` prints the value.
   const CAROL = 'carol@example.com';
   it.each([

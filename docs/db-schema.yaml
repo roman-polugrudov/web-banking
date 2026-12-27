@@ -88,6 +88,7 @@ components:
         - '{ fromEmail: 1, createdAt: -1 }: the sent half of the last-10 query'
         - '{ toEmail: 1, createdAt: -1 }: the received half'
         - '{ expiresAt: 1 }, expireAfterSeconds 0: deletes a transfer a demo account sent, with that account (D125)'
+        - '{ fromEmail: 1, idempotencyKey: 1 }, partial, only transfers with a key: was this card paid (D214)'
       required: [_id, fromEmail, toEmail, amountAgorot, createdAt]
       properties:
         _id:
@@ -110,6 +111,11 @@ components:
           type: string
           format: date-time
           description: The demo sender's expiresAt (D125), so the transfer also leaves its receiver's history then (the money stays); absent when a real account sent it
+        idempotencyKey:
+          type: string
+          maxLength: 255
+          description: The `Idempotency-Key` it was sent with, kept for good (D214); the 24-hour record in `idempotencykeys` still decides replays. Absent when it had none, or was made before D214 was built
+          example: 3f2b8c1e-6d4a-4f7e-9b1c-2a5d8e7f0c13
     DbRefreshToken:
       type: object
       description: A refresh token (D32, D95); taken (deleted) on use, so it works once.

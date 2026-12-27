@@ -1623,7 +1623,7 @@ questions an interviewer would ask about it, with the answer.
 
 - **What:** Claude refuses a history in which a tool call has no result. Two things leave one: a card still waiting for its yes, and a run that failed (D169). Now `runInput` answers each such call before the new question (`answerLeft` in `assistant/transfer.ts`).
 - **"What does each call get?"** A waiting card's call gets `cancelled`, and the card is dropped, so its yes later moves nothing. A call of a run that failed gets `failed`. The model never sees an error's text.
-- **"What if the money already moved?"** A yes whose run died after the bank committed left the card waiting. Before saying `cancelled` or `expired`, the code asks the bank for the transfer under the payment's key (`transferByKey`, D64). If it is there, with the card's receiver and amount, the answer is `sent`. That holds for a later no, another card's id, a yes past the 5 minutes, and a new message.
+- **"What if the money already moved?"** A yes whose run died after the bank committed left the card waiting. Before saying `cancelled` or `expired`, the code asks the bank for the transfer under the payment's key (`transfersByKey`, D64). If it is there, with the card's receiver and amount, the answer is `sent`. That holds for a later no, another card's id, a yes past the 5 minutes, and a new message.
 - **"Why compare the receiver and the amount?"** `POST /transfers` takes any key from the client, so the card's key could name another transfer. The comparison makes "sent" mean this card's payment. A review found it with a probe.
 - **"Why a new file?"** `assistant/bank.ts` now holds how the graph pays and how it asks: D99 caps a graph file at 150 code lines, and `transfer.ts` would have held 167.
 - **"How is that tested?"** A scripted model, the real graph and MongoDBSaver, and the bank's `sendMoney` on the in-memory MongoDB. A test bank can pay and then throw, as a run that dies after the commit. 12 of 14 planted breaks failed a test; the other two change nothing reachable: a key looked up without its sender (another user would need the thread's and the card's random ids), and the check that a card's call is `send_money` (a card never sits beside a read call, D171).
@@ -2148,3 +2148,12 @@ questions an interviewer would ask about it, with the answer.
 - **What:** a visitor never gets thumbs, a vote works while the chat and the tracing are off, and two votes at once keep the earlier time.
 - **"Why did the old visitor test miss it?"** Its fake model gave no trace, and an answer with no trace takes no vote anyway. The right result came from the wrong rule. Now the answer is traced, so only the visitor rule can say no.
 - **"How do you test a race?"** Ten pairs of votes at once, in both orders. The database does it in one update, so no pair may lose the earlier time.
+
+## `fix/paid-card-sent`: a paid card is never told "cancelled" (D194, D214, 2026-12-27)
+
+- **What:** each transfer now keeps the key it was sent with, for good. The assistant asks "was this card paid?" by that key.
+- **"What was the bug?"** The bank paid, then the assistant's run died, so the card still looked unanswered. It waits up to 7 days, but the record that the payment went through was deleted after 24 hours. An answer after that got "cancelled", though the money had moved.
+- **"Why not keep the 24-hour records for 7 days?"** They also decide what a repeated request does. Longer life changes that rule for every transfer, in the API's spec too. Reading a field on the transfer changes nothing else.
+- **"Why is the new index not unique?"** After 24 hours the same key may be used for a new transfer. So the lookup returns every match, and checks the receiver and the amount.
+- **"What is not covered?"** Transfers made before the fix have no key saved. The old 24-hour record still finds those, so the update itself makes nothing worse.
+- **"What did the review find?"** The first version read only the new field. A payment made just before the update would have turned from "sent" to "cancelled". Two reviewers found it on their own.

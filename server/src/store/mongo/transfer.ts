@@ -198,6 +198,8 @@ export function mongoTransfer(
           // D125: a demo sender's end, only when there is one (`...` of
           // `undefined` or `false` adds no field).
           ...(t.expiresAt && { expiresAt: t.expiresAt }),
+          // D214: its key too, which outlives the 24-hour record below.
+          ...(key !== undefined && { idempotencyKey: key }),
         },
       ],
       // Inside the transaction.

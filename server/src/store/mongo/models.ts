@@ -16,9 +16,10 @@ export function isDuplicateKey(
   return error instanceof mongo.MongoServerError && error.code === 11000;
 }
 
-/** A stored transfer in the interface's shape: `_id` becomes `id`. */
+/** A stored transfer in the interface's shape: `_id` becomes `id`, and
+ * the key stays in the store: no reader of a transfer needs it. */
 export function toTransfer(doc: TransferDoc): Transfer {
-  const { _id, ...rest } = doc;
+  const { _id, idempotencyKey: _key, ...rest } = doc;
   return { id: _id.toHexString(), ...rest };
 }
 
@@ -30,6 +31,7 @@ export interface TransferDoc {
   amountAgorot: number;
   createdAt: Date;
   expiresAt?: Date; // D125: a demo sender's end
+  idempotencyKey?: string; // D214: the key it was sent with, kept for good
 }
 
 /** A refresh token as stored: the SHA-256 of the cookie, never the cookie. */
@@ -53,6 +55,7 @@ const transferSchema = new Schema<TransferDoc>(
     },
     createdAt: { type: Date, required: true },
     expiresAt: { type: Date }, // D125: demo senders only
+    idempotencyKey: { type: String }, // D214: absent when sent with no key
   },
   { versionKey: false, strict: 'throw' },
 );
@@ -62,6 +65,12 @@ transferSchema.index({ toEmail: 1, createdAt: -1 });
 // TTL index (D125): a demo account's transfers go when it goes. A real
 // sender's transfer has no `expiresAt`, so it stays.
 transferSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+// "Was this key paid?" (D214). Not unique: after 24 hours a key may be used
+// again (D64). Partial = only transfers with a key take room in it.
+transferSchema.index(
+  { fromEmail: 1, idempotencyKey: 1 },
+  { partialFilterExpression: { idempotencyKey: { $exists: true } } },
+);
 
 const refreshTokenSchema = new Schema<RefreshTokenDoc>(
   {
