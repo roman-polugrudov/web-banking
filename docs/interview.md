@@ -2128,3 +2128,11 @@ questions an interviewer would ask about it, with the answer.
 - **"How did you split them?"** A question went to me when it cost money or reversed an earlier decision. The rest had one option that worked: the others broke the spec, a past decision or the task's own check.
 - **"Why not a key for each chat message, as transfers have?"** A repeated transfer moves money twice; a repeated question only shows twice. The key costs a spec change and storage.
 - **"What did the check find?"** The mutation run was planned for "money code", but no file that moves money was on its list.
+
+## `chore/package-updates`: security updates before the tests (WB-150, D220, 2026-12-27)
+
+- **What:** Mongoose, the assistant's memory package, the test database and two indirect packages move to fixed versions. `npm audit` goes from 26 findings (5 critical, 2 high) to 18, all moderate, all in Jest.
+- **"Was the site exposed?"** Not as far as the code shows: we use neither the login method nor the connection the advisories are about. That was read, not attacked.
+- **"Why update then?"** A list with five criticals hides the sixth, the one that matters.
+- **"Why did a cast disappear?"** Two packages each had their own MongoDB driver, so their types differed and the code said "trust me". Now both share one driver, and a second copy would fail the type check.
+- **"Why leave 18?"** npm's fix for Jest installs an older Jest. Jest runs only in tests, never on the server.

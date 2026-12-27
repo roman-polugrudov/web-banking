@@ -40,7 +40,8 @@ real API):**
 - **Packages:** `@langchain/langgraph` 1.7.7, `@langchain/core` 1.5.2 (a
   peer of all of them), `@langchain/anthropic` 1.6.7 (it takes our
   `@anthropic-ai/sdk` 1.14.0 and `zod` 4.6.7, so one copy of each),
-  `@langchain/langgraph-checkpoint-mongodb` 1.5.2, `@langfuse/langchain`
+  `@langchain/langgraph-checkpoint-mongodb` 1.5.2 (2.0.0 since
+  2026-12-27, WB-150), `@langfuse/langchain`
   6.2.0. The last needs `@langfuse/core` and `@langfuse/tracing` ^6.2.0
   and Node 22+; the app pins `@langfuse/*` 6.1.1, so its four packages
   move to 6.2.0 first, or two copies of the tracer load. Claude only
@@ -61,7 +62,7 @@ real API):**
   document's last write); `deleteThread(id)` removes a thread. Probe: it
   works on Mongoose 9.12.2's own client (driver 7.8.0), though the
   package installs driver 6.22.0 for itself, so no second pool (the
-  types differ: one cast). A 3-node run wrote 5-7 checkpoints and about
+  types differ: one cast; since WB-150 both share driver 7.9.1, no cast). A 3-node run wrote 5-7 checkpoints and about
   15 write documents; each checkpoint holds the whole state.
 - **`ChatAnthropic`** (read in the installed package): with no values
   passed it reads `ANTHROPIC_API_KEY`, `ANTHROPIC_API_URL` and
@@ -251,7 +252,8 @@ its page half in phase 13):
 
 From the 2026-12-01 npm audit (WB-150):
 
-- [ ] (WB-150) `npm audit`: update `cross-spawn` after re-checking its
+- [x] (2026-12-27, `chore/package-updates`: `npm audit` shows 0 critical
+  and 0 high, `--omit=dev` 0 in all) (WB-150) `npm audit`: update `cross-spawn` after re-checking its
   release and advisory; never `npm audit fix --force` (its jest "fix" is
   a downgrade); check jest's moderate findings again
 
@@ -277,8 +279,8 @@ What is left runs beside phase 12, the other test phase (auto-picked
 (low): ordering; D77's order is otherwise unchanged). **Kickoff nudge
 (D78):** the same path in CI against the deployed site.
 
-**Decisions at kickoff** (★ = recommended; K1 is open, K2 is decided:
-★, D217):
+**Decisions at kickoff** (★ = recommended; both decided: K1 D220, the
+local E2E and the page tests; K2 ★, D217):
 - **K1 the E2E in CI** (no job runs it today: `ci.yml` runs the lint,
   types, build and `npm test`): ★ the local E2E as a job on each PR:
   nothing secret, each run slower; a `.github/` change, so guarded (D84)
@@ -297,7 +299,9 @@ What is left runs beside phase 12, the other test phase (auto-picked
   wiring, but a fake that production could switch on / no fakes: those
   rows stay by hand.
 
-- [ ] K1 decided (K2: D217)
+- [x] K1 decided (D220), K2 (D217)
+- [ ] (D220) The page tests and the browser tests run in CI on each PR (a
+  guarded file, D84)
 - [ ] The chat panel after a lost connection (its review's L8, D162):
   the server may have saved the question, so sending it again repeats
   it. The fix (D218): reload the chat and show it before the retry; clear
