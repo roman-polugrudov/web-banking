@@ -1708,7 +1708,7 @@ questions an interviewer would ask about it, with the answer.
 - **"What if the bank paid and the run died?"** Nothing settled: a 503, and the card waits. The yes again replays the payment by its key (D64): `sent`, money moved once.
 - **"What did review catch?"** Failures after the bank acted: a failed save, or a thread that can't be read, ended in a 500 or 503 and then a 404, so a payment went untold; a refusal after a yes erased the payment from the thread, and Claude could propose it again. Now: the answer goes out unsaved, the bank is asked, and the payment's turn stays.
 - **"How is that tested?"** 14 tests on the real graph, savers and bank, two through the route (a yes with a smuggled amount pays the card's). 15 of 16 planted breaks fail one; the re-review caught my first fix keeping every refused transfer turn, which broke D147; the 16th lets extra body fields in, which nothing reads.
-- **"What is not covered?"** The page's card; traces and votes for these answers; a retry after the thread and the bank's lookup both failed gets a 404.
+- **"What is not covered?"** The page's card; traces and votes for these answers; a retry after the thread and the bank's lookup both failed got a 404 until `fix/repeated-yes` (D215).
 
 ## `feat/chat-confirm-card`: the chat panel's transfer card (D173, D177, WB-176, 2026-12-07)
 
@@ -2157,3 +2157,13 @@ questions an interviewer would ask about it, with the answer.
 - **"Why is the new index not unique?"** After 24 hours the same key may be used for a new transfer. So the lookup returns every match, and checks the receiver and the amount.
 - **"What is not covered?"** Transfers made before the fix have no key saved. The old 24-hour record still finds those, so the update itself makes nothing worse.
 - **"What did the review find?"** The first version read only the new field. A payment made just before the update would have turned from "sent" to "cancelled". Two reviewers found it on their own.
+
+## `fix/repeated-yes`: a yes sent again hears the result (D195, D215, 2026-12-27)
+
+- **What:** an answer sent again for the last answered card gets that card's result: sent, cancelled, expired or refused. Before, it got "no longer waiting".
+- **"What was the bug?"** The bank paid, then both places that could say so failed for a moment: the user got an error. Trying again gave a 404, so nobody ever told them the money had moved.
+- **"Can the second yes pay twice?"** No. The repeat only reads the saved result; it never reaches the bank.
+- **"Why not just retry the lookup?"** A longer outage would still end in the 404. The saved result waits in the chat's memory until another card is answered or that memory expires (7 days, 24 hours for a demo).
+- **"What did the review find?"** Claude may propose a second card in the same reply that got lost. The repeat now returns that card too, or it would wait on the server with nobody seeing it.
+- **"Why only the last card?"** The thread keeps one result. An older card's repeat still gets the 404.
+- **"What is not covered?"** In that rare double failure, the saved chat has no line about the payment. The repeated answer shows it while the card is on the page; after a reload the card's buttons are gone, and the dashboard shows it. A card answered before this update still gets the 404.

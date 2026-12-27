@@ -5,12 +5,13 @@
 // (`settled`), never from Claude's words, so a refusal or a failed model
 // call after the bank acted cannot hide a payment (D177).
 
+import { randomUUID } from 'node:crypto';
 import { Command } from '@langchain/langgraph';
 import type { Deps } from '../app';
 import { ApiError } from '../errors';
 import { type Asker, countMessage, unavailable } from '../services/chat';
 import { CARD_STATUSES, type CardOutcome } from '../store/store';
-import type { Outcome } from './bank';
+import type { Outcome, Settled } from './bank';
 import { type Assistant, endingOf, onThread, shownCard } from './run';
 import { failed, runGraph } from './run-graph';
 import { runTrace } from './trace';
@@ -18,9 +19,6 @@ import { saveTurn } from './save';
 import { userConfig } from './tools';
 import { cardPaid, type ConfirmCard } from './transfer';
 import { CARD_QUESTIONS, outcomeSentence } from './words';
-
-/** The confirm step's saved result (graph.ts). */
-type Settled = { id: string; outcome: Outcome };
 
 const gone = () =>
   new ApiError(404, 'CONFIRMATION_NOT_FOUND', 'This transfer is no longer waiting for an answer.');
@@ -50,6 +48,18 @@ async function outcomeOf(
   throw unavailable();
 }
 
+/** The answer to a card already settled here, sent again because its
+ * reply was lost (D215): the saved outcome in our words. It only reads:
+ * nothing is paid, counted, sent to Claude or saved. Undefined = this is
+ * not the last card answered (one that a message settled doesn't count),
+ * or it was answered before D215. */
+function repeated(settled: Settled | undefined, id: string, confirm: boolean) {
+  if (settled?.id !== id || !settled.asked) return undefined;
+  const transfer = cardOutcome(settled.outcome);
+  const answer = outcomeSentence(settled.asked, transfer, confirm);
+  return { id: randomUUID(), kind: 'answered' as const, answer, votable: false, transfer };
+}
+
 /** Answers the card `confirmationId` names with `confirm`, for `email`
  * (the asker the route built). */
 export async function answerCard(
@@ -75,7 +85,12 @@ export async function answerCard(
     // there, or after a try that failed (D169), which LangGraph leaves out
     // of `next` (its error counts as a write) but keeps in `tasks`.
     const stopped = tasks.some((task) => task.name === 'confirm');
-    if (card?.id !== confirmationId || !stopped) throw gone();
+    if (card?.id !== confirmationId || !stopped) {
+      const told = repeated(values.settled, confirmationId, confirm);
+      if (!told) throw gone();
+      // The lost reply may have proposed another card, which still waits.
+      return card && stopped ? { ...told, kind: 'confirm' as const, confirmation: shownCard(card) } : told;
+    }
     await countMessage(asker.caps, now.getTime());
     // The cast: `invoke` types a Command by the graph's state and nodes.
     const resume = new Command({ resume: confirm }) as Command<unknown, never, never>;

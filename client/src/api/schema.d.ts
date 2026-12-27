@@ -501,10 +501,18 @@ export interface paths {
          *     saved like a message: the question is our own `Yes, send it.` or
          *     `No, cancel it.`, and the answer keeps `transfer` (`GET /chat`).
          *
+         *     An answer sent again for the last card answered here gets that
+         *     card's outcome again, in our own sentence (D215): so a user whose
+         *     reply was lost still learns that the money moved. It is a yes or
+         *     a no, whatever the first one was; it pays, calls, counts and saves
+         *     nothing, so its `id` names no saved answer. When another card waits
+         *     in the chat, the reply is a `confirm` and carries it.
+         *
          *     Checked in this order, each step only after the one before:
          *     origin (403), login (401), body (400), chat or the assistant off
          *     (503; no FAQ bot here), another run on the chat
-         *     (409), the card (404), the caps (429), then the run. It counts as
+         *     (409), the card (404; a repeated answer ends here with its 200),
+         *     the caps (429), then the run. It counts as
          *     one message in the same caps as `POST /chat` (D10), since it calls
          *     the model, a no too: past a cap even a no gets a 429, and the card
          *     keeps waiting; no money moves without a yes. A 400, 404, 409 or
@@ -1036,9 +1044,10 @@ export interface components {
             };
         };
         /**
-         * @description No card with this id waits in the viewer's chat (D173): it was
-         *     already answered, a newer message settled it, or it is not this
-         *     chat's. Nothing is counted or changed.
+         * @description No card with this id waits in the viewer's chat (D173), and it is
+         *     not the last one answered there (D215): a later card was answered
+         *     since, a newer message settled it, or it is not this chat's.
+         *     Nothing is counted or changed.
          */
         ConfirmationNotFound: {
             headers: {
@@ -1792,8 +1801,9 @@ export interface operations {
             409: components["responses"]["ThreadBusy"];
             429: components["responses"]["TooManyMessages"];
             /**
-             * @description Chat is off, or the run failed before the card was settled
-             *     (D169). The card still waits for its answer: the same answer
+             * @description Chat is off, or the run failed (D169). Usually the card still
+             *     waits; if it was settled and only its outcome couldn't be read,
+             *     the same answer reads it (D215). Either way the same answer
              *     may be sent again, and a yes never pays twice (D64); past
              *     `expiresAt` a yes reads `expired`, or `sent` if a try paid.
              */

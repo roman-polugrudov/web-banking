@@ -21,6 +21,14 @@ export type Outcome =
     }
   | { status: 'refused'; code: string };
 
+/** An answered card as the thread keeps it. `asked` = the card, for
+ * its receiver and amount; absent on one settled before D215. */
+export interface Settled {
+  id: string;
+  outcome: Outcome;
+  asked?: TransferInput;
+}
+
 /** Moves the money, at most once per `key` (D64). */
 export type Pay = (
   fromEmail: string,

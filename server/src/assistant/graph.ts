@@ -23,7 +23,7 @@ import {
   StateGraph,
 } from '@langchain/langgraph';
 import { ToolNode, toolsCondition } from '@langchain/langgraph/prebuilt';
-import type { Outcome } from './bank';
+import type { Settled } from './bank';
 import { modelSignal } from './budget';
 import { dropTurn, isCut, isRefusal, sent } from './context';
 import {
@@ -55,7 +55,7 @@ const AssistantState = Annotation.Root({
   owner: Annotation<string | undefined>,
   /** The last card the user answered, and how the bank settled it: the
    * confirmation route's outcome, kept apart from Claude's words (D177). */
-  settled: Annotation<{ id: string; outcome: Outcome } | undefined>,
+  settled: Annotation<Settled | undefined>,
 });
 
 /** Everything the graph uses is passed in, so the server, a test and the

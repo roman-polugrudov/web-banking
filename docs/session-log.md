@@ -145,3 +145,4 @@ week's extract before it counts. Older rows stay as written.
 | 2026-12-27 | Phase 12: `test/account-gaps`, boxes 3, 4, 21 and the helper split | the first sign-up test could not see an old password kept (D61) | planted breaks; reviewer agent |
 | 2026-12-27 | Phase 12: `test/vote-gaps` (WB-162's server half); found WB-235, two votes at once can send two score times | nothing | planted breaks; reviewer agent |
 | 2026-12-27 | Phase 12: `fix/paid-card-sent` (D214, WB-210), tests first | nothing | the red test, two reviewer agents |
+| 2026-12-27 | Phase 12: `fix/repeated-yes` (D215, WB-211), spec and tests first | nothing | the red tests, two reviewer agents |

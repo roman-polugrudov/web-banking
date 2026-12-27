@@ -62,8 +62,8 @@ describe('a reply cut off', () => {
     const model = new ScriptedModel([card, after, ANSWER]);
     const { answer, ask } = await carded('cy@example.com', [], model);
     expect(await answer(true)).toMatchObject({ kind: 'answered', transfer: { status: 'sent' }, votable: false });
+    expect(await answer(true)).toMatchObject({ transfer: { status: 'sent' } }); // told again (D215)
     expect((await store.getAccount('dov@example.com'))?.balanceAgorot).toBe(1050); // paid once
-    await expect(answer(true)).rejects.toMatchObject({ status: 404 });
     await ask('Thanks');
     const sent = model.seen.at(-1) ?? [];
     expect(sent.some((m) => ToolMessage.isInstance(m) && m.name === 'send_money')).toBe(true);

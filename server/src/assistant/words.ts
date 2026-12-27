@@ -3,6 +3,7 @@
 // cannot be trusted or used. Amounts are whole agorot, never a float.
 
 import { DEMO_RECEIVER } from '../services/demo';
+import type { TransferInput } from '../services/transfer';
 import type { CardOutcome } from '../store/store';
 import { CONFIRM_LIFETIME_MS, type ConfirmCard } from './transfer';
 
@@ -41,7 +42,7 @@ const REFUSED = new Map([
 
 /** What the user's answer (`confirm`: yes or no) did to `card`. A no
  * can read sent: a dead run's earlier yes had paid (D64), so say why. */
-export function outcomeSentence(card: ConfirmCard, { status, code }: CardOutcome, confirm: boolean): string {
+export function outcomeSentence(card: TransferInput, { status, code }: CardOutcome, confirm: boolean): string {
   const what = `${shekels(card.amountAgorot)} to ${card.toEmail}`;
   if (status === 'sent' && !confirm) return `Your earlier yes had already sent ${what}, so it could not be cancelled.`;
   if (status === 'sent') return `Sent ${what}.`;
