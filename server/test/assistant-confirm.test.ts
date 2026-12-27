@@ -97,8 +97,10 @@ describe('the answer to a transfer card', () => {
     const { answer, ask, assistant, asker } = await carded('oli@example.com', [], model);
     expect(await answer(false)).toMatchObject({ transfer: { status: 'cancelled' } });
     const { confirmation } = await ask('Send it after all.');
-    // The first card stays the last one settled while the second waits.
-    expect(await answer(true)).toMatchObject({ transfer: { status: 'cancelled' } });
+    // The first card stays the last one answered while the second waits, and
+    // its repeat shows that waiting card, whose own reply may be lost too.
+    const both = { kind: 'confirm', transfer: { status: 'cancelled' }, confirmation };
+    expect(await answer(true)).toMatchObject(both);
     const confirmationId = String(confirmation?.confirmationId);
     const reply = (confirm: boolean) => answerCard({ store }, assistant, asker, 'oli@example.com', { confirmationId, confirm });
     const commit = store.transfer.bind(store);
@@ -110,7 +112,7 @@ describe('the answer to a transfer card', () => {
     expect(logged()).toEqual(['Assistant: the run failed: Error']); // never 'died after the commit'
     expect(await balanceOf('oli@example.com')).toBe(100_000 - 1050);
     expect(await reply(false)).toMatchObject({ transfer: { status: 'sent' } }); // the key's replay
-    // Only the last card settled is told again: the first is gone now.
+    // Only the last card answered is told again: the first is gone now.
     await expect(answer(true)).rejects.toMatchObject({ status: 404, code: 'CONFIRMATION_NOT_FOUND' });
     expect(await balanceOf('oli@example.com')).toBe(100_000 - 1050);
   });

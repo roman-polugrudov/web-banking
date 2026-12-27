@@ -51,7 +51,8 @@ async function outcomeOf(
 /** The answer to a card already settled here, sent again because its
  * reply was lost (D215): the saved outcome in our words. It only reads:
  * nothing is paid, counted, sent to Claude or saved. Undefined = this is
- * not the last card settled, or it was settled before D215. */
+ * not the last card answered (one that a message settled doesn't count),
+ * or it was answered before D215. */
 function repeated(settled: Settled | undefined, id: string, confirm: boolean) {
   if (settled?.id !== id || !settled.asked) return undefined;
   const transfer = cardOutcome(settled.outcome);
@@ -86,8 +87,9 @@ export async function answerCard(
     const stopped = tasks.some((task) => task.name === 'confirm');
     if (card?.id !== confirmationId || !stopped) {
       const told = repeated(values.settled, confirmationId, confirm);
-      if (told) return told;
-      throw gone();
+      if (!told) throw gone();
+      // The lost reply may have proposed another card, which still waits.
+      return card && stopped ? { ...told, kind: 'confirm' as const, confirmation: shownCard(card) } : told;
     }
     await countMessage(asker.caps, now.getTime());
     // The cast: `invoke` types a Command by the graph's state and nodes.

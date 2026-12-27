@@ -78,6 +78,17 @@ describe('after the card settled', () => {
     expect(logged()).toEqual(['Assistant: the run failed: Error']);
   });
 
+  it('a card answered before D215 kept no receiver or amount: its repeat is a 404', async () => {
+    const { answer, assistant } = await carded('wes@example.com');
+    expect(await answer(true)).toMatchObject({ transfer: { status: 'sent' } });
+    const graph = assistant.graphs.account;
+    const state = await graph.getState({ configurable: { thread_id: (await chatOf('wes@example.com'))?.threadId } });
+    const { id, outcome } = state.values.settled ?? {};
+    const older = { ...state, values: { ...state.values, settled: { id, outcome } } };
+    jest.spyOn(graph, 'getState').mockResolvedValueOnce(older as typeof state);
+    await expect(answer(true)).rejects.toMatchObject({ status: 404, code: 'CONFIRMATION_NOT_FOUND' });
+  });
+
   it("the run fails and the thread can't be read: the bank's answer, sent", async () => {
     const { answer, assistant } = await carded('tal@example.com', []);
     const graph = assistant.graphs.account;

@@ -2160,9 +2160,10 @@ questions an interviewer would ask about it, with the answer.
 
 ## `fix/repeated-yes`: a yes sent again hears the result (D195, D215, 2026-12-27)
 
-- **What:** an answer sent again for the last settled card gets that card's result: sent, cancelled, expired or refused. Before, it got "no longer waiting".
+- **What:** an answer sent again for the last answered card gets that card's result: sent, cancelled, expired or refused. Before, it got "no longer waiting".
 - **"What was the bug?"** The bank paid, then both places that could say so failed for a moment: the user got an error. Trying again gave a 404, so nobody ever told them the money had moved.
 - **"Can the second yes pay twice?"** No. The repeat only reads the saved result; it never reaches the bank.
-- **"Why not just retry the lookup?"** A longer outage would still end in the 404. The saved result is there whenever the user comes back.
+- **"Why not just retry the lookup?"** A longer outage would still end in the 404. The saved result waits in the chat's memory until another card is answered or that memory expires (7 days, 24 hours for a demo).
+- **"What did the review find?"** Claude may propose a second card in the same reply that got lost. The repeat now returns that card too, or it would wait on the server with nobody seeing it.
 - **"Why only the last card?"** The thread keeps one result. An older card's repeat still gets the 404.
-- **"What is not covered?"** In that rare double failure, the saved chat has no line about the payment. The repeated answer and the dashboard show it.
+- **"What is not covered?"** In that rare double failure, the saved chat has no line about the payment. The repeated answer shows it while the card is on the page; after a reload the card's buttons are gone, and the dashboard shows it. A card answered before this update still gets the 404.

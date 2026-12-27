@@ -45,7 +45,8 @@ export function useConfirmCard(panel: Panel) {
       setCard(reply.confirmation ?? null); // a new card, when Claude proposed one
       if (transfer.status === 'sent') onSent();
     } catch (err) {
-      // 404: the card no longer waits. Any other error: it still waits.
+      // 404: the card is gone. Any other error: keep it, so the same answer
+      // can be sent again (D215).
       if (err instanceof ApiError && err.status === 404) {
         setCard(null);
         await showSaved();
