@@ -100,7 +100,9 @@ descriptions:
 **Talk to support, the ways a call leaves the screen (D209, D210).** Each
 returns to the form with one line above it: support closed it ("This
 session is closed. ..."); nobody joined in time, plus a minute for support on their way
-in ("Nobody could answer this time. ..."); that time passed after the
+in ("Nobody could answer this time. ..."); support had joined and left, and
+its 60 minutes to come back passed, plus that minute ("Support can't come
+back to this call. ...", WB-231); that time passed after the
 customer had left ("Your call may be over by now. ..."); the customer left ("You left
 the call. ...", with Go back); 8x8's script failed or took 20 seconds
 ("The call screen did not load.", with Retry). After the last two the call

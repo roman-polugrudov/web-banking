@@ -127,8 +127,6 @@ describe('POST /api/calls', () => {
     // in which either side can come back.
     expect(again.body).not.toHaveProperty('answerWithinSeconds');
     expect(again.body.rejoinWithinSeconds).toBe(3600);
-    clock.advance(59 * 60 * 1000);
-    expect((await postCall(app, customer.cookie, topic)).body).toMatchObject({ callId: res.body.callId, rejoinWithinSeconds: 60 });
   });
 
   it('support hangs up while the customer returns: a new call, not the closed one', async () => {

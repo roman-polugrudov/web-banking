@@ -2205,3 +2205,11 @@ questions an interviewer would ask about it, with the answer.
 - **"Did it find something?"** Yes, at once: three codes had no text. Someone who met one read "Something went wrong on our side", with no word on what to do next. They are rare: only a bug in our page or a copy of it on another address gets them.
 - **"Why not a test?"** A test checks the codes someone thought of. The type comes from the generated spec, so it can't forget one.
 - **"What changed on the error page?"** When the server is down, the page can't know who you are. It showed only Retry and Log out, so a new visitor was stuck. Now Log in and Sign up are there too.
+
+## `fix/support-gone`: a support call can't wait forever (WB-231, 2026-12-27)
+
+- **What:** the server now says how long either side can still come back to a call that support has joined. A customer who returns to an empty call sees it end.
+- **"What was the bug?"** Support joins, loses the connection and never returns. The customer goes back and reads "We told support", with no end, though after 60 minutes nobody can join.
+- **"Could this cut off a real talk?"** No. The timer stops as soon as support is in the room. Jitsi also announces the people who were there before you; I checked that in its source code, not only in its docs.
+- **"Why seconds, not a time?"** The visitor's clock can be wrong. A number of seconds needs no clock.
+- **"What is still open?"** Support drops while the customer stays on the screen: the empty room stays until the customer leaves it. They saw support go, so they know.
