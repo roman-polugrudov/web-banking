@@ -40,6 +40,8 @@ test('yes, and its answer is lost on the way: the same yes again says sent, and 
   await yes.click();
   await expect(messages.getByText('Transfer sent', { exact: true })).toBeVisible();
   await expect(card).toBeHidden();
+  // The saved outcome, not a 404 that the page recovers from (D215).
+  await expect(panel.getByRole('alert')).toHaveCount(0);
   await moved(125, 1);
 });
 

@@ -343,6 +343,14 @@ local E2E and the page tests; K2 ★, D217):
   and logged out; a reload shows the chat again (D142), and a vote's failure leaves the answer on screen.
   Phase 9's confirmation, on a scripted fake model: yes moves the money
   once, no moves none, and a new message cancels a waiting one
+- [x] (2026-12-27, `e2e/chat-states.spec.ts`, `e2e/card.spec.ts`,
+  `e2e/calls.spec.ts`, `e2e/notices.spec.ts`) E2E for what phases 7-11 add
+  to the pages, on fakes only (K2, D217): each `kind` of answer and a 503
+  (D138), logged in and logged out; a reload shows the chat again (D142);
+  a vote's failure leaves the answer on screen. Phase 9's confirmation:
+  yes moves the money once, also when its answer is lost (D215), no moves
+  none, and a new message cancels a waiting one. A support call from the
+  customer's press to support's hang-up (D205-D211)
 
 **Done when:** the local suite passes headless, and in CI on each PR
 (D220); one local run is enough, since each starts on a fresh database. A

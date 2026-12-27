@@ -152,3 +152,4 @@ week's extract before it counts. Older rows stay as written.
 | 2026-12-27 | Phase 13: `fix/theme-leftovers` (WB-84), step 12 of plan 317 | nothing | red tests first, vitest |
 | 2026-12-27 | Phase 13: `fix/error-texts` (WB-77, D219), step 13 of plan 317 | three error codes had fallen back to the 500 text, unnoticed | the TypeScript compiler as the check; one planted break |
 | 2026-12-27 | Phase 13: `fix/support-gone` (WB-231), step 14 of plan 317 | nothing | spec and red tests first; Jitsi's source code read for one fact its docs leave out |
+| 2026-12-27 | Phase 13: `test/e2e-phases` (D217), step 15 of plan 317 | the lost-yes test passed with D215 taken out, since the page has a second way to recover | seven planted breaks; Playwright on the installed Chrome |
