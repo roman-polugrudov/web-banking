@@ -160,7 +160,8 @@ export function confirmNode(parts: TransferParts) {
     // whose payment threw, a later no would pay.
     interrupt(card);
     const outcome = await settle(parts, card, config);
-    const settled = { id: card.id, outcome };
+    // With what was asked, so a repeated answer can be told it (D215).
+    const settled = { id: card.id, outcome, asked: card };
     return { messages: [result(call, outcome)], confirming: null, settled };
   };
 }

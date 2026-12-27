@@ -233,7 +233,8 @@ From phase 9 (his picks, 2026-12-10), each with its test first:
   the payment key lives 24 hours (D64), the card's checkpoint 7 days.
   The reply must say sent (`assistant/transfer.ts`, box 89). The fix
   (D214): the key is saved on the transfer itself.
-- [ ] (D195, WB-211) `POST /chat/confirmations`: a yes retried after the
+- [x] (2026-12-27, `fix/repeated-yes`: `assistant-confirm-fails.test.ts`,
+  "the yes sent again says sent") (D195, WB-211) `POST /chat/confirmations`: a yes retried after the
   thread and the bank's lookup both failed gets a 404, though the bank
   paid, and the user is never told sent (#297's card). The fix (D215): a
   repeated answer to the last settled card returns its saved outcome;

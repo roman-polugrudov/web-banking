@@ -501,6 +501,12 @@ export interface paths {
          *     saved like a message: the question is our own `Yes, send it.` or
          *     `No, cancel it.`, and the answer keeps `transfer` (`GET /chat`).
          *
+         *     An answer sent again for the last card settled here gets that
+         *     card's outcome again, in our own sentence (D215): so a user whose
+         *     reply was lost still learns that the money moved. It is a yes or
+         *     a no, whatever the first one was; it pays, calls, counts and saves
+         *     nothing, so its `id` names no saved answer.
+         *
          *     Checked in this order, each step only after the one before:
          *     origin (403), login (401), body (400), chat or the assistant off
          *     (503; no FAQ bot here), another run on the chat
@@ -1036,9 +1042,10 @@ export interface components {
             };
         };
         /**
-         * @description No card with this id waits in the viewer's chat (D173): it was
-         *     already answered, a newer message settled it, or it is not this
-         *     chat's. Nothing is counted or changed.
+         * @description No card with this id waits in the viewer's chat (D173), and it is
+         *     not the last one answered there (D215): a later card was answered
+         *     since, a newer message settled it, or it is not this chat's.
+         *     Nothing is counted or changed.
          */
         ConfirmationNotFound: {
             headers: {
