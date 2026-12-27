@@ -52,6 +52,16 @@ describe('RequireLogin', () => {
     expect(await screen.findByText('sender@example.com')).toBeTruthy();
   });
 
+  it('the API is down: Retry, and a way to Log in or Sign up (D219)', async () => {
+    fakeFetch([{ status: 500 }]);
+    renderAt('/dashboard', routes);
+    expect(await screen.findByRole('button', { name: 'Retry' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Sign up' }).getAttribute('href')).toBe('/signup');
+    fireEvent.click(screen.getByRole('link', { name: 'Log in' }));
+    expect(await screen.findByRole('button', { name: 'Log in' })).toBeTruthy(); // the Login page
+    expect(screen.queryByText('Log in again.')).toBeNull(); // no session "ended"
+  });
+
   it('logged out (refresh 401): Login with "Log in again."', async () => {
     fakeFetch([
       { status: 401, body: { code: 'NOT_LOGGED_IN', message: 'x' } },

@@ -1,7 +1,7 @@
 // Error text (D105): the client owns it. Field errors are keyed by field,
 // banners by `code`; the server's `message` is never shown or matched.
 import { describe, expect, it } from 'vitest';
-import { bannerText, fieldErrors, fieldText, waitText } from './errors';
+import { bannerText, fieldErrors, fieldText, knownText, waitText } from './errors';
 
 describe('fieldText', () => {
   it('one text per field, whatever the server wrote', () => {
@@ -20,6 +20,15 @@ describe('bannerText', () => {
     expect(bannerText('INVALID_CREDENTIALS')).toBe('The email or password is wrong.');
     expect(bannerText('INVALID_REFRESH')).toBe('Log in again.');
     expect(bannerText('INTERNAL_ERROR')).toBe('Something went wrong on our side.');
+  });
+
+  it("each code of the API's list has its own text (the build checks the list)", () => {
+    // These three had none, so a user read "went wrong on our side".
+    expect(bannerText('IDEMPOTENCY_KEY_REUSED')).toMatch(/Check your transactions/);
+    expect(bannerText('FOREIGN_ORIGIN')).toMatch(/bank's own address/);
+    expect(bannerText('NOT_FOUND')).toBe('Something went wrong on our side.');
+    expect(knownText('NOT_FOUND')).toBeDefined();
+    expect(knownText('toString')).toBeUndefined(); // no code, though every object has it
   });
 
   it('an unknown code falls back to the 500 text', () => {
