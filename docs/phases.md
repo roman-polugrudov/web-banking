@@ -326,8 +326,8 @@ local E2E and the page tests; K2 ★, D217):
   unmounts while focused, dropping keyboard focus to `body` (9); "nothing
   new moves" checked only through `motion.ts`'s constants (10)
 - [x] (2026-12-27, `ChatVotes.test.tsx`, `mongo-votes.test.ts`) Phase 8's
-  chat page gaps (WB-162): each thumb is named with the start of its
-  answer; their layout was looked at in Chrome, both themes; an answer
+  chat page gaps (WB-162): each thumb is named with its answer's
+  number and start; their layout was looked at in Chrome, both themes; an answer
   past the server's 20 turns shows no thumbs. Two votes at once both
   answer with one time (WB-235)
 - [ ] `errors.ts` keys `BANNER_TEXT` by the spec's error-code union, so

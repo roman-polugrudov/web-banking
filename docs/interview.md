@@ -1461,7 +1461,7 @@ questions an interviewer would ask about it, with the answer.
 - **"Why a `votable` field?"** Thumbs should show only where the server takes a vote. A review (M1) found thumbs on answers that take none.
 - **"What does the page do on clicks?"** One vote is sent at a time (review M2, a double click sent twice). The pressed thumb and a hidden panel send nothing, and a refused vote keeps the old one and shows why.
 - **"How is it tested?"** `ChatVotes.test.tsx`, 4 tests, run by hand per D109; 32 component tests by hand; 598 server + 83 client. 8 of 9 planted bugs caught; the last is equivalent, since the disabled button already blocks.
-- **"What is not covered?"** Layout not checked in Chrome. Known limits: two first votes at once across UTC midnight can split the score, a timed-out send can land after the next one, and waiting scores are lost on a restart.
+- **"What is not covered?"** Layout not checked in Chrome. Known limits: a timed-out send can land after the next one, and waiting scores are lost on a restart.
 
 ## `fix/phase8-audit`: phase 8's phase-end audit (#269, D49, D99, WB-138, 2026-12-02)
 
@@ -2187,8 +2187,8 @@ questions an interviewer would ask about it, with the answer.
 
 ## `fix/chat-votes`: votes that a screen reader and Langfuse can tell apart (WB-162, WB-235, 2026-12-27)
 
-- **What:** each thumb is now named with the start of its answer, such as "Helpful: A passcode is valid…". Old answers that the server has dropped show no thumbs. Two votes at once give one time.
-- **"Why name the answer?"** A screen reader can list all buttons on a page. Before, that list said "Helpful" twenty times.
+- **What:** each thumb is now named with the start of its answer, such as "Helpful, answer 2: A passcode is valid…". Old answers that the server has dropped show no thumbs. Two votes at once give one time.
+- **"Why name the answer?"** A screen reader can list all buttons on a page. Before, that list said "Helpful" up to ten times. The number is there because two answers can start with the same words.
 - **"Why hide thumbs on old answers?"** The server keeps 20 turns of a chat. The page showed more, and a vote on a dropped answer got a 404. The text stays, to read.
 - **"What was wrong with two votes at once?"** The earlier time was kept, so when the later vote landed first, its reply had one time and the next reply another. Langfuse replaces a score only when the time matches, so it could keep two. Now the first vote to land sets the time for good, in the same single update.
 - **"Isn't `$min` gone then?"** Yes; it replaces the answer in the first votes card above. A filter on the array ("only while it has no vote") does the work instead.

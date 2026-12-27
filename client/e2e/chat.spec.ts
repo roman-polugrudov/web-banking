@@ -38,7 +38,7 @@ test('logged in: the assistant reads the balance, takes a vote, and pays after a
   await ask('What is my balance?');
   // The real tool ran: the page's own balance, in agorot (D4).
   await expect(panel.getByText(`Result: {"balanceAgorot":${agorot}}`)).toBeVisible();
-  const thumb = panel.getByRole('button', { name: /^Helpful: Result/ });
+  const thumb = panel.getByRole('button', { name: /^Helpful, answer 1: Result/ });
   await thumb.click(); // offered only on a traced answer (D145)
   await expect(thumb).toHaveAttribute('aria-pressed', 'true');
 

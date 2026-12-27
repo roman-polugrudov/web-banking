@@ -15,8 +15,9 @@ const THUMBS = [
   ['down', 'Not helpful', '👎'],
 ] as const;
 
-/** `afterNo`: the turn answers the user's no to a card. */
-function Message(props: { turn: ShownTurn; voting?: Voting; afterNo: boolean }) {
+/** `number`: the answer's place in the chat, since two answers can start
+ * the same. `afterNo`: the turn answers the user's no to a card. */
+function Message(props: { turn: ShownTurn; number: number; voting?: Voting; afterNo: boolean }) {
   const { id, role, content, kind, vote, votable, transfer } = props.turn;
   const { voting } = props;
   const mine = role === 'user';
@@ -59,12 +60,12 @@ function Message(props: { turn: ShownTurn; voting?: Voting; afterNo: boolean }) 
               size="small"
               // Its answer too: in a screen reader's list of buttons, twenty
               // times "Helpful" says nothing.
-              aria-label={`${label}: ${startOf(content)}`}
+              aria-label={`${label}, answer ${props.number}: ${startOf(content)}`}
               aria-pressed={vote === value}
               disabled={voting.pending === id}
               onClick={() => voting.onVote(id, value)}
-              // Its background too: on a yellow hand, opacity is easy to miss.
-              sx={vote === value ? { bgcolor: '#c7d2fe', '&:hover': { bgcolor: '#c7d2fe' } } : { opacity: 0.5 }}
+              // A ring too: on a yellow hand, opacity is easy to miss.
+              sx={vote === value ? { outline: '2px solid #4338ca', outlineOffset: '-2px' } : { opacity: 0.5 }}
             >
               {icon}
             </IconButton>
@@ -103,7 +104,15 @@ export function ChatTurns(props: {
         <Typography variant="body2">No messages yet. Ask how the bank works.</Typography>
       )}
       {shown.map((turn, i) => (
-        <Message key={turn.id} turn={turn} voting={i < turns.length - TURNS_KEPT ? undefined : voting} afterNo={shown[i - 1]?.content === CARD_ANSWERS.no} />
+        <Message
+          key={turn.id}
+          turn={turn}
+          number={shown.slice(0, i + 1).filter((t) => t.role === 'assistant').length}
+          // Counted on the screen, so another tab's messages are missed: a
+          // vote then still gets its 404, until a reload.
+          voting={i < turns.length - TURNS_KEPT ? undefined : voting}
+          afterNo={shown[i - 1]?.content === CARD_ANSWERS.no}
+        />
       ))}
       {sending && <Typography variant="body2">The bot is answering…</Typography>}
     </Box>
