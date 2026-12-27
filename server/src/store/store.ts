@@ -239,8 +239,8 @@ export interface Store {
   ): Promise<TransferOutcome>;
   /** Every transfer `fromEmail` made under `idempotencyKey`, however old
    * (D214): more than one only when the key was used again after its 24
-   * hours (D64). None for a transfer made before 2026-12-27, which kept no
-   * key. */
+   * hours (D64). A transfer made before D214 kept no key: it is found for
+   * 24 hours only, through the key's own record. */
   transfersByKey(
     fromEmail: string,
     idempotencyKey: string,

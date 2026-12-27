@@ -124,8 +124,15 @@ export async function createMongoStore(connection: Connection): Promise<Store> {
 
     transfer: mongoTransfer(connection, accounts, transfers, idempotencyKeys),
     async transfersByKey(fromEmail, key) {
-      const filter = { fromEmail, idempotencyKey: key };
-      return (await transfers.find(filter).lean<TransferDoc[]>()).map(toTransfer);
+      const found = await transfers
+        .find({ fromEmail, idempotencyKey: key })
+        .lean<TransferDoc[]>();
+      if (found.length > 0) return found.map(toTransfer);
+      // A transfer made before D214 kept no key of its own: for its first
+      // 24 hours the key's record still names it.
+      const used = await idempotencyKeys.findOne({ fromEmail, key }).lean();
+      const older = used && (await transfers.findById(used.transferId).lean());
+      return older ? [toTransfer(older)] : [];
     },
 
     ...callPlaces, // takeCallPlace (call-places.ts)

@@ -71,6 +71,12 @@ describe('mongo store: an Idempotency-Key is kept 24 h (D64)', () => {
     expect(paid).toHaveLength(2);
     expect(paid.map((t) => t.id)).toContain(first.id);
     expect(await store.transfersByKey(TO, 'key-old')).toEqual([]); // the sender's only
+    // As if made before D214, with no key of its own: its record finds it.
+    await connection
+      .collection('transfers')
+      .updateMany({ idempotencyKey: 'key-old' }, { $unset: { idempotencyKey: 1 } });
+    const older = await store.transfersByKey(FROM, 'key-old');
+    expect(older.map((t) => t.createdAt)).toEqual([new Date(NOW)]);
   });
 
   it('a transfer sent with no key is found under none (D214)', async () => {

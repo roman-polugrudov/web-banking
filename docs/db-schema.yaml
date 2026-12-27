@@ -114,7 +114,7 @@ components:
         idempotencyKey:
           type: string
           maxLength: 255
-          description: The `Idempotency-Key` it was sent with, kept for good (D214); the 24-hour record in `idempotencykeys` still decides replays. Absent when it had none, or was made before 2026-12-27
+          description: The `Idempotency-Key` it was sent with, kept for good (D214); the 24-hour record in `idempotencykeys` still decides replays. Absent when it had none, or was made before D214 was built
           example: 3f2b8c1e-6d4a-4f7e-9b1c-2a5d8e7f0c13
     DbRefreshToken:
       type: object
