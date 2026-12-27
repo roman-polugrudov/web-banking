@@ -123,11 +123,9 @@ export async function createMongoStore(connection: Connection): Promise<Store> {
     },
 
     transfer: mongoTransfer(connection, accounts, transfers, idempotencyKeys),
-    async transferByKey(fromEmail, key) {
-      const used = await idempotencyKeys.findOne({ fromEmail, key }).lean();
-      if (!used) return undefined;
-      const doc = await transfers.findById(used.transferId).lean();
-      return doc ? toTransfer(doc) : undefined;
+    async transfersByKey(fromEmail, key) {
+      const filter = { fromEmail, idempotencyKey: key };
+      return (await transfers.find(filter).lean<TransferDoc[]>()).map(toTransfer);
     },
 
     ...callPlaces, // takeCallPlace (call-places.ts)

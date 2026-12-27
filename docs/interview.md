@@ -2148,3 +2148,11 @@ questions an interviewer would ask about it, with the answer.
 - **What:** a visitor never gets thumbs, a vote works while the chat and the tracing are off, and two votes at once keep the earlier time.
 - **"Why did the old visitor test miss it?"** Its fake model gave no trace, and an answer with no trace takes no vote anyway. The right result came from the wrong rule. Now the answer is traced, so only the visitor rule can say no.
 - **"How do you test a race?"** Ten pairs of votes at once, in both orders. The database does it in one update, so no pair may lose the earlier time.
+
+## `fix/paid-card-sent`: a paid card is never told "cancelled" (D194, D214, 2026-12-27)
+
+- **What:** each transfer now keeps the key it was sent with, for good. The assistant asks "was this card paid?" by that key.
+- **"What was the bug?"** The bank paid, then the assistant's run died, so the card still looked unanswered. It waits up to 7 days, but the record that the payment went through was deleted after 24 hours. An answer after that got "cancelled", though the money had moved.
+- **"Why not keep the 24-hour records for 7 days?"** They also decide what a repeated request does. Longer life changes that rule for every transfer, in the API's spec too. Reading a field on the transfer changes nothing else.
+- **"Why is the new index not unique?"** After 24 hours the same key may be used for a new transfer. So the lookup returns every match, and checks the receiver and the amount.
+- **"What is not covered?"** Transfers made before the fix have no key saved.

@@ -72,11 +72,12 @@ export function bankReceiver(
   };
 }
 
-/** The bank's own answer: the transfer recorded under the key. */
+/** The bank's own answer: a transfer recorded under the key, at any age,
+ * since a card can be answered days after its payment (D214). */
 export function bankPaid(deps: Pick<Deps, 'store'>): Paid {
   return async (fromEmail, key, { toEmail, amountAgorot }) => {
-    const done = await deps.store.transferByKey(fromEmail, key);
-    return done?.toEmail === toEmail && done.amountAgorot === amountAgorot;
+    const made = await deps.store.transfersByKey(fromEmail, key);
+    return made.some((t) => t.toEmail === toEmail && t.amountAgorot === amountAgorot);
   };
 }
 

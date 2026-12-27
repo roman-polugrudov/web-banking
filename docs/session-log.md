@@ -144,3 +144,4 @@ week's extract before it counts. Older rows stay as written.
 | 2026-12-27 | Phases 12 and 13 started: plan approved, D220 (page and browser tests in CI), the bots' money still open (WB-234); `chore/package-updates` (WB-150) | nothing | `npm audit`, the full suite on both major versions |
 | 2026-12-27 | Phase 12: `test/account-gaps`, boxes 3, 4, 21 and the helper split | the first sign-up test could not see an old password kept (D61) | planted breaks; reviewer agent |
 | 2026-12-27 | Phase 12: `test/vote-gaps` (WB-162's server half); found WB-235, two votes at once can send two score times | nothing | planted breaks; reviewer agent |
+| 2026-12-27 | Phase 12: `fix/paid-card-sent` (D214, WB-210), tests first | nothing | the red test, two reviewer agents |
