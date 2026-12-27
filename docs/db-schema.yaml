@@ -356,7 +356,7 @@ components:
             firstAt:
               type: string
               format: date-time
-              description: When the first vote came; a changed vote keeps it, since Langfuse overwrites a score only with the same id and timestamp
+              description: When the first vote came, the first to land when two come at once; a changed vote keeps it, since Langfuse overwrites a score only with the same id and timestamp
         at:
           type: string
           format: date-time

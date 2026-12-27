@@ -2184,3 +2184,11 @@ questions an interviewer would ask about it, with the answer.
 - **"Which errors count as lost?"** No answer at all, or a 500 with no known code. A 429 or 503 says clearly that nothing was saved.
 - **"What did the review find?"** My first version compared the saved chat with what the screen showed now. If another read had already brought the answer in, the page took it for an old one and sent the question twice. It now keeps the list of answers shown at the moment of sending.
 - **"What is still open?"** A question can still be asked twice in three cases: a visitor whose very first answer is lost (the cookie that finds the chat comes with that answer), a visitor who sends again while the first answer is being made, and a logged-in user in that moment if the assistant is off. It costs one message, never money.
+
+## `fix/chat-votes`: votes that a screen reader and Langfuse can tell apart (WB-162, WB-235, 2026-12-27)
+
+- **What:** each thumb is now named with the start of its answer, such as "Helpful: A passcode is valid…". Old answers that the server has dropped show no thumbs. Two votes at once give one time.
+- **"Why name the answer?"** A screen reader can list all buttons on a page. Before, that list said "Helpful" twenty times.
+- **"Why hide thumbs on old answers?"** The server keeps 20 turns of a chat. The page showed more, and a vote on a dropped answer got a 404. The text stays, to read.
+- **"What was wrong with two votes at once?"** The earlier time was kept, so when the later vote landed first, its reply had one time and the next reply another. Langfuse replaces a score only when the time matches, so it could keep two. Now the first vote to land sets the time for good, in the same single update.
+- **"Isn't `$min` gone then?"** Yes; it replaces the answer in the first votes card above. A filter on the array ("only while it has no vote") does the work instead.

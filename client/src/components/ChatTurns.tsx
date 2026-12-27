@@ -2,7 +2,7 @@
 // it, so a model's answer can never become HTML.
 import { Box, IconButton, Typography } from '@mui/material';
 import { useEffect, useRef } from 'react';
-import { CARD_ANSWERS, KIND_NOTE, type ShownTurn, transferNote, type VoteValue } from '../api/chat';
+import { CARD_ANSWERS, KIND_NOTE, type ShownTurn, startOf, TURNS_KEPT, transferNote, type VoteValue } from '../api/chat';
 
 /** Called with an answer's id and a vote; absent = no thumbs (a visitor). */
 type OnVote = (answerId: string, vote: VoteValue) => void;
@@ -49,18 +49,22 @@ function Message(props: { turn: ShownTurn; voting?: Voting; afterNo: boolean }) 
         </Typography>
       )}
       {/* Answers only (D145). `aria-pressed` says which one is the vote. */}
-      {/* Only where the server takes a vote: a traced answer (review 2, M1). */}
+      {/* Only where the server takes a vote: a traced answer (review 2, M1)
+          it still keeps (WB-162). */}
       {voting && !mine && votable && (
         <Box>
           {THUMBS.map(([value, label, icon]) => (
             <IconButton
               key={value}
               size="small"
-              aria-label={label}
+              // Its answer too: in a screen reader's list of buttons, twenty
+              // times "Helpful" says nothing.
+              aria-label={`${label}: ${startOf(content)}`}
               aria-pressed={vote === value}
               disabled={voting.pending === id}
               onClick={() => voting.onVote(id, value)}
-              sx={{ opacity: vote === value ? 1 : 0.5 }}
+              // Its background too: on a yellow hand, opacity is easy to miss.
+              sx={vote === value ? { bgcolor: '#c7d2fe', '&:hover': { bgcolor: '#c7d2fe' } } : { opacity: 0.5 }}
             >
               {icon}
             </IconButton>
@@ -99,7 +103,7 @@ export function ChatTurns(props: {
         <Typography variant="body2">No messages yet. Ask how the bank works.</Typography>
       )}
       {shown.map((turn, i) => (
-        <Message key={turn.id} turn={turn} voting={voting} afterNo={shown[i - 1]?.content === CARD_ANSWERS.no} />
+        <Message key={turn.id} turn={turn} voting={i < turns.length - TURNS_KEPT ? undefined : voting} afterNo={shown[i - 1]?.content === CARD_ANSWERS.no} />
       ))}
       {sending && <Typography variant="body2">The bot is answering…</Typography>}
     </Box>

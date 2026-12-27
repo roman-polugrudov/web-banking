@@ -160,18 +160,24 @@ export async function mongoChats(
         traceId: { $exists: true },
       };
       // One update, found by its owner, so a vote never reaches another
-      // chat (D145). `$[t]` = the turn the array filter matches: one, since
-      // ids are unique. `$min` sets `firstAt` when there is none and keeps
-      // the earlier one when there is, so two votes at once keep one time.
+      // chat (D145). `$[t]` = the turn its array filter matches: one, since
+      // ids are unique. `$[first]` = the same turn, only while it has no
+      // vote: the first vote to land sets `firstAt` and nothing changes it,
+      // so two votes at once both answer with that one time (WB-235).
       const chat = await chats
         .findOneAndUpdate(
           { owner, expiresAt: { $gt: now }, turns: { $elemMatch: votable } },
           {
-            $set: { 'turns.$[t].vote.value': value },
-            $min: { 'turns.$[t].vote.firstAt': now },
+            $set: {
+              'turns.$[t].vote.value': value,
+              'turns.$[first].vote.firstAt': now,
+            },
           },
           {
-            arrayFilters: [{ 't.id': answerId }],
+            arrayFilters: [
+              { 't.id': answerId },
+              { 'first.id': answerId, 'first.vote.firstAt': { $exists: false } },
+            ],
             returnDocument: 'after',
             projection: { _id: 0, turns: { $elemMatch: { id: answerId } } },
           },

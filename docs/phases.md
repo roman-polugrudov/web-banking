@@ -325,10 +325,11 @@ local E2E and the page tests; K2 ★, D217):
   contrast under WCAG AA on money text (8); the scam ad's bait button
   unmounts while focused, dropping keyboard focus to `body` (9); "nothing
   new moves" checked only through `motion.ts`'s constants (10)
-- [ ] Phase 8's chat page gaps (WB-162): every answer's thumbs have the
-  same screen-reader names; their layout was never checked in Chrome
-  (both themes); after 11+ exchanges with no reload the panel keeps
-  answers the server dropped (20 turns), whose vote gets 404
+- [x] (2026-12-27, `ChatVotes.test.tsx`, `mongo-votes.test.ts`) Phase 8's
+  chat page gaps (WB-162): each thumb is named with the start of its
+  answer; their layout was looked at in Chrome, both themes; an answer
+  past the server's 20 turns shows no thumbs. Two votes at once both
+  answer with one time (WB-235)
 - [ ] `errors.ts` keys `BANNER_TEXT` by the spec's error-code union, so
   a new spec code is a compile error (WB-77)
 - [ ] E2E for what phases 7-11 add to the pages, on fakes only (K2),
