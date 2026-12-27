@@ -35,6 +35,20 @@ export type Asker = 'account' | 'demo' | 'visitor';
 /** The longest message the API takes (D10). */
 export const MAX_MESSAGE = 1000;
 
+/** How many turns the server keeps of a chat (`GET /chat` in the spec). A
+ * long chat on the screen holds more, and an older answer takes no vote. */
+export const TURNS_KEPT = 20;
+
+/** The start of an answer, to name its thumbs: at most 40 characters, cut
+ * at a word. */
+export function startOf(text: string): string {
+  const line = text.replace(/\s+/g, ' ').trim();
+  const chars = [...line];
+  if (chars.length <= 40) return line;
+  const start = chars.slice(0, 40).join('');
+  return `${start.includes(' ') ? start.slice(0, start.lastIndexOf(' ')) : start}…`;
+}
+
 /** A message's length as the server counts it: trimmed, in characters.
  * `[...text]` splits by character, so an emoji counts 1 (`.length`: 2). */
 export function messageLength(text: string): number {
