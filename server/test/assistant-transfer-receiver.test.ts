@@ -143,7 +143,7 @@ describe("the assistant's card needs a receiver with an account", () => {
     for (const user of users) {
       const to = { toEmail: DAN, amountAgorot: 1050 };
       const run = propose(`v-9-${user}`, to, user);
-      await expect(run).rejects.toMatchObject({ status: 401 });
+      await expect(run).rejects.toMatchObject({ status: 401, code: 'NOT_LOGGED_IN' });
     }
   });
 });

@@ -9,12 +9,12 @@
 // caught there, not by a far test that happens to pass through.
 const RUNS = {
   'transfer': ['src/services/transfer.ts', ['transfers', 'demo-transfers', 'admin-receiver', 'notices']],
-  'mongo-transfer': ['src/store/mongo/transfer.ts', ['mongo-transfers', 'mongo-idempotency', 'transfers', 'rollback']],
+  'mongo-transfer': ['src/store/mongo/transfer.ts', ['mongo-transfer*', 'mongo-idempotency', 'transfers', 'demo-transfers']],
   'assistant-transfer': ['src/assistant/transfer.ts', ['assistant-transfer*', 'assistant-confirm*', 'assistant-repair*']],
   'confirm': ['src/assistant/confirm.ts', ['assistant-confirm*', 'assistant-repair*']],
   'bank': ['src/assistant/bank.ts', ['assistant-transfer*', 'assistant-confirm*', 'assistant-repair*']],
   'chat-caps': ['src/services/chat-caps.ts', ['chat', 'chat-count', 'chat-visitor', 'assistant-ask*', 'assistant-confirm']],
-  'limiter': ['src/services/limiter.ts', ['login', 'chat-count', 'call-caps', 'demo']],
+  'limiter': ['src/services/limiter.ts', ['limiter', 'login', 'chat-count', 'call-caps', 'calls-mails', 'demo']],
   'call-caps': ['src/services/call-caps.ts', ['call-caps', 'calls-*']],
   'mask': ['src/mask.ts', ['mask*']],
   'llm-claude': ['src/llm-claude.ts', ['llm-*', 'chat-model']],
