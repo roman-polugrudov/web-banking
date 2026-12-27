@@ -2212,4 +2212,4 @@ questions an interviewer would ask about it, with the answer.
 - **"What was the bug?"** Support joins, loses the connection and never returns. The customer goes back and reads "We told support", with no end, though after 60 minutes nobody can join.
 - **"Could this cut off a real talk?"** No. The timer stops as soon as support is in the room. Jitsi also announces the people who were there before you; I checked that in its source code, not only in its docs.
 - **"Why seconds, not a time?"** The visitor's clock can be wrong. A number of seconds needs no clock.
-- **"What is still open?"** Support drops while the customer stays on the screen: the empty room stays until the customer leaves it. They saw support go, so they know.
+- **"What is still open?"** Support drops while the customer stays on the screen: the empty room stays until the customer leaves it. They saw support go, so they know. If they leave then, "Go back" never runs out; after an hour it starts a new call.

@@ -156,6 +156,15 @@ describe('The end of a call with support', () => {
     }, RETURN);
   });
 
+  it('the customer left that call: the page does not claim to know how it ended', async () => {
+    await timed(async () => {
+      act(() => jitsi.opened[1]?.fire.readyToClose?.());
+      await wait(660);
+      expect(screen.getByText(/may be over by now/)).toBeTruthy();
+      expect(screen.queryByText(/Support can't come back/)).toBeNull();
+    }, RETURN);
+  });
+
   it('support is still in the room: the talk goes on past that time', async () => {
     await timed(async () => {
       act(() => jitsi.opened[1]?.fire.participantJoined?.({ displayName: 'Support' }));
