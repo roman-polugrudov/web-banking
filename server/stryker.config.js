@@ -11,7 +11,7 @@ const RUNS = {
   'transfer': ['src/services/transfer.ts', ['transfers', 'demo-transfers', 'admin-receiver', 'notices']],
   'mongo-transfer': ['src/store/mongo/transfer.ts', ['mongo-transfer*', 'mongo-idempotency', 'transfers', 'demo-transfers']],
   'assistant-transfer': ['src/assistant/transfer.ts', ['assistant-transfer*', 'assistant-confirm*', 'assistant-repair*']],
-  'confirm': ['src/assistant/confirm.ts', ['assistant-confirm*', 'assistant-repair*']],
+  'confirm': ['src/assistant/confirm.ts', ['assistant-confirm*', 'assistant-repair*', 'assistant-traces']],
   'bank': ['src/assistant/bank.ts', ['assistant-transfer*', 'assistant-confirm*', 'assistant-repair*']],
   'chat-caps': ['src/services/chat-caps.ts', ['chat', 'chat-count', 'chat-visitor', 'assistant-ask*', 'assistant-confirm']],
   'limiter': ['src/services/limiter.ts', ['limiter', 'login', 'chat-count', 'call-caps', 'calls-mails', 'demo']],

@@ -4,6 +4,7 @@
 // Claude as data. Watch AI: "the user's id taken from chat text or a tool
 // argument", "a tool that moves money without `sendMoney`'s checks".
 import { beforeAll, describe, expect, it } from '@jest/globals';
+import { ToolMessage } from '@langchain/core/messages';
 import { createAssistantModel } from '../src/assistant/model';
 import { SEND_MONEY, sendMoneyTool } from '../src/assistant/transfer';
 import { TransferRequest } from '../src/validation';
@@ -42,6 +43,9 @@ describe("the assistant's transfer refuses", () => {
       // No pause, and no call ran: the balance tool's result is not here.
       expect(pause(run)).toBeUndefined();
       expect(results(run.messages)).toEqual([MIXED, MIXED]);
+      // Each result names its call: Claude's API refuses one that doesn't.
+      const answered = run.messages.filter((m) => m instanceof ToolMessage).map((m) => m.tool_call_id);
+      expect(answered).toEqual(['call-0', 'call-1']);
     }
     expect(await balance(NOA)).toBe(100_000);
   });
