@@ -2213,3 +2213,10 @@ questions an interviewer would ask about it, with the answer.
 - **"Could this cut off a real talk?"** No. The timer stops as soon as support is in the room. Jitsi also announces the people who were there before you; I checked that in its source code, not only in its docs.
 - **"Why seconds, not a time?"** The visitor's clock can be wrong. A number of seconds needs no clock.
 - **"What is still open?"** Support drops while the customer stays on the screen: the empty room stays until the customer leaves it. They saw support go, so they know. If they leave then, "Go back" never runs out; after an hour it starts a new call.
+## `test/e2e-phases`: a real browser through phases 8 to 11 (D217, 2026-12-27)
+
+- **What:** seven new browser tests: every state of the chat, the assistant's transfer card, and a whole support call with two people in two browsers.
+- **"What is fake?"** Only what is outside our server: Claude, Langfuse, the mail and 8x8's script. The tokens, the limits, the database and the push that closes the call are real. The browser may reach this computer only, so a test can't touch a real service by mistake.
+- **"Which test matters most?"** The lost yes. The server gets the yes and pays, and the browser never hears back. The user presses yes again. The test then reads the balance from the server: it moved once.
+- **"How do you know the tests work?"** I broke the app in seven ways, one per test, and expected seven red tests. Six went red. The lost-yes test stayed green, since the page recovers by another path but shows an error on the way. Now it checks for that error too.
+- **"How do the tests stay apart?"** Each one starts its own demo account, so no test reads another one's chat or balance.
