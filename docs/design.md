@@ -49,7 +49,7 @@ One board per response: two codes never share a board.
 | Dashboard, Transfer | 3d | `POST /auth/logout` | 500 | INTERNAL_ERROR | Something went wrong on our side. | spec | error banner with Retry; the page stays, since the cookies may still be valid (audit 2026-11-22) |
 | Login | 6a | `POST /auth/refresh` | 401 | INVALID_REFRESH | Log in again. | spec | warning banner: the session ended; a guarded page only: `/`, the front door, gives a signed-out visitor Login with no banner |
 | Login | WB-126 | `POST /auth/refresh` | 401 | INVALID_REFRESH, the page held a demo (`Account.demo`) | Your demo ended. Try the demo again for a new one. | client | info banner instead of "Log in again.": a demo has no password; the "Try the demo" button below makes a new one |
-| Dashboard | 3b | `GET /account` | 500 | INTERNAL_ERROR | Something went wrong on our side. | spec | error banner with Retry |
+| Dashboard | 3b | `GET /account` | 500 | INTERNAL_ERROR | Something went wrong on our side. | spec | error banner with Retry, and Log in and Sign up under it (D219) |
 | Transfer | 5b | `POST /transfers` | 400 | VALIDATION_FAILED | Some fields are invalid. | spec | error banner above the form |
 | Transfer | 5b | `POST /transfers` | 400 | VALIDATION_FAILED | Enter a valid email address. | client | under "To (email)" |
 | Transfer | 5b | `POST /transfers` | 400 | VALIDATION_FAILED | Enter an amount of at least ₪0.01. | client | under "Amount (₪)" |
@@ -77,9 +77,9 @@ One board per response: two codes never share a board.
 | Join a support call | D209 | `POST /calls/invited/end` | 500, or no answer | INTERNAL_ERROR | The customer was not told that you hung up, and the call is still open. | client | banner with Retry; a 404 shows the call as closed, or, when this page had not joined it, "This browser has no open call to close." |
 | none | 3a | `GET /account` | 401 | NOT_LOGGED_IN | You are not logged in. | spec | no board: the client calls refresh, then retries once |
 | none | 5a | `POST /transfers` | 401 | NOT_LOGGED_IN | You are not logged in. | spec | no board: refresh, retry once; a failed refresh shows Login's INVALID_REFRESH board |
-| none | 5a | `POST /transfers` | 422 | IDEMPOTENCY_KEY_REUSED | This Idempotency-Key was already used for another transfer. | spec | no board: the client makes a new key per transfer and reuses it only on Retry of the same body, so only a client bug gets it (D64) |
+| none | 5a | `POST /transfers` | 422 | IDEMPOTENCY_KEY_REUSED | This transfer was already tried with other details. Check your transactions, then start a new one. | client | no board: the client makes a new key per transfer and reuses it only on Retry of the same body, so only a client bug gets it (D64) |
 | none | - | any unknown route | 404 | NOT_FOUND | (no spec example) | spec | no board: only an unknown API route answers it |
-| none | - | any POST | 403 | FOREIGN_ORIGIN | This request came from another origin. | spec | no board: only a page on another origin gets it; the app runs on `APP_ORIGIN` (D7) |
+| none | - | any POST | 403 | FOREIGN_ORIGIN | This page can't do that. Open the bank at the bank's own address. | client | no board: only a page on another origin gets it; the app runs on `APP_ORIGIN` (D7) |
 
 Success answers that change a page, from the spec's response
 descriptions:

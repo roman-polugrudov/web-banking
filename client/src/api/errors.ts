@@ -2,6 +2,10 @@
 // keyed by `details[].field`, banners by `code`; the server's `message` is
 // for developers and is never shown or compared.
 import { DEMO_RECEIVER } from './demo';
+import type { components } from './schema';
+
+/** Every code the spec allows; generated, so a new one appears here. */
+type ErrorCode = components['schemas']['Error']['code'];
 
 const FIELD_TEXT: Record<string, string> = {
   email: 'Enter a valid email address.',
@@ -20,8 +24,9 @@ export function fieldText(field: string): string {
 
 const OOPS = 'Something went wrong on our side.';
 
-// The banner texts of docs/design.md, section 1, by code.
-const BANNER_TEXT: Record<string, string> = {
+// The banner texts of docs/design.md, section 1, by code. A code with no
+// text here is a type error, so the build stops (WB-77).
+const BANNER_TEXT: Record<ErrorCode, string> = {
   VALIDATION_FAILED: 'Some fields are invalid.',
   EMAIL_TAKEN: 'This email is already registered.',
   EMAIL_UNDELIVERABLE: "We can't send email to this address. Use another one.",
@@ -38,6 +43,7 @@ const BANNER_TEXT: Record<string, string> = {
   INSUFFICIENT_FUNDS: 'The amount is more than your balance.',
   RECEIVER_NOT_FOUND: 'No verified account has that email.',
   SELF_TRANSFER: 'You cannot send money to yourself.',
+  IDEMPOTENCY_KEY_REUSED: 'This transfer was already tried with other details. Check your transactions, then start a new one.',
   DEMO_RECEIVER_ONLY: `A demo account can send only to a demo account, such as ${DEMO_RECEIVER}.`,
   TOO_MANY_MESSAGES: 'Too many messages were sent. Try again later.',
   TOO_MANY_VOTES: 'Too many votes. Try again later.',
@@ -49,17 +55,21 @@ const BANNER_TEXT: Record<string, string> = {
   CALLS_UNAVAILABLE: 'Video calls are unavailable right now. The rest of the bank still works.',
   SUPPORT_UNREACHABLE: "Support can't be reached right now. Try again later.",
   INVITE_NOT_FOUND: 'This link was already used or has ended.',
+  FOREIGN_ORIGIN: "This page can't do that. Open the bank at the bank's own address.",
+  // A path the API doesn't have: our mistake, not the user's.
+  NOT_FOUND: OOPS,
   INTERNAL_ERROR: OOPS,
 };
 
 /** The text for a code this page knows, else undefined. */
 export function knownText(code: string): string | undefined {
-  return Object.hasOwn(BANNER_TEXT, code) ? BANNER_TEXT[code] : undefined;
+  // The cast: `hasOwn` has just checked it, but TypeScript can't see that.
+  return Object.hasOwn(BANNER_TEXT, code) ? BANNER_TEXT[code as ErrorCode] : undefined;
 }
 
 /** The text for an error code; an unknown code gets the 500 text. */
 export function bannerText(code: string): string {
-  return BANNER_TEXT[code] ?? OOPS;
+  return knownText(code) ?? OOPS;
 }
 
 /** A 429's wait in words. The calls' monthly cap (D201) can mean days, and
