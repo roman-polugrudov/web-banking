@@ -154,3 +154,4 @@ week's extract before it counts. Older rows stay as written.
 | 2026-12-27 | Phase 13: `fix/support-gone` (WB-231), step 14 of plan 317 | nothing | spec and red tests first; Jitsi's source code read for one fact its docs leave out |
 | 2026-12-27 | Phase 13: `test/e2e-phases` (D217), step 15 of plan 317 | the lost-yes test passed with D215 taken out, since the page has a second way to recover | seven planted breaks; Playwright on the installed Chrome |
 | 2026-12-27 | Phase 13: `docs/old-text` (WB-66), step 16 of plan 317 | the spec called made decisions open; the collection named a script that was removed in #26 | Postman CLI against the browser tests' local API: 16 of 16 checks |
+| 2026-12-27 | Phase 13: `ci/page-browser-tests` (D220), step 9 of plan 317 | page tests that nobody ran automatically failed 4 of 155 under load, once | vitest, Playwright |

@@ -1,5 +1,5 @@
 # Every pull request runs the spec lint, the type check and the tests (D79,
-# slimmed in WB-45). Nothing on GitHub blocks a red merge on this private
+# slimmed in WB-45), the page tests and the browser tests (D220). Nothing on GitHub blocks a red merge on this private
 # repo (D26), so the AI merges only after `gh pr checks --watch` is green.
 # It runs again on each push to `main`: Render deploys a commit only after
 # its checks pass there ("After CI Checks Pass", D115).
@@ -51,3 +51,42 @@ jobs:
       # The client's production build (D104): type check, then Vite.
       - run: npm run build
       - run: npm test
+
+  # The two jobs below run beside `checks`, so a pull request waits for the
+  # slowest one, not for the sum (D220). Neither uses a secret.
+  # Each page in a fake browser (jsdom).
+  pages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx vitest run --config vitest.pages.config.ts
+        working-directory: client
+
+  # The whole app in the runner's own Google Chrome, on a throwaway
+  # database and fakes for every outside service (D217).
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/mongodb-binaries
+          key: mongod-${{ runner.os }}-${{ hashFiles('server/package.json') }}
+      - run: npx playwright test
+        working-directory: client
