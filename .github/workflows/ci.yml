@@ -1,6 +1,7 @@
 # Every pull request runs the spec lint, the type check and the tests (D79,
-# slimmed in WB-45), the page tests and the browser tests (D220). Nothing on GitHub blocks a red merge on this private
-# repo (D26), so the AI merges only after `gh pr checks --watch` is green.
+# slimmed in WB-45), the page tests and the browser tests (D220). A ruleset
+# on `main` refuses a merge while a check it names is red; the AI merges
+# only after every check here is green.
 # It runs again on each push to `main`: Render deploys a commit only after
 # its checks pass there ("After CI Checks Pass", D115).
 name: CI
