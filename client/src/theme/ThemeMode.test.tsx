@@ -11,7 +11,10 @@ import { STORAGE_KEY } from './mode';
 import { ThemeModeProvider } from './ThemeMode';
 
 beforeEach(() => localStorage.clear());
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  window.history.replaceState(null, '', '/');
+});
 
 /** Prints the primary colour of the theme MUI hands to the page. */
 function Probe() {
@@ -59,6 +62,14 @@ it('opens in the saved theme after a reload', () => {
   renderCard();
   expect(screen.getByTestId('primary').textContent).toBe('#000080');
   expect(screen.getByRole('button', { name: 'Back to 2026' })).toBeTruthy();
+});
+
+it('?theme= in the address wins over the saved look, and is not saved', () => {
+  localStorage.setItem(STORAGE_KEY, 'classic');
+  window.history.replaceState(null, '', '/login?theme=y2k');
+  renderCard();
+  expect(screen.getByTestId('primary').textContent).toBe('#000080');
+  expect(localStorage.getItem(STORAGE_KEY)).toBe('classic');
 });
 
 it('draws no switch outside the provider, so other page tests are unchanged', () => {

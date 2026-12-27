@@ -4,13 +4,14 @@
 // Since WB-101 each ad has a layout of its own (PopUpLooks.tsx). Nothing
 // in it is a button or a link but its [X].
 import { Box } from '@mui/material';
+import type { MouseEventHandler } from 'react';
 import { BEVEL, CloseX } from './AdParts';
 import { FONT, PopUpBody, RED, SUNKEN } from './PopUpLooks';
 import type { PopAd } from './popups';
 
 /** The window: the ad's label ("Sponsored", "Ad", "Paid partnership") in
  * the title bar, the [X], the pop-up's note on closed ads, then the ad. */
-export function PopUpAd(props: { ad: PopAd; note: string; onClose: () => void }) {
+export function PopUpAd(props: { ad: PopAd; note: string; onClose: MouseEventHandler }) {
   const { ad } = props;
   const bar = { display: 'flex', alignItems: 'center', px: 1, color: '#ffffff', fontWeight: 700, fontSize: 13, background: 'linear-gradient(90deg, #000080, #1084d0)' };
   return (

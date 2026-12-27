@@ -1,6 +1,7 @@
 // D111: the pieces every parody ad shares: its text, a fake button, and
 // its [X]. An ad that acts out its joke gets real buttons (AdGags.tsx).
 import { Box, IconButton } from '@mui/material';
+import type { MouseEventHandler, Ref } from 'react';
 import type { Ad } from './ads';
 import { GAGS } from './AdGags';
 
@@ -41,11 +42,26 @@ export function AdBody(props: { ad: Ad; dark?: boolean; onPlay?: () => void }) {
 
 /** Every ad's [X]: a button, so a keyboard can close it too.
  * Its name says which ad ("Close banner ad"). */
-export function CloseX(props: { label: string; onClose: () => void }) {
+export function CloseX(props: { label: string; onClose: MouseEventHandler }) {
   const look = { color: '#000000', bgcolor: '#c0c0c0', border: BEVEL, borderRadius: 0, width: 20, height: 20, fontSize: 12 };
   return (
     <IconButton aria-label={props.label} size="small" onClick={props.onClose} sx={look}>
       X
     </IconButton>
+  );
+}
+
+/** Never seen; it holds the keyboard's place once its ad is closed, and
+ * stays when the ad comes back, so the place is not lost then either. */
+export function ClosedMark(props: { mark: Ref<HTMLSpanElement>; open: boolean }) {
+  return (
+    <Box
+      component="span"
+      ref={props.mark}
+      tabIndex={-1}
+      sx={{ position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clipPath: 'inset(50%)', whiteSpace: 'nowrap' }}
+    >
+      {props.open ? '' : 'Ad closed.'}
+    </Box>
   );
 }

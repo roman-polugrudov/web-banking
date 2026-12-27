@@ -23,8 +23,9 @@ export const y2kTheme = createTheme({
   palette: {
     primary: { main: '#000080' }, // navy: every link in 1999
     secondary: { main: '#ff00ff' },
-    success: { main: '#008000' },
-    error: { main: '#ff0000' },
+    // Dark enough to read on the grey card: 4.5 to 1 (themes.test.ts).
+    success: { main: '#005500' },
+    error: { main: '#a00000' },
     // transparent: the layouts' page box lets the body's stars through
     background: { default: 'transparent', paper: '#c0c0c0' },
     text: { secondary: '#404040' },

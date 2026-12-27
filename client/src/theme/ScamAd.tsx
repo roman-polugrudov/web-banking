@@ -4,9 +4,9 @@
 // swaps the pitch for the catch. Nothing new moves (themes.test.ts), and
 // there is no field and no link: nothing to type, nowhere to go.
 import { Box } from '@mui/material';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Press } from './AdGags';
-import { BEVEL, CloseX } from './AdParts';
+import { BEVEL, ClosedMark, CloseX } from './AdParts';
 import { scamAt, type Scam } from './scams';
 import { useRecurringAd } from './useRecurringAd';
 
@@ -15,12 +15,18 @@ import { useRecurringAd } from './useRecurringAd';
 function Pitch(props: { scam: Scam }) {
   const { scam } = props;
   const [caught, setCaught] = useState(false);
+  const line = useRef<HTMLDivElement>(null);
+  // The bait goes, so the keyboard's place moves to what it revealed.
+  function bite() {
+    line.current?.focus({ preventScroll: true });
+    setCaught(true);
+  }
   return (
     <Box sx={{ p: 1.5, textAlign: 'center', fontSize: 12 }}>
       <Box sx={{ fontWeight: 700, color: '#800000', mb: 0.5 }}>{scam.title}</Box>
-      <Box role="status">{caught ? scam.reveal : scam.body}</Box>
+      <Box role="status" ref={line} tabIndex={-1}>{caught ? scam.reveal : scam.body}</Box>
       {!caught && (
-        <Press onClick={() => setCaught(true)} sx={{ mt: 1, bgcolor: '#ff0000', color: '#ffff00', fontWeight: 700 }}>
+        <Press onClick={bite} sx={{ mt: 1, bgcolor: '#ff0000', color: '#ffff00', fontWeight: 700 }}>
           {scam.bait}
         </Press>
       )}
@@ -32,23 +38,27 @@ function Pitch(props: { scam: Scam }) {
  * dialog: it blocks nothing. */
 export function ScamAd(props: { onClosed: () => void }) {
   const slot = useRecurringAd(false, props.onClosed);
-  if (!slot.open) return null;
   const scam = scamAt(slot.turn);
   return (
-    <Box
-      component="aside"
-      aria-label="Scam ad"
-      sx={{ position: 'fixed', left: 16, bottom: 16, zIndex: 1200, width: 220, bgcolor: '#c0c0c0', color: '#000000', border: BEVEL }}
-    >
-      <Box
-        sx={{ display: 'flex', alignItems: 'center', px: 1, color: '#ffffff', fontWeight: 700, background: 'linear-gradient(90deg, #800000, #d01010)' }}
-      >
-        <Box sx={{ flexGrow: 1 }}>{scam.window}</Box>
-        <CloseX label="Close scam ad" onClose={slot.close} />
-      </Box>
-      {/* [X] unmounts the window, Pitch with it, so the next scam starts
-          at its pitch: no key needed (review of this PR). */}
-      <Pitch scam={scam} />
-    </Box>
+    <>
+      <ClosedMark mark={slot.mark} open={slot.open} />
+      {slot.open && (
+        <Box
+          component="aside"
+          aria-label="Scam ad"
+          sx={{ position: 'fixed', left: 16, bottom: 16, zIndex: 1200, width: 220, bgcolor: '#c0c0c0', color: '#000000', border: BEVEL }}
+        >
+          <Box
+            sx={{ display: 'flex', alignItems: 'center', px: 1, color: '#ffffff', fontWeight: 700, background: 'linear-gradient(90deg, #800000, #d01010)' }}
+          >
+            <Box sx={{ flexGrow: 1 }}>{scam.window}</Box>
+            <CloseX label="Close scam ad" onClose={slot.close} />
+          </Box>
+          {/* [X] unmounts the window, Pitch with it, so the next scam starts
+              at its pitch: no key needed (review of this PR). */}
+          <Pitch scam={scam} />
+        </Box>
+      )}
+    </>
   );
 }

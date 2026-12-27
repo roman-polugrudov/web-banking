@@ -149,3 +149,4 @@ week's extract before it counts. Older rows stay as written.
 | 2026-12-27 | Phase 13: `test/e2e-fakes` (D217), step 8 of plan 317 | my chat test typed before the login had finished, then expected shekels from a tool that answers in agorot | Playwright on the installed Chrome |
 | 2026-12-27 | Phase 13: `fix/chat-lost-connection` (D218), step 10 of plan 317 | compared the saved chat with the screen of now, not of the send, so a question could go twice (the reviewer found it) | seven red page tests first, vitest |
 | 2026-12-27 | Phase 13: `fix/chat-votes` (WB-162, WB-235), step 11 of plan 317 | my test of 2026-12-27 pinned the earlier time in the database but not the times the replies carry | red tests first, Playwright screenshots of both themes |
+| 2026-12-27 | Phase 13: `fix/theme-leftovers` (WB-84), step 12 of plan 317 | nothing | red tests first, vitest |
