@@ -1,7 +1,8 @@
 // D111: an ad slot that never gives up. It shows ad number `turn`. Its [X]
 // hides it, and it comes back after AD_SECONDS.comeback with the next ad;
 // a slot that rotates also moves on every AD_SECONDS.rotate while shown,
-// until `hold()`: an ad in play stays until its [X] (WB-79).
+// until `hold()`: an ad in play (WB-79), or one the keyboard is in, stays
+// until its [X].
 // `onClosed` tells the page each close, so the pop-up can count them.
 // On a device set to reduce motion nothing changes by itself: no rotation,
 // and a closed ad stays closed until the next page (WB-84).

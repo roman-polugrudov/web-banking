@@ -90,8 +90,9 @@ export function JoinCall() {
           setProblem({ code: joined.code, error: 'noScript' });
         }}
       />
-      {/* The same as Jitsi's hang up, for when its screen is stuck. */}
-      <Button color="error" fullWidth sx={{ mt: 1 }} onClick={() => void close(joined.code, true)}>
+      {/* The same as Jitsi's hang up, for when its screen is stuck.
+          Filled: with no card behind it, red text is unreadable on Y2K's night sky. */}
+      <Button variant="contained" color="error" fullWidth sx={{ mt: 1 }} onClick={() => void close(joined.code, true)}>
         Close the call for both
       </Button>
     </Box>

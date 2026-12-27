@@ -16,14 +16,48 @@ it('moves only the ticker, the piggy and the NEW! badge', () => {
   expect(Object.keys(FLASH_SECONDS)).toEqual(['newBadge']);
 });
 
-// The rule above looks at two lists; this one looks at the code, so a new
-// `transition` in a component is seen too (WB-84, item 10).
-const CODE = import.meta.glob<string>(['./*.ts', './*.tsx', '!./*.test.*'], { query: '?raw', import: 'default', eager: true });
+// The rule above looks at two lists; this one looks at the code of every
+// page, so a new CSS `transition` or `animation` is seen too (WB-84, item
+// 10). It can't see a timer; Y2kCalm.test.tsx covers the ads' timers.
+const CODE = import.meta.glob<string>(['../**/*.ts', '../**/*.tsx', '!../**/*.test.*'], { query: '?raw', import: 'default', eager: true });
+const MOVES = /\b(?:transition|animation)(?:Name|Property)?\s*:(?!\s*'none')|\.animate\(/g;
 
-it('no other file moves anything, and each one that does obeys "reduce motion"', () => {
-  const moving = Object.entries(CODE).filter(([, code]) => /\b(transition|animation)\b\s*:|@keyframes|keyframes`/.test(code));
-  expect(moving.map(([file]) => file).sort()).toEqual(['./AdGags.tsx', './BrandPanel.tsx', './Y2kParts.tsx', './classic.ts']);
-  for (const [file, code] of moving) expect(code, file).toMatch(/prefers-reduced-motion|MOTION/);
+/** The text of the `{ ... }` around `at`, and what stands before it. */
+function around(code: string, at: number) {
+  let start = at;
+  for (let depth = 1; depth > 0 && start > 0; ) {
+    start -= 1;
+    if (code[start] === '}') depth += 1;
+    if (code[start] === '{') depth -= 1;
+  }
+  let end = at;
+  for (let depth = 1; depth > 0 && end < code.length; end += 1) {
+    if (code[end] === '{') depth += 1;
+    if (code[end] === '}') depth -= 1;
+  }
+  return { before: code.slice(0, start).trimEnd(), inside: code.slice(start, end) };
+}
+
+/** Every movement in a file, as [its line, whether "reduce motion" stops it]. */
+function moves(source: string): [string, boolean][] {
+  const code = source.replace(/\/\*[\s\S]*?\*\/|\/\/ .*$/gm, ''); // no comments
+  return [...code.matchAll(MOVES)].map(({ index }) => {
+    const { before, inside } = around(code, index);
+    const line = code.slice(code.lastIndexOf('\n', index) + 1, code.indexOf('\n', index)).trim();
+    return [line, before.endsWith('[MOTION]:') || inside.includes('...CALM')];
+  });
+}
+
+it('no other file moves anything, and "reduce motion" stops each movement', () => {
+  const moving = Object.entries(CODE).map(([file, code]) => ({ file, found: moves(code) })).filter(({ found }) => found.length > 0);
+  expect(moving.map(({ file }) => file.split('/').at(-1)).sort()).toEqual(['AdGags.tsx', 'BrandPanel.tsx', 'Y2kParts.tsx', 'classic.ts']);
+  expect(moving.flatMap(({ found }) => found).filter(([, calm]) => !calm)).toEqual([]);
+});
+
+it.each(['AdGags.tsx', 'Y2kParts.tsx', 'classic.ts'])('the check itself: %s without its guard is caught', (name) => {
+  const code = Object.entries(CODE).find(([file]) => file.endsWith(`/${name}`))![1];
+  const bare = code.replaceAll('...CALM', '').replaceAll('[MOTION]:', "'&':");
+  expect(moves(bare).some(([, calm]) => !calm)).toBe(true);
 });
 
 // WCAG AA: 4.5 to 1 for normal text. Amounts, balances and field errors

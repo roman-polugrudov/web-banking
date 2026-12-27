@@ -320,7 +320,7 @@ local E2E and the page tests; K2 ★, D217):
   links beside Retry
 - [x] (2026-12-27, `Y2kCalm.test.tsx`, `themes.test.ts`,
   `ThemeMode.test.tsx`) The phase-5 audit's leftovers (WB-84): `?theme=`
-  wins and is not saved (4a); page tests have 20 s (6: D220's PR); under
+  wins and is not saved (4a); under
   reduced motion no ad changes by itself and a closed one stays closed (7);
   Y2K's green and red text at 4.5 to 1 or more (8); a closed ad or a
   pressed bait keeps the keyboard's place (9); "nothing new moves" is
@@ -330,6 +330,7 @@ local E2E and the page tests; K2 ★, D217):
   number and start; their layout was looked at in Chrome, both themes; an answer
   past the server's 20 turns shows no thumbs. Two votes at once both
   answer with one time (WB-235)
+- [ ] WB-84's item 6: page tests get 20 s; in the open PR #375 (D220)
 - [ ] `errors.ts` keys `BANNER_TEXT` by the spec's error-code union, so
   a new spec code is a compile error (WB-77)
 - [ ] E2E for what phases 7-11 add to the pages, on fakes only (K2),

@@ -76,6 +76,16 @@ describe('the keyboard keeps its place', () => {
     expect(document.activeElement).toBe(mark);
   });
 
+  it('an ad the keyboard is in does not rotate away from under it', () => {
+    show();
+    const close = screen.getByRole('button', { name: 'Close banner ad' });
+    const before = ad('Banner ad')?.textContent;
+    act(() => close.focus());
+    wait(AD_SECONDS.rotate * 2);
+    expect(ad('Banner ad')?.textContent).toBe(before);
+    expect(document.activeElement).toBe(close);
+  });
+
   it('the bait goes when pressed: the focus moves to what it revealed', () => {
     show();
     const bait = screen.getByRole('button', { name: SCAMS[0]!.bait });

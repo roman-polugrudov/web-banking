@@ -27,7 +27,7 @@ function Banner(props: Slot & { start: number }) {
   const slot = useRecurringAd(true, props.onClosed);
   const ad = adAt(BANNERS, props.start, slot.turn);
   return (
-    <Box component="aside" aria-label="Banner ad" sx={{ mx: 'auto', mb: 3, maxWidth: 468 }}>
+    <Box component="aside" aria-label="Banner ad" onFocus={slot.hold} sx={{ mx: 'auto', mb: 3, maxWidth: 468 }}>
       <Box sx={LABEL}>ADVERTISEMENT</Box>
       <ClosedMark mark={slot.mark} open={slot.open} />
       {/* Closed, the space stays, so the form below does not jump. */}
@@ -70,6 +70,7 @@ function Skyscraper(props: Slot & { start: number; side: 'left' | 'right' }) {
         <Box
           component="aside"
           aria-label={`${props.side === 'left' ? 'Left' : 'Right'} skyscraper ad`}
+          onFocus={slot.hold}
           sx={{
             ...centred,
             display: 'none',
