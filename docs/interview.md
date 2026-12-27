@@ -1532,7 +1532,7 @@ questions an interviewer would ask about it, with the answer.
 
 - **What:** `openCheckpointers` (`server/src/store/mongo/checkpointers.ts`) makes two LangGraph `MongoDBSaver`s on the app's MongoDB connection and their indexes; `server.ts` calls it at start-up. No graph uses them yet.
 - **"What is a checkpointer?"** LangGraph saves the graph's whole state after each step: a checkpoint. The checkpointer is where it goes. With it, a run can pause for the user's confirmation and continue in a later request, even after a restart; without it, the state is gone when the request ends.
-- **"Why MongoDB, and why the app's own connection?"** Render Free has no disk and restarts at any time, so memory and SQLite lose the thread. The saver takes Mongoose's client, so there is one connection pool, not two. The saver was built against another driver version: one type cast, and the tests run the pairing for real.
+- **"Why MongoDB, and why the app's own connection?"** Render Free has no disk and restarts at any time, so memory and SQLite lose the thread. The saver takes Mongoose's client, so there is one connection pool, not two. The saver was built against another driver version: one type cast, until WB-150 gave both one driver, and the tests run the pairing for real.
 - **"Why two savers?"** One saver has one `ttl`, because the lifetime is a TTL index and an index belongs to a collection. Accounts get 7 days, demo threads 24 hours, each in collections of their own. Both numbers come from `limits.ts`, so they can't drift from the chat's.
 - **"What deletes old checkpoints?"** MongoDB itself. Each write stamps `upserted_at`; the TTL index removes a document that long after its last write. No cleanup job to forget.
 - **"What if setup fails?"** `setup()` doesn't throw: it returns an array of errors. The code throws the first one, logs one line with the error's name only (a driver's message can name the host), and returns nothing: the assistant is off and the bank still starts (D143).
@@ -2132,7 +2132,7 @@ questions an interviewer would ask about it, with the answer.
 ## `chore/package-updates`: security updates before the tests (WB-150, D220, 2026-12-27)
 
 - **What:** Mongoose, the assistant's memory package, the test database and two indirect packages move to fixed versions. `npm audit` goes from 26 findings (5 critical, 2 high) to 18, all moderate, all in Jest.
-- **"Was the site exposed?"** Not as far as the code shows: we use neither the login method nor the connection the advisories are about. That was read, not attacked.
+- **"Was the site exposed?"** Not as far as the code shows. The critical advisory is about database addresses that start with `mongodb+srv://`, and the app connects through Mongoose's driver, already fixed for it. The old copies sat inside the assistant's memory package, which never opens a connection of its own, and in the tests. That was read, not attacked.
 - **"Why update then?"** A list with five criticals hides the sixth, the one that matters.
 - **"Why did a cast disappear?"** Two packages each had their own MongoDB driver, so their types differed and the code said "trust me". Now both share one driver, and a second copy would fail the type check.
 - **"Why leave 18?"** npm's fix for Jest installs an older Jest. Jest runs only in tests, never on the server.

@@ -330,8 +330,8 @@ local E2E and the page tests; K2 ★, D217):
   Phase 9's confirmation, on a scripted fake model: yes moves the money
   once, no moves none, and a new message cancels a waiting one
 
-**Done when:** the local suite passes headless (in CI too, if K1 says
-so); one local run is enough, since each starts on a fresh database. A
+**Done when:** the local suite passes headless, and in CI on each PR
+(D220); one local run is enough, since each starts on a fresh database. A
 test that fails once is a flake to fix, even if a later run passes.
 
 **Watch AI for:** fixed waits (`page.waitForTimeout(5000)`, or the old
