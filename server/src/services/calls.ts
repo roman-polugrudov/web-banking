@@ -33,6 +33,8 @@ export interface CustomerCall {
   topic: CallTopic;
   /** Until the call ends unanswered; absent once support has joined. */
   answerWithinSeconds?: number;
+  /** Until nobody can join any more; only once support has joined. */
+  rejoinWithinSeconds?: number;
 }
 
 const isOpen = (call: CallRecord, now: Date) => call.mailed && call.endsAt > now;
@@ -46,7 +48,7 @@ function forCustomer(call: CallRecord, now: Date): CustomerCall {
     callId,
     room,
     topic,
-    ...(browserHash === undefined ? { answerWithinSeconds: seconds } : {}),
+    ...(browserHash === undefined ? { answerWithinSeconds: seconds } : { rejoinWithinSeconds: seconds }),
   };
 }
 

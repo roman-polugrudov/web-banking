@@ -51,13 +51,15 @@ export function Support() {
   const timeUp = useEffectEvent(() => {
     setOpen(null);
     // Off the screen, nobody told this page whether support joined.
-    setOff(shown ? 'unanswered' : 'unsure');
+    const gone = open?.call.answerWithinSeconds === undefined; // they had joined
+    setOff(!shown ? 'unsure' : gone ? 'gone' : 'unanswered');
   });
 
   // D210: a call nobody answers ends on the server, which sends no push
-  // then. The wait goes on while the customer has left the screen.
+  // then; nor when support left and can't come back (WB-231). The wait
+  // goes on while the customer has left the screen.
   useEffect(() => {
-    const seconds = open?.call.answerWithinSeconds;
+    const seconds = open?.call.answerWithinSeconds ?? open?.call.rejoinWithinSeconds;
     if (seconds === undefined || joined) return;
     const timer = setTimeout(() => timeUp(), (seconds + GRACE_S) * 1000);
     return () => clearTimeout(timer);

@@ -9,9 +9,10 @@ import { ErrorBanner } from '../components/ErrorBanner';
 import { backLink } from './TransferDone';
 
 /** Why no call is on the screen: the customer left it, its script failed,
- * nobody answered in time, support closed it, or they left it and its time
+ * nobody answered in time, support left and can't come back (`gone`),
+ * support closed it, or they left it and its time
  * passed, so this page can't tell whether support came meanwhile. */
-export type Off = 'left' | 'failed' | 'unanswered' | 'closed' | 'unsure';
+export type Off = 'left' | 'failed' | 'unanswered' | 'gone' | 'closed' | 'unsure';
 
 /** A `ref` that moves the focus to its element when it appears, so a
  * keyboard or a screen reader goes on from there. (The element that had
@@ -55,6 +56,9 @@ export function SupportForm(props: {
     ),
     unanswered: (
       <Alert severity="info">Nobody could answer this time. You can open a new call.</Alert>
+    ),
+    gone: (
+      <Alert severity="info">Support can't come back to this call. You can open a new one.</Alert>
     ),
     unsure: (
       <Alert severity="info">

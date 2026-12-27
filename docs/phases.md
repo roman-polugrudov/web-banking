@@ -334,6 +334,9 @@ local E2E and the page tests; K2 ★, D217):
 - [x] (2026-12-27, the type check; `errors.test.ts`) `errors.ts` keys
   `BANNER_TEXT` by the spec's error-code union, so a new spec code is a
   compile error (WB-77)
+- [x] (2026-12-27, `SupportEnd.test.tsx`, `calls-start.test.ts`) A customer
+  who returns to a call that support dropped sees it end (WB-231):
+  `rejoinWithinSeconds` in the spec
 - [ ] E2E for what phases 7-11 add to the pages, on fakes only (K2),
   never the real Anthropic, Langfuse or JaaS. The fake LLM returns each
   `kind` and a 503, so the panel's states are covered (D138), logged in

@@ -65,11 +65,11 @@ describe("a customer's open call", () => {
     expect(next.room).not.toBe(first.room);
   });
 
-  it('support joined at 10: open until 70, with no limit to answer in', async () => {
+  it('support joined at 10: open until 70, which the customer is told (WB-231), with no limit to answer in', async () => {
     const first = await mailed(0);
     await claimLink(store, first.code, undefined, at(10));
     expect(await open(70, DANA, -1)).toEqual({
-      call: { callId: first.callId, room: first.room, topic: 'transfer' },
+      call: { callId: first.callId, room: first.room, topic: 'transfer', rejoinWithinSeconds: 1 },
     });
     expect((await mailed(70)).callId).not.toBe(first.callId);
   });

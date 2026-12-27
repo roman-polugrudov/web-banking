@@ -100,7 +100,10 @@ descriptions:
 **Talk to support, the ways a call leaves the screen (D209, D210).** Each
 returns to the form with one line above it: support closed it ("This
 session is closed. ..."); nobody joined in time, plus a minute for support on their way
-in ("Nobody could answer this time. ..."); that time passed after the
+in ("Nobody could answer this time. ..."); the customer came back to a call
+support had left, did not see support again, and the 60 minutes for coming
+back passed, plus that minute ("Support can't come back to this call. ...",
+WB-231); that time passed after the
 customer had left ("Your call may be over by now. ..."); the customer left ("You left
 the call. ...", with Go back); 8x8's script failed or took 20 seconds
 ("The call screen did not load.", with Retry). After the last two the call
@@ -108,7 +111,10 @@ is still open with its first topic, so the list is hidden. The focus moves
 to the line. "Leave the call" first lets Jitsi hang up (3 seconds at most,
 the button disabled), and then the screen goes: a screen that is just
 removed leaves the customer's old tile in the call for about a minute, so
-one who goes back is there twice (WB-233).
+one who goes back is there twice (WB-233). Two known limits: once support was seen, the
+page stops counting. So if support then drops for good, the empty room
+stays until the customer leaves it; and "Go back" stays too, and after the
+60 minutes it starts a new call.
 
 **Phase 5 (D105, WB-69, 2026-11-22):** the field texts above are the
 client's. They replaced Zod's defaults ("Invalid email address", "Too

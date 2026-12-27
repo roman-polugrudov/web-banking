@@ -662,6 +662,11 @@ export interface components {
              */
             answerWithinSeconds?: number;
             /**
+             * @description From `POST /calls` only, and only once support has joined, the seconds until nobody can join this call any more (60 minutes after support first joined). A customer who comes back may find support gone. If the page has not seen support in the room since the customer came back, it leaves the call a minute after that and offers a new one; a talk that is still going is not cut off
+             * @example 2400
+             */
+            rejoinWithinSeconds?: number;
+            /**
              * @description Our JaaS account's id; public
              * @example vpaas-magic-cookie-0123456789abcdef
              */

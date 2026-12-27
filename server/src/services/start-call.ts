@@ -75,8 +75,8 @@ export async function startCall(deps: Deps, email: string, topic: CallTopic) {
     // Read again, so that the answer is true now: a mail can take seconds.
     const call = await stillOpen(store, callId, clock.now());
     if (call) {
-      const { answerWithinSeconds } = call;
-      return { callId, appId: calls.appId, room, token, answerWithinSeconds };
+      const { answerWithinSeconds, rejoinWithinSeconds } = call;
+      return { callId, appId: calls.appId, room, token, answerWithinSeconds, rejoinWithinSeconds };
     }
   }
   throw unreachable();
