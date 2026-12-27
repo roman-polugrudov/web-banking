@@ -13,10 +13,7 @@
 // square of its length (261 KB after 10 messages). After each run, its
 // older checkpoints go (D179): `keepLatest`.
 
-import {
-  MongoDBSaver,
-  type MongoDBSaverParams,
-} from '@langchain/langgraph-checkpoint-mongodb';
+import { MongoDBSaver } from '@langchain/langgraph-checkpoint-mongodb';
 import type { Connection } from 'mongoose';
 import { CHAT_LIFETIME_MS, DEMO_LIFETIME_MS } from '../../limits';
 
@@ -81,11 +78,10 @@ export async function openCheckpointers(
   warn: (line: string) => void = console.warn,
 ): Promise<Checkpointers | undefined> {
   try {
-    // Mongoose's own client, so no second connection pool. The saver was
-    // built against another version of the driver, whose types differ:
-    // the cast says "trust me", and the tests run the pairing for real.
-    const client =
-      connection.getClient() as unknown as MongoDBSaverParams['client'];
+    // Mongoose's own client, so no second connection pool. No cast: npm
+    // installs one MongoDB driver for both packages. A second copy, whose
+    // types differ, would fail the typecheck here.
+    const client = connection.getClient();
     const saver = (kind: keyof Checkpointers, lifetimeMs: number) =>
       new Saver({
         client,
