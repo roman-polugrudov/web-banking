@@ -2220,3 +2220,10 @@ questions an interviewer would ask about it, with the answer.
 - **"Which test matters most?"** The lost yes. The server gets the yes and pays, and the browser never hears back. The user presses yes again. The test then reads the balance from the server: it moved once.
 - **"How do you know the tests work?"** I broke the app in seven ways, one per test, and expected seven red tests. Six went red. The lost-yes test stayed green, since the page recovers by another path but shows an error on the way. Now it checks for that error too.
 - **"How do the tests stay apart?"** Each one starts its own demo account, so no test reads another one's chat or balance.
+
+## `docs/old-text`: the documents say what the code does (WB-66, phase 13, 2026-12-27)
+
+- **What:** the API spec and the diagrams still spoke of three decisions as open, weeks after they were made. They now give the answer: the access token lives 15 minutes, the refresh token 7 days and works once, and log-out deletes its record.
+- **"Why does old text matter?"** The client's types are generated from the spec, and the next reader builds from it. A sentence such as "if D32 rotates it" makes them guess.
+- **"What does Postman check?"** Nine requests with 16 checks: four error cases, a demo account that pays a real one, the health route and the demo login. All pass against the local server. The other requests are examples to send by hand, and the collection now says so.
+- **"Why not everything in Postman?"** The server's own tests cover every route on each pull request. Postman is for trying the API by hand.

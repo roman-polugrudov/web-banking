@@ -1,7 +1,7 @@
 $kind: http-request
 description: |
-  Row 3d. Clears both cookies; whether the server also cancels the
-  refresh token is D32. It needs only the refresh cookie, so a user
+  Row 3d. Clears both cookies, and the server deletes the refresh
+  token's record (D32). It needs only the refresh cookie, so a user
   whose access token expired can still log out.
 url: "{{baseUrl}}/auth/logout"
 method: POST

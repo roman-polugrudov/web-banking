@@ -13,8 +13,9 @@ notice. They follow `docs/openapi.yaml` and, for the notice,
   a POST whose `Origin` names another site gets 403 `FOREIGN_ORIGIN` (D7),
   and a body that is not JSON gets 400 `VALIDATION_FAILED` (`BodyNotJson`).
 - Limits come from the D10 table in `PROGRESS.md`. Decisions are named
-  where they apply, such as D32 (token lifetimes, cancel at log-out) and
-  D15 (how transactions are stored).
+  where they apply, such as D32 (the access token lives 15 minutes, the refresh
+  token 7 days and once; log-out deletes its record) and D15 (a transfer is
+  stored once).
 
 ## 1. Sign up and verify the passcode
 
@@ -114,10 +115,10 @@ sequenceDiagram
     alt a field breaks the schema
         A-->>B: 400 VALIDATION_FAILED
     else valid body
-        A->>D: count failed logins for this email in the last 15 minutes
-        alt 5 failures already (D10)
+        A->>D: count failed logins from this IP address and for this email in the last 15 minutes
+        alt 20 from this IP address, or 5 for this email, already (D10)
             A-->>B: 429 TOO_MANY_ATTEMPTS, Retry-After
-        else fewer than 5 failures
+        else fewer
             A->>D: find the user, compare the password hash
             alt unknown email or wrong password (4b)
                 A->>D: record a failed login
@@ -133,7 +134,7 @@ sequenceDiagram
         end
     end
 
-    Note over B,D: Later the access token expires (lifetimes: D32).
+    Note over B,D: Later the access token expires, after 15 minutes (D32).
 
     B->>A: GET /account, access_token cookie
     A-->>B: 401 NOT_LOGGED_IN (3a)
@@ -143,7 +144,7 @@ sequenceDiagram
         A-->>B: 401 INVALID_REFRESH
         Note over B: To the login page
     else valid refresh cookie
-        A-->>B: 204, Set-Cookie new access_token and new refresh_token (D32 rotates it)
+        A-->>B: 204, Set-Cookie new access_token and new refresh_token (D32)
         B->>A: GET /account again, new access_token cookie
         A-->>B: 200 Account
     end
@@ -188,7 +189,7 @@ sequenceDiagram
 ## 4. Transfer and its notice
 
 Rows 5a-5c, 3c. Two people: the sender and the receiver. The checks run in
-the server's order: the first three before the one unit, the rest inside it.
+the server's order: the first four before the one unit, the rest inside it.
 
 ```mermaid
 sequenceDiagram
@@ -225,7 +226,7 @@ sequenceDiagram
                     A->>D: cancel the unit, nothing changed
                     A-->>S: 422 INSUFFICIENT_FUNDS
                 else balance covers it (5a)
-                    A->>D: add to the receiver, store the transaction and K1 (storage: D15)
+                    A->>D: add to the receiver, store the transfer once (D15) and K1 (D64)
                     Note over A: Only after the commit: a rolled-back try never notifies (D132)
                     A--)R: transfer:received, amountAgorot +1050 (each party gets its own view)
                     A-->>S: 201 Transaction, -1050 (its tabs get it as transfer:received too)

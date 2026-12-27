@@ -1,6 +1,6 @@
 // Registration (rows 1a-1c, 2a; docs/design/registration.svg, boards 1-6).
 // Two steps under one parent route: /signup (sign up) and /signup/passcode
-// (verify, next PR). Verify must send the sign-up's password again (D61),
+// (Passcode.tsx). Verify must send the sign-up's password again (D61),
 // so the parent keeps it in memory between the steps.
 import {
   Alert,

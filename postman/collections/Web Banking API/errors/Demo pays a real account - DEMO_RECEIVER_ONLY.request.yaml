@@ -1,0 +1,28 @@
+$kind: http-request
+description: |
+  D125. A demo account sends only to demo accounts: any other email is 422
+  `DEMO_RECEIVER_ONLY`, whether or not it has an account.
+url: "{{baseUrl}}/transfers"
+method: POST
+headers:
+  Content-Type: application/json
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "toEmail": "{{seedReceiverEmail}}",
+      "amountAgorot": 100
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("status is 422", function () {
+        pm.response.to.have.status(422);
+      });
+      pm.test("error code is DEMO_RECEIVER_ONLY", function () {
+        pm.expect(pm.response.json().code).to.eql("DEMO_RECEIVER_ONLY");
+      });
+settings: {}
+order: 3400

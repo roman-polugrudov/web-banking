@@ -11,7 +11,8 @@ info:
 
     - Money is integer agorot (D4): `amountAgorot: 1050` is 10.50 ILS.
     - Login state lives in two httpOnly cookies, `access_token` and
-      `refresh_token`, both `SameSite=Lax` (D5). Their lifetimes are D32.
+      `refresh_token`, both `SameSite=Lax` (D5). The access
+      token lives 15 minutes, the refresh token 7 days (D32).
     - Every error body is `Error` (D9, D29); clients switch on `code`. An
       unknown route or method answers 404 `NOT_FOUND` (D96).
     - Limits (passcode, login attempts, amounts, starting balance) are the
@@ -276,8 +277,8 @@ paths:
                 message: Verify your email first.
         '429':
           description: |
-            Too many failed logins for this email, or from this IP address
-            (D10; the per-IP number is set at the phase-2 kickoff)
+            Too many failed logins in 15 minutes: 5 for this email, or 20
+            from this IP address (D10)
           headers:
             Retry-After:
               $ref: '#/components/headers/RetryAfter'
@@ -343,15 +344,15 @@ paths:
       tags: [Auth]
       summary: Get a new access token
       description: |
-        Row 6a. Uses the refresh cookie to set a new access cookie (D5;
-        rotation is D32). The client calls it after a 401 from another
+        Row 6a. Uses the refresh cookie to set a new access cookie and a
+        new refresh cookie; the old refresh token works once (D5, D32). The client calls it after a 401 from another
         route, then repeats that call.
       operationId: refreshLogin
       security:
         - refreshCookie: []
       responses:
         '204':
-          description: New access cookie set
+          description: New access and refresh cookies set
           headers:
             Set-Cookie:
               $ref: '#/components/headers/SetAccessCookie'
@@ -375,8 +376,8 @@ paths:
       tags: [Auth]
       summary: Log out
       description: |
-        Row 3d. Clears both cookies; whether the server also cancels the
-        refresh token is D32. It needs only the refresh cookie, so a user
+        Row 3d. Clears both cookies, and the server deletes the refresh
+        token's record, so a copy of it is worthless (D32). It needs only the refresh cookie, so a user
         whose access token expired can still log out.
       operationId: logOut
       security:
@@ -1005,11 +1006,11 @@ components:
       schema:
         type: string
     SetLoginCookies:
-      description: Sets `access_token` and `refresh_token` (httpOnly, SameSite=Lax; lifetimes per D32)
+      description: Sets `access_token` and `refresh_token` (httpOnly, SameSite=Lax) for 15 minutes and 7 days (D32)
       schema:
         type: string
     SetAccessCookie:
-      description: Sets a new `access_token`; also a new `refresh_token` if D32 rotates it
+      description: Sets a new `access_token` and a new `refresh_token` (D32)
       schema:
         type: string
     ClearLoginCookies:

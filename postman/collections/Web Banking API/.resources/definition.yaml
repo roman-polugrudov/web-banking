@@ -5,7 +5,11 @@ description: |
 
   - Money is integer agorot (D4): `amountAgorot: 1050` is 10.50 ILS.
   - Login state lives in two httpOnly cookies, `access_token` and
-    `refresh_token`, both `SameSite=Lax` (D5). Their lifetimes are D32.
+    `refresh_token`, both `SameSite=Lax` (D5). The
+    access token lives 15 minutes, the refresh token 7 days (D32).
+  - Only the folders `Error cases` and `Checks` test their answers. The other
+    requests are examples to send by hand: they use made-up accounts, and a
+    sign-up's passcode goes out by mail.
   - Every error body is `Error` (D9, D29); clients switch on `code`.
   - Limits (passcode, login attempts, amounts, starting balance) are the
     D10 table in `PROGRESS.md`.

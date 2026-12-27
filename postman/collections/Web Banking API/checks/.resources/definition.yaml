@@ -1,0 +1,6 @@
+$kind: collection
+name: Checks
+description: |
+  Answers that need no account made before: the API is up (D121), and
+  "Try the demo" makes one (D125). Run it with `-i Checks`.
+order: 8000

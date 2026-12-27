@@ -161,8 +161,8 @@ export interface paths {
         put?: never;
         /**
          * Get a new access token
-         * @description Row 6a. Uses the refresh cookie to set a new access cookie (D5;
-         *     rotation is D32). The client calls it after a 401 from another
+         * @description Row 6a. Uses the refresh cookie to set a new access cookie and a
+         *     new refresh cookie; the old refresh token works once (D5, D32). The client calls it after a 401 from another
          *     route, then repeats that call.
          */
         post: operations["refreshLogin"];
@@ -183,8 +183,8 @@ export interface paths {
         put?: never;
         /**
          * Log out
-         * @description Row 3d. Clears both cookies; whether the server also cancels the
-         *     refresh token is D32. It needs only the refresh cookie, so a user
+         * @description Row 3d. Clears both cookies, and the server deletes the refresh
+         *     token's record, so a copy of it is worthless (D32). It needs only the refresh cookie, so a user
          *     whose access token expired can still log out.
          */
         post: operations["logOut"];
@@ -1127,9 +1127,9 @@ export interface components {
         SetVisitorCookie: string;
         /** @description On a link's first join only, sets or renews `call_invite` for 24 hours (httpOnly, SameSite=Lax, path `/api/calls/invited`) */
         SetInviteCookie: string;
-        /** @description Sets `access_token` and `refresh_token` (httpOnly, SameSite=Lax; lifetimes per D32) */
+        /** @description Sets `access_token` and `refresh_token` (httpOnly, SameSite=Lax) for 15 minutes and 7 days (D32) */
         SetLoginCookies: string;
-        /** @description Sets a new `access_token`; also a new `refresh_token` if D32 rotates it */
+        /** @description Sets a new `access_token` and a new `refresh_token` (D32) */
         SetAccessCookie: string;
         /** @description Clears both cookies with `Max-Age=0` */
         ClearLoginCookies: string;
@@ -1388,8 +1388,8 @@ export interface operations {
                 };
             };
             /**
-             * @description Too many failed logins for this email, or from this IP address
-             *     (D10; the per-IP number is set at the phase-2 kickoff)
+             * @description Too many failed logins in 15 minutes: 5 for this email, or 20
+             *     from this IP address (D10)
              */
             429: {
                 headers: {
@@ -1463,7 +1463,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description New access cookie set */
+            /** @description New access and refresh cookies set */
             204: {
                 headers: {
                     "Set-Cookie": components["headers"]["SetAccessCookie"];
