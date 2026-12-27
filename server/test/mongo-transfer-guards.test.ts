@@ -1,5 +1,5 @@
-// The money rules that no request reaches, called on the store directly:
-// breaking them on purpose turned no test red (the mutation run, D216).
+// The transfer's own money rules, called on the store directly: breaking
+// them on purpose turned no test red (the mutation run and its review, D216).
 // A rule is checked by what it protects: the balances and the records.
 
 import { afterEach, beforeEach, describe, expect, it } from '@jest/globals';
@@ -63,9 +63,25 @@ describe('mongo store: what a transfer refuses by itself (D4, D15)', () => {
     expect(await money()).toEqual({ balances: [START - 100, START + 100, START, START], records: 1 });
   });
 
+  it("a key belongs to its sender: another sender's same key pays too (D64)", async () => {
+    expect(await store.transfer(transfer(), 'key-1')).toBe('done');
+    // Were the key looked up alone, this would answer with the first
+    // sender's transfer, and the second one's money would never move.
+    expect(await store.transfer(transfer({ fromEmail: OTHER }), 'key-1')).toBe('done');
+    expect(await money()).toEqual({ balances: [START - 100, START + 200, START - 100, START], records: 2 });
+  });
+
+  it('a refusal does not use up its key: with money in the account, the same key pays (D64)', async () => {
+    const big = { amountAgorot: START + 50 };
+    expect(await store.transfer(transfer(big), 'key-1')).toBe('INSUFFICIENT_FUNDS');
+    expect(await store.transfer(transfer({ fromEmail: OTHER, toEmail: FROM }))).toBe('done');
+    expect(await store.transfer(transfer(big), 'key-1')).toBe('done');
+    expect((await money()).balances).toEqual([50, START + START + 50, START - 100, START]);
+  });
+
   it('a transfer makes older copies of both accounts stale: writing one back loses', async () => {
-    // Else a login or a profile write that read before the transfer would
-    // put the old balance back.
+    // Else a write that read the account before the transfer, such as a
+    // sign-up's, would put the old balance back.
     const before = await Promise.all([FROM, TO].map((email) => store.getAccount(email)));
     expect(await store.transfer(transfer())).toBe('done');
     for (const old of before) expect(await store.swapAccount(old!.email, old, old)).toBe(false);

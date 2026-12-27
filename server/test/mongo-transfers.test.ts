@@ -57,6 +57,14 @@ describe('mongo store: transfers (D15)', () => {
     const after = await balances();
     expect(after.reduce((x, y) => x + y, 0)).toBe(START * EMAILS.length);
     for (const b of after) expect(b).toBeGreaterThanOrEqual(0);
+    // To the agora: each account by exactly the transfers that were done.
+    const paid = [0, 0, 0];
+    all.forEach((t, i) => {
+      if (results[i] !== 'done') return;
+      paid[i % 2]! -= t.amountAgorot;
+      paid[2]! += t.amountAgorot;
+    });
+    expect(after).toEqual(paid.map((change) => START + change));
     expect(results).toContain('INSUFFICIENT_FUNDS');
     // Every 'done' left exactly one record; every refusal left none.
     const done = results.filter((r) => r === 'done').length;

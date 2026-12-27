@@ -219,11 +219,11 @@ where an endpoint is at its test cap (D99; `POST /chat` 6, D136;
   3b-c is ticked without a test of it (D10)
 - [x] (2026-12-27, `signup.test.ts`, the 201 and 200) (4) a second sign-up of an unverified email answers 200 and resends
   the code (D10)
-- [x] (2026-12-27, `npm run mutate -w server`, scores in `interview.md`;
+- [x] (2026-12-27, `MUTATE=<file> npm run mutate -w server`, scores in `interview.md`;
   `mongo-transfer-guards.test.ts`, `assistant-confirm-outcomes.test.ts`,
   `limiter.test.ts`) The mutation run covers phase 8's caps, adapter and
   mask, phase 9's confirmation and the transfer code (D216): each cap
-  check removed must fail a route test (D136)
+  check removed must fail a route test (D136), tried by hand in `services/chat.ts`
 - [x] (2026-12-27, `signup.test.ts` and `cookies.test.ts`) (21) the passcode is stored hashed (D89); both cookies are set
   `Secure` when `COOKIE_SECURE` is on (D32, D120), the refresh cookie
   with `Path=/api/auth` (only logout's clear checks it now)
