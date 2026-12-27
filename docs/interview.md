@@ -2236,3 +2236,13 @@ questions an interviewer would ask about it, with the answer.
 - **"How do you know the new jobs catch anything?"** I broke two lines on a throwaway branch: the call page sent a wrong code, and a transfer moved one agora too much. The page job caught the first, the browser job the second.
 - **"What did the review find?"** A forgotten `test.only` would have skipped five of six browser tests and stayed green. In CI, Playwright now refuses it.
 - **"What is the cost?"** The live site deploys only after all checks pass on `main`, so a flaky browser test would hold up a deploy.
+
+## `test/mutation-run`: who tests the tests? (D216, phase 12, 2026-12-27)
+
+- **What:** a tool (StrykerJS) breaks one line of the code at a time and runs the tests again. If they still pass, the tests missed a bug. I ran it on the ten files that guard money, limits and the assistant.
+- **"What did it find?"** About 1 break in 3 went unnoticed in two files: the money transfer in the database (68% caught) and the failed-login limiter (68%). After new tests they catch 88% and 96%. The code itself had no bug; the proof was missing.
+- **"Give an example."** The transfer must undo everything if its last write fails. Removing that protection failed no test. Now one test makes the last write fail, and checks that both balances and the history are as before.
+- **"Why not 100%?"** What is left can't change what a user gets: the words of an error or a log line, or a second guard behind a first one that always stops the case. I read each one before leaving it.
+- **"The scores?"** Mask 97%, limiter 96%, bank 94%, chat limits 93%, call limits 91%, transfer route 91%, Claude adapter 90%, database transfer 88%, confirmation 88%, assistant's transfer 86%.
+- **"Why isn't it in CI?"** Each break reruns tests with a real in-memory database, so one file takes from minutes to over an hour. It runs by hand, one file at a time, after a change to these files.
+- **"What does it cost?"** Two development packages. They bring 4 more moderate warnings from `npm audit`, none in what is deployed.
