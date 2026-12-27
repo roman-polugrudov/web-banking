@@ -215,13 +215,13 @@ phases 8, 9 and 11 bring their own, tests first. What is left is the
 where an endpoint is at its test cap (D99; `POST /chat` 6, D136;
 `POST /chat/visitor` 5, D140), the assertion joins one of its tests:
 
-- [ ] (3) `GET /account` returns only the last 10, newest first: row
+- [x] (2026-12-27, `account.test.ts`, the 200) (3) `GET /account` returns only the last 10, newest first: row
   3b-c is ticked without a test of it (D10)
-- [ ] (4) a second sign-up of an unverified email answers 200 and resends
+- [x] (2026-12-27, `signup.test.ts`, the 201 and 200) (4) a second sign-up of an unverified email answers 200 and resends
   the code (D10)
 - [ ] The mutation run covers phase 8's caps, adapter and mask, phase
   9's confirmation and the transfer code (D216): each cap check removed must fail a route test (D136)
-- [ ] (21) the passcode is stored hashed (D89); both cookies are set
+- [x] (2026-12-27, `signup.test.ts` and `cookies.test.ts`) (21) the passcode is stored hashed (D89); both cookies are set
   `Secure` when `COOKIE_SECURE` is on (D32, D120), the refresh cookie
   with `Path=/api/auth` (only logout's clear checks it now)
 
@@ -248,7 +248,7 @@ its page half in phase 13):
   check in `votable` (`services/chat.ts`) fails a test; a vote while chat
   is off; a traced answer with tracing off; two votes at once in the
   store
-- [ ] `server/test/helpers.ts` back under 150 code lines (D99)
+- [x] (2026-12-27, the fakes moved to `fakes.ts`: 136 lines) `server/test/helpers.ts` back under 150 code lines (D99)
 
 From the 2026-12-01 npm audit (WB-150):
 

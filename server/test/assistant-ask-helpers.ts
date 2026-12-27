@@ -12,7 +12,7 @@ import { accountAsker } from '../src/services/chat';
 import { createChatLimits } from '../src/services/chat-caps';
 import { type Checkpointers, openCheckpointers } from '../src/store/mongo/checkpointers';
 import { newVersion, type Store } from '../src/store/store';
-import { FakeClock } from './helpers';
+import { FakeClock } from './fakes';
 import { fileStore } from './mongo';
 import { ANSWER, sendCall } from './assistant-transfer-helpers';
 import { ScriptedModel } from './scripted-model';

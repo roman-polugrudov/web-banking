@@ -20,7 +20,7 @@ import { type ConfirmCard, SEND_MONEY } from '../src/assistant/transfer';
 import { openCheckpointers } from '../src/store/mongo/checkpointers';
 import { createMongoStore } from '../src/store/mongo/store';
 import { newVersion } from '../src/store/store';
-import { FakeClock } from './helpers';
+import { FakeClock } from './fakes';
 import { reopen, testDatabase } from './mongo';
 import { ScriptedModel } from './scripted-model';
 

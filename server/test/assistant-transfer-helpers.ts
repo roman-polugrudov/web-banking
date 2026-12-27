@@ -19,7 +19,7 @@ import {
   openCheckpointers,
 } from '../src/store/mongo/checkpointers';
 import { type Account, newVersion, type Store } from '../src/store/store';
-import { FakeClock } from './helpers';
+import { FakeClock } from './fakes';
 import { fileStore } from './mongo';
 import { ScriptedModel } from './scripted-model';
 

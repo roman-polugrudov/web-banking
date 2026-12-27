@@ -2,8 +2,10 @@
 // decisions D10, D29, D92, D93, D128: one success, then one test per error status.
 
 // `describe` / `it` / `expect` = Jest test words (see helpers.ts).
+import { createHmac } from 'node:crypto';
 import { describe, it, expect } from '@jest/globals';
 import { MailRefusedError } from '../src/mailer';
+import type { SentMail } from './fakes';
 // Helpers from helpers.ts: each builds, sends, or checks something.
 import {
   buildApp,
@@ -12,18 +14,53 @@ import {
   expectError,
   expectRetryAfter,
   postSignUp,
+  postVerify,
   validBody,
   verifiedApp,
 } from './helpers';
 
 // Top-level group for the endpoint.
 describe('POST /api/auth/signup', () => {
-  describe('201 Created: a new email', () => {
-    it('answers 201 with the EmailOnly body', async () => {
-      const { app } = await buildApp();
-      const res = await postSignUp(app, validBody);
-      expectEmailOnly(res, 201, 'dana@example.com');
-    });
+  describe('201 Created: a new email; 200 OK: signed up, not verified', () => {
+    it(
+      'answers 201 and stores the passcode only as a keyed hash (D89); ' +
+        '60 s later the same email gets 200 and a new code, which alone works ' +
+        '(D10, D61)',
+      async () => {
+        const passcodeKey = 'a key of this test only, longer than 32 letters';
+        const { app, mailer, clock, store } = await buildApp({ passcodeKey });
+        const res = await postSignUp(app, validBody);
+        expectEmailOnly(res, 201, 'dana@example.com');
+        const first = (mailer.sent[0] as SentMail).code;
+        const stored = (await store.getAccount(validBody.email))?.pending;
+        // Computed here on its own. Without the key, all million codes could
+        // be hashed and compared in a second.
+        const keyed = createHmac('sha256', passcodeKey)
+          .update(`${validBody.email}\n${first}`)
+          .digest('hex');
+        expect(stored?.passcodeHash).toBe(keyed);
+        // The code itself is in no field of the pending sign-up.
+        expect(Object.values(stored ?? {})).not.toContain(first);
+
+        clock.advance(60 * 1000); // the edge: exactly 60 s is allowed
+        const newer = { password: 'another password 123', phone: '+972507654321' };
+        const again = await postSignUp(app, { ...validBody, ...newer });
+        expectEmailOnly(again, 200, 'dana@example.com');
+        expect(mailer.sent).toHaveLength(2);
+        const second = mailer.sent[1] as SentMail;
+        expect(second.to).toBe('dana@example.com');
+        // D61: the newer sign-up replaces the older one whole. Otherwise a
+        // stranger who signed up first with this email keeps their password.
+        const verify = (passcode: string, password: string) =>
+          postVerify(app, { email: validBody.email, passcode, password });
+        const oldCode = await verify(first, newer.password);
+        expectError(oldCode, 401, 'INVALID_PASSCODE');
+        const oldPassword = await verify(second.code, validBody.password);
+        expectError(oldPassword, 401, 'INVALID_PASSCODE');
+        expect((await verify(second.code, newer.password)).status).toBe(200);
+        expect((await store.getAccount(validBody.email))?.phone).toBe(newer.phone);
+      },
+    );
   });
 
   describe('400 VALIDATION_FAILED (D29, D51, D52, D62)', () => {

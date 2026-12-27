@@ -2136,3 +2136,10 @@ questions an interviewer would ask about it, with the answer.
 - **"Why update then?"** A list with five criticals hides the sixth, the one that matters.
 - **"Why did a cast disappear?"** Two packages each had their own MongoDB driver, so their types differed and the code said "trust me". Now both share one driver, and a second copy would fail the type check.
 - **"Why leave 18?"** npm's fix for Jest installs an older Jest. Jest runs only in tests, never on the server.
+## `test/account-gaps`: account rules nobody checked (phase 12, 2026-12-27)
+
+- **What:** tests for the last 10 transactions, a second sign-up, the stored passcode, and the login cookies on all five routes that set them.
+- **"How do you know the tests work?"** I broke the code on purpose, one rule at a time: oldest first, 11 instead of 10, a hash with no key, a cookie without `Secure`. Each break failed its test.
+- **"Why must a second sign-up replace the password too?"** Otherwise a stranger signs up first with your email. You sign up later, type your code, and activate an account that has their password.
+- **"Why does the passcode's hash need a key?"** There are only a million codes. Without a key, anyone who reads the database can hash them all and compare.
+- **"What did the review find?"** My first test repeated the sign-up with the same password, so it could not see the stranger's case.
