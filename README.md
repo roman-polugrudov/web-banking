@@ -82,8 +82,8 @@ What that looks like in the repo:
   cross-site rules.
 - Every error is JSON `{ code, message }` from one Express error handler.
 
-> Both bots below are switched off on the live site for now. Everything
-> else there works, and the code and tests of both are in this repo.
+> Both bots below are unavailable on the live site for now. The rest of the
+> bank runs there, and the code and tests of both are in this repo.
 
 ## The help bot (phase 8)
 
@@ -172,8 +172,9 @@ Every pull request runs:
    database and stand-ins for every outside service.
 8. gitleaks: no secret in any commit.
 
-GitHub refuses a merge to `main` while any of them is red. One browser test,
-the login and transfer flow, can also run by hand against the deployed site.
+GitHub refuses a merge to `main` while any of them is red. The browser tests
+for login, transfers and live notices can also run by hand against the
+deployed site.
 
 ## Run it locally
 

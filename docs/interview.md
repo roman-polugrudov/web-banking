@@ -449,7 +449,7 @@ questions an interviewer would ask about it, with the answer.
 
 - **What:** a UI column in the Requirements table of `PROGRESS.md`: `[x]` when the E2E (`client/e2e/flow.spec.ts`, Chrome) checks the row, the parts it checks (`1a`, `5a, 5c`), or `[ ]`.
 - **"Why a column, when the page tests pass?"** Page tests run on a fake `fetch` in jsdom: no cookies, no CORS, no real server. The phase-5 audit found a bug only a browser shows (a `Retry-After` CORS hid, #86). The column makes the gap visible instead of implied by a ticked Test box.
-- **"Why are 2a-2c, 6a, 6b empty?"** The E2E cannot read the passcode mail (Ethereal never delivers, D67; so sign-up stops at the passcode step, D108), and it never waits out an access token. Those rows are the done-when's by-hand part.
+- **"Why were 2a-2c, 6a, 6b empty?"** (Filled since: 2a-2c on 2026-12-27, 6a and 6b on 2026-12-28, on a fake mailer.) The E2E cannot read the passcode mail (Ethereal never delivers, D67; so sign-up stops at the passcode step, D108), and it never waits out an access token. Those rows are the done-when's by-hand part.
 
 ## `fix/e2e-api-from-server`: the E2E API takes its database package and version from the server (WB-77 item 12, 2026-11-24)
 
@@ -2254,4 +2254,4 @@ questions an interviewer would ask about it, with the answer.
 
 - **What:** two browser tests the plan had promised, and text that no longer matched the code: this file, the README and the trackers.
 - **"Which tests were missing?"** The renewed login (the access cookie goes, the page gets a new one by itself) and the 60-second wait before a new passcode. The server tests covered both; nothing had checked them in a browser.
-- **"How did they get lost?"** An old to-do was closed with "phase 13 does it", but no task of phase 13 named them. A to-do now closes only when the new task exists.
+- **"How did they get lost?"** An old to-do was closed with "phase 13 does it", but no task of phase 13 named them. The lesson: close a to-do only when the new task exists.
