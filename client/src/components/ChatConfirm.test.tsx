@@ -20,7 +20,7 @@ const onSent = vi.fn();
 beforeEach(() => onSent.mockClear());
 
 /** Opens the panel, sends a message whose answer is `proposed`. */
-async function carded(after: Answer[]) {
+async function carded(after: (Answer | 'lost')[]) {
   const calls = fakeFetch([empty, proposed, ...after]);
   render(<ChatPanel asker="account" onTransferSent={onSent} />);
   fireEvent.click(screen.getByRole('button', { name: 'Chat' }));
@@ -96,6 +96,33 @@ describe('the transfer card', () => {
     await screen.findByText('Transfer sent');
     expect(screen.queryByRole('group', { name: 'Confirm the transfer' })).toBeNull();
     expect(onSent).toHaveBeenCalledTimes(1);
+  });
+
+  it.each<[string, Answer | 'lost']>([
+    ['the connection dropped', 'lost'],
+    ['a 503', { status: 503, body: { code: 'CHAT_UNAVAILABLE', message: 'x' } }],
+  ])('a yes that paid but was not answered (%s), then a message: the chat says sent', async (_name, end) => {
+    // The yes settled the card, so the message's own answer has no outcome.
+    const hello = { id: '14', kind: 'answered', answer: 'Hello.', votable: false };
+    const saved = { turns: [
+      turn('1', 'user', 'Yes, send it.'), turn('2', 'assistant', 'Done.', { kind: 'answered', transfer: { status: 'sent' } }),
+      turn('3', 'user', 'Hi'), turn('14', 'assistant', 'Hello.', { kind: 'answered' }),
+    ] };
+    const calls = await carded([end, { status: 200, body: hello }, { status: 200, body: saved }, { status: 200, body: { ...hello, id: '15' } }]);
+    press('Confirm transfer');
+    await screen.findByRole('alert');
+    const ask = (text: string) => {
+      fireEvent.change(screen.getByLabelText('Your message'), { target: { value: text } });
+      press('Send');
+    };
+    ask('Hi');
+    expect(await screen.findByText('Transfer sent')).toBeTruthy();
+    expect(screen.getAllByText('Hello.')).toHaveLength(1);
+    expect(onSent).toHaveBeenCalledTimes(1);
+    await vi.waitFor(() => expect(screen.queryByText(/The bot is answering/)).toBeNull());
+    ask('Bye');
+    await vi.waitFor(() => expect(screen.getAllByText('Hello.')).toHaveLength(2));
+    expect(calls).toHaveLength(6); // read once, not after each message
   });
 
   it("a no's answer may bring a new card; its buttons wait while a message is out", async () => {
