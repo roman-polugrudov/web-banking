@@ -8,6 +8,7 @@
 import { type Dispatch, type RefObject, type SetStateAction, useRef, useState } from 'react';
 import { type Asker, type Chat, type ChatAnswer, MAX_MESSAGE, type ShownTurn, chatPath, messageLength } from '../api/chat';
 import { ApiError, SessionEnded, api } from '../api/http';
+import type { Reply } from './useConfirmCard';
 
 /** What sending needs from the panel. */
 interface Panel {
@@ -24,7 +25,7 @@ interface Panel {
   // After the pair is shown; one read from the saved chat has no card.
   // Awaited, so no message goes while it reads the saved chat; `fresh` =
   // that was just read.
-  onReply: (reply: Pick<ChatAnswer, 'confirmation' | 'transfer'>, fresh?: boolean) => Promise<void>;
+  onReply: (reply: Partial<Reply>, fresh?: boolean) => Promise<void>;
 }
 
 /** True when nobody knows whether the server saved the message. */
