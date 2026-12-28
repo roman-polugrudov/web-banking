@@ -156,3 +156,4 @@ week's extract before it counts. Older rows stay as written.
 | 2026-12-27 | Phase 13: `docs/old-text` (WB-66), step 16 of plan 317 | the spec called made decisions open; the collection named a script that was removed in #26 | Postman CLI against the browser tests' local API: 16 of 16 checks |
 | 2026-12-27 | Phase 13: `ci/page-browser-tests` (D220), step 9 of plan 317 | page tests that nobody ran automatically failed 4 of 155 under load, once | vitest, Playwright |
 | 2026-12-27 | Phase 12: `test/mutation-run` (D216), step 6 of plan 317 | Stryker's own test filter reached only the first run, so breaks "survived" that no test had tried; Jest's `testMatch` fixed it | StrykerJS, one GitHub job per file from scratch branches |
+| 2026-12-28 | Phases 12-13: `chore/ignore-stryker-tmp`; the ruleset on `main` now names all four checks (D220) | nothing | the ruleset read back through the API; `gh pr checks --required` lists all four |

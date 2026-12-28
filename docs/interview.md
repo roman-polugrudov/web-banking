@@ -2236,6 +2236,7 @@ questions an interviewer would ask about it, with the answer.
 - **"How do you know the new jobs catch anything?"** I broke two lines on a throwaway branch: the call page sent a wrong code, and a transfer moved one agora too much. The page job caught the first, the browser job the second.
 - **"What did the review find?"** A forgotten `test.only` would have skipped five of six browser tests and stayed green. In CI, Playwright now refuses it.
 - **"What is the cost?"** The live site deploys only after all checks pass on `main`, so a flaky browser test would hold up a deploy.
+- **"What stops a merge while a check is red?"** GitHub does. A rule on `main` names all four checks and lets nobody skip them, me included. Before 2026-12-28 it named only two, so a red browser test relied on the person merging.
 
 ## `test/mutation-run`: who tests the tests? (D216, phase 12, 2026-12-27)
 
