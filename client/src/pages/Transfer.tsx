@@ -1,7 +1,7 @@
 // Money Transfer (rows 5a-5c; docs/design/transfer.svg, boards 1-8). It
 // sends agorot (D4) with an Idempotency-Key (D64): a new key per transfer,
 // and the same key whenever the same body goes again after a 500 or no
-// answer. If the first request committed before the failure, the server
+// answer, also when other amounts were tried in between. If the first request committed before the failure, the server
 // then answers with that transfer instead of moving the money twice.
 import { Button, CircularProgress, Stack, TextField } from '@mui/material';
 import { type SubmitEvent, useState } from 'react';
@@ -36,8 +36,12 @@ export function Transfer() {
   const [amount, setAmount] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);
-  const [unsure, setUnsure] = useState<Unsure | null>(null);
+  const [unsure, setUnsure] = useState<Unsure[]>([]); // one per body
   const [done, setDone] = useState<Transaction | null>(null);
+
+  /** The unsure requests, without the one for this body. */
+  const others = (body: TransferRequest) => (prev: Unsure[]) =>
+    prev.filter((u) => !sameBody(u.body, body));
 
   async function post(request: Unsure) {
     setBusy(true);
@@ -48,7 +52,7 @@ export function Transfer() {
         json: request.body,
         headers: { 'Idempotency-Key': request.key },
       });
-      setUnsure(null);
+      setUnsure(others(request.body));
       setDone(row);
     } catch (err) {
       // The refresh failed (D32): the session is over, nothing was sent.
@@ -60,8 +64,10 @@ export function Transfer() {
       }
       const e = err instanceof ApiError ? err : new ApiError(0, 'INTERNAL_ERROR');
       // 500 or no answer (status 0): the money may have moved, so keep the
-      // request for a retry. A 4xx was refused: nothing to retry.
-      setUnsure(e.status === 0 || e.status >= 500 ? request : null);
+      // request for a retry. A 4xx was refused: nothing to retry. Either way
+      // this answer says nothing about another body's unsure request.
+      const lost = e.status === 0 || e.status >= 500;
+      setUnsure((prev) => [...others(request.body)(prev), ...(lost ? [request] : [])]);
       setError(e);
     }
     setBusy(false);
@@ -83,8 +89,7 @@ export function Transfer() {
     }
     const body = { toEmail, amountAgorot };
     // The same body as an unsure request is a retry of it: the same key.
-    const key = unsure && sameBody(unsure.body, body) ? unsure.key : crypto.randomUUID();
-    void post({ key, body });
+    void post(unsure.find((u) => sameBody(u.body, body)) ?? { key: crypto.randomUUID(), body });
   }
 
   function sendAnother() {
@@ -104,8 +109,8 @@ export function Transfer() {
   // Retry resends the unsure body, so it shows only while the form still
   // holds that body (audit 2026-11-22). An edited form sends with Send: a
   // new key, unless edited back to the same body (then the same key, D64).
-  const retry =
-    unsure && sameBody(unsure.body, { toEmail, amountAgorot: toAgorot(amount) ?? -1 }) ? unsure : null;
+  const shown = { toEmail, amountAgorot: toAgorot(amount) ?? -1 };
+  const retry = unsure.find((u) => sameBody(u.body, shown));
 
   return (
     <TransferCard email={account.email}>
