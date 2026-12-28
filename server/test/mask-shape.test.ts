@@ -17,6 +17,7 @@ describe('maskShape', () => {
   it.each([
     ['plain text', 'tools'],
     ['a lone number', '523400'],
+    ['a lone null', 'null'],
     ['cut-off JSON', '{"balanceAgorot":52'],
     ['not text', 42],
   ])('%s is hidden whole', (_name, data) => {

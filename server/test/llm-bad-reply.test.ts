@@ -56,6 +56,7 @@ describe('LlmBadReplyError', () => {
     ['an empty response', broken({ content: undefined, usage: undefined })],
     ['no content', broken({ content: undefined })],
     ['no token counts', broken({ usage: {} })],
+    ['one token count', broken({ usage: { input_tokens: 5 } })],
     ['no stop_reason', broken({ stop_reason: undefined })],
     ['a null stop_reason', broken({ stop_reason: null })],
     ['a text block with no text', broken({ content: [{ type: 'text' }] })],

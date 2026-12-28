@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, jest } from '@jest/globals';
 // OpenTelemetry's API: the SDK makes its own spans through it.
 import { INVALID_SPAN_CONTEXT, trace } from '@opentelemetry/api';
 import { createClaudeLlm } from '../src/llm-claude';
-import { claudeMessage, fakeClaude } from './claude-helpers';
+import { claudeError, claudeMessage, fakeClaude } from './claude-helpers';
 
 const KEY = ['sk', 'ant', 'test-only'].join('-');
 const request = {
@@ -25,6 +25,7 @@ function ask(script: Parameters<typeof fakeClaude>, totalMs?: number) {
 }
 
 afterEach(() => {
+  delete process.env.ANTHROPIC_BASE_URL;
   delete process.env.ANTHROPIC_CUSTOM_HEADERS;
   delete process.env.ANTHROPIC_OPEN_TELEMETRY_TRACES_CONTENT_MODE;
   trace.disable(); // removes the fake provider
@@ -40,6 +41,13 @@ describe("the server's environment", () => {
     const { headers } = calls[0]!;
     expect(headers.get('authorization')).toBe(`Bearer ${KEY}`);
     expect(headers.get('x-api-key')).toBeNull();
+  });
+
+  it('ANTHROPIC_BASE_URL cannot send our key and the chat to another server', async () => {
+    process.env.ANTHROPIC_BASE_URL = 'https://elsewhere.example.com';
+    const { calls, reply } = ask([good]);
+    await reply;
+    expect(new URL(calls[0]!.url).origin).toBe('https://api.anthropic.com');
   });
 
   it("the SDK makes no span of its own, whatever the variable says", async () => {
@@ -70,6 +78,11 @@ describe('the real limits and the log text', () => {
     const err: unknown = await reply.catch((e: unknown) => e);
     expect(String(err)).toMatch(/LlmUnavailableError: Claude: SyntaxError/);
     expect(String(err)).not.toContain('SECRET');
+  });
+
+  it("Claude's error keeps its kind and status, for the log", async () => {
+    const { reply } = ask([claudeError(400, 'invalid_request_error')]);
+    await expect(reply).rejects.toThrow('Claude: BadRequestError 400');
   });
 
   it('a used-up time budget says so, not "user abort"', async () => {
