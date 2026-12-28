@@ -139,11 +139,11 @@ describe('POST /api/transfers from a demo account', () => {
       expectError(await send(app, real, toVisitor), 422, 'RECEIVER_NOT_FOUND');
       expectError(await send(app, live, toVisitor), 422, 'DEMO_RECEIVER_ONLY');
       // A repeat of a paid one is told so, whoever has ended since (D64);
-      // the same key with another amount is a new request, refused as above.
+      // the same key with another amount is refused as the spec says.
       const again = await send(app, live, toVisitor, 'k-1');
       expect([again.status, again.body]).toEqual([201, paid.body]);
       const other = { ...toVisitor, amountAgorot: 101 };
-      expectError(await send(app, live, other, 'k-1'), 422, 'DEMO_RECEIVER_ONLY');
+      expectError(await send(app, live, other, 'k-1'), 422, 'IDEMPOTENCY_KEY_REUSED');
       // Only the transfers before the end moved money: -100, +100 and +100.
       expect((await store.getAccount(RECEIVER))?.balanceAgorot).toBe(100_100);
       expect((await store.getAccount(visitor))?.balanceAgorot).toBe(100_100);

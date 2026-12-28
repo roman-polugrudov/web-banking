@@ -22,8 +22,9 @@ interface Panel {
   clearError: () => void;
   answering: boolean; // a card's answer is out (useConfirmCard)
   // After the pair is shown; one read from the saved chat has no card.
-  // Awaited, so no message goes while it reads the saved chat.
-  onReply: (reply: Pick<ChatAnswer, 'confirmation' | 'transfer'>) => Promise<void>;
+  // Awaited, so no message goes while it reads the saved chat; `fresh` =
+  // that was just read.
+  onReply: (reply: Pick<ChatAnswer, 'confirmation' | 'transfer'>, fresh?: boolean) => Promise<void>;
 }
 
 /** True when nobody knows whether the server saved the message. */
@@ -67,7 +68,8 @@ export function useChatSend(panel: Panel) {
     if (later.length === 0) return false;
     setTurns(turns);
     // The server settled any waiting card first (D177); one may have paid.
-    await onReply({ transfer: later.find((l) => l.answer.transfer?.status === 'sent')?.answer.transfer });
+    await onReply({ transfer: later.find((l) => l.answer.transfer?.status === 'sent')?.answer.transfer }, true);
+    if (!here.current) return true;
     const own = later.find((l) => l.question === sent) ?? later.find((l) => isMasked(l.question));
     // Not found: it may still be running, so the next send looks again.
     lost.current = own?.question === sent ? null : { message: sent, known: read.current };

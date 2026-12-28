@@ -51,6 +51,16 @@ describe('Money Transfer: the key of an unsure payment', () => {
     expect(await sent(4, '10.50')).not.toBe(first); // now known: a new transfer
   });
 
+  it('the same email in other letters or with spaces is the same payment (D62)', async () => {
+    const calls = await open([fail(500, 'INTERNAL_ERROR'), DONE]);
+    send('Receiver@Example.com');
+    expect(await screen.findByText(OOPS)).toBeTruthy();
+    send(' receiver@example.com');
+    expect(await screen.findByText('Transfer done')).toBeTruthy();
+    expect(key(calls[2])).toBe(key(calls[1]));
+    expect(body(calls[2])).toEqual(body(calls[1])); // as it was sent first
+  });
+
   it('no answer at all, then Send with the same form: the same key, so no double transfer', async () => {
     await open([]);
     const lost: Call[] = [];

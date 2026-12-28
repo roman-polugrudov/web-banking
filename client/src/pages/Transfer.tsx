@@ -21,8 +21,10 @@ type Transaction = components['schemas']['Transaction'];
 /** A request whose fate is unknown (500, no answer): resent exactly. */
 type Unsure = { key: string; body: TransferRequest };
 
+/** One person's email, however it is typed: the server lowercases it (D62). */
+const plain = (email: string) => email.trim().toLowerCase();
 const sameBody = (a: TransferRequest, b: TransferRequest) =>
-  a.toEmail === b.toEmail && a.amountAgorot === b.amountAgorot;
+  plain(a.toEmail) === plain(b.toEmail) && a.amountAgorot === b.amountAgorot;
 
 export function Transfer() {
   const account = useAccount();

@@ -111,6 +111,9 @@ export async function sendMoney(
         (t) => t.toEmail === input.toEmail && t.amountAgorot === input.amountAgorot,
       );
       if (paid) return senderView(paid);
+      // The same key with another body, as the store answers it (D64).
+      if (made.length > 0)
+        throw new ApiError(422, 'IDEMPOTENCY_KEY_REUSED', refused.IDEMPOTENCY_KEY_REUSED);
       throw new ApiError(
         422,
         'DEMO_RECEIVER_ONLY',

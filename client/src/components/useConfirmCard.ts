@@ -8,6 +8,7 @@ import { ApiError, api } from '../api/http';
 
 /** What an answer needs from the panel. */
 interface Panel {
+  turns: ShownTurn[] | null;
   setTurns: Dispatch<SetStateAction<ShownTurn[] | null>>;
   hidden?: boolean;
   here: RefObject<boolean>; // false once the panel is gone
@@ -22,11 +23,15 @@ interface Panel {
 export function useConfirmCard(panel: Panel) {
   const [card, setCard] = useState<ShownCard | null>(null);
   const [answering, setAnswering] = useState(false);
-  const unsure = useRef(false); // an answer failed, so the bank may have acted on it
+  // A card whose answer failed, so the bank may have acted on it, and the
+  // turns shown before: any other `sent` in the saved chat is news.
+  const unsure = useRef<string | null>(null);
+  const known = useRef(new Set<string>());
 
   async function answer(confirm: boolean) {
-    const { setTurns, hidden, here, fail, clearError, onSent } = panel;
+    const { turns, setTurns, hidden, here, fail, clearError, onSent } = panel;
     if (hidden || !card || answering) return;
+    if (!unsure.current) known.current = new Set(turns?.map((t) => t.id));
     setAnswering(true);
     clearError();
     try {
@@ -34,7 +39,7 @@ export function useConfirmCard(panel: Panel) {
         method: 'POST',
         json: { confirmationId: card.confirmationId, confirm },
       });
-      unsure.current = false;
+      if (unsure.current === card.confirmationId) unsure.current = null;
       if (!here.current) return;
       // The server saves the same pair (`GET /chat` after a reload).
       const question = confirm ? CARD_ANSWERS.yes : CARD_ANSWERS.no;
@@ -49,8 +54,8 @@ export function useConfirmCard(panel: Panel) {
     } catch (err) {
       // 404: the card is gone. Any other error: keep it, so the same answer
       // can be sent again (D215).
-      unsure.current = !(err instanceof ApiError && err.status === 404);
-      if (!unsure.current) {
+      unsure.current = card.confirmationId;
+      if (err instanceof ApiError && err.status === 404) {
         setCard(null);
         await showSaved();
       }
@@ -62,13 +67,15 @@ export function useConfirmCard(panel: Panel) {
   }
 
   /** The saved chat: a yes whose answer was lost on the way shows how it
-   * ended there (#298's review). A failed read changes nothing. */
-  async function showSaved() {
+   * ended there (#298's review). False = it could not be read: nothing
+   * changes, and the next message reads it again. */
+  async function showSaved(): Promise<boolean> {
     const chat = await api<Chat>('/chat').catch(() => undefined);
-    if (!chat || !panel.here.current) return;
+    if (!chat || !panel.here.current) return false;
+    unsure.current = null;
     panel.setTurns(chat.turns);
-    // The last outcome, not the last turn: a message may have followed it.
-    if (chat.turns.findLast((t) => t.transfer)?.transfer?.status === 'sent') panel.onSent();
+    if (chat.turns.some((t) => t.transfer?.status === 'sent' && !known.current.has(t.id))) panel.onSent();
+    return true;
   }
 
   /** Back to the message box once an answer is done, unless the user moved
@@ -81,15 +88,15 @@ export function useConfirmCard(panel: Panel) {
 
   /** A message went through: it settled any waiting card (D177), and may
    * have proposed a new one. A failed message left the card waiting, so
-   * this never runs for one. The reply has the card's outcome, unless an
-   * answer that seemed to fail had settled the card: then the saved chat
-   * has it, or a paid transfer would look cancelled (2026-12-28 audit). */
-  async function afterMessage(reply: Pick<ChatAnswer, 'confirmation' | 'transfer'>) {
-    const missing = unsure.current && !reply.transfer;
-    unsure.current = false;
+   * this never runs for one. After an unsure answer only the saved chat
+   * tells its end: the reply may say nothing, or speak of a newer card that
+   * the lost answer had proposed (2026-12-28 audit). `fresh` = the panel
+   * has just read the saved chat. */
+  async function afterMessage(reply: Pick<ChatAnswer, 'confirmation' | 'transfer'>, fresh = false) {
     setCard(reply.confirmation ?? null);
+    if (fresh) unsure.current = null;
+    if (unsure.current && (await showSaved())) return;
     if (reply.transfer?.status === 'sent') panel.onSent(); // the card's earlier yes had paid
-    if (missing) await showSaved();
   }
 
   return { card, answering, answer: (confirm: boolean) => void answer(confirm), afterMessage };

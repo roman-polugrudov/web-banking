@@ -58,7 +58,7 @@ export function ChatPanel(props: {
   // A visitor has no thumbs: the route needs a login (D145).
   const votes = useChatVotes({ turns, setTurns, hidden, here, fail, clearError });
   const onSent = () => onTransferSent?.();
-  const confirm = useConfirmCard({ setTurns, hidden, here, section, box, fail, clearError, onSent });
+  const confirm = useConfirmCard({ turns, setTurns, hidden, here, section, box, fail, clearError, onSent });
   const { sending, maybeSaved, send } = useChatSend({
     asker, hidden, here, draft, setDraft, turns, setTurns, fail, clearError,
     answering: confirm.answering,
