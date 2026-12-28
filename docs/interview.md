@@ -449,7 +449,7 @@ questions an interviewer would ask about it, with the answer.
 
 - **What:** a UI column in the Requirements table of `PROGRESS.md`: `[x]` when the E2E (`client/e2e/flow.spec.ts`, Chrome) checks the row, the parts it checks (`1a`, `5a, 5c`), or `[ ]`.
 - **"Why a column, when the page tests pass?"** Page tests run on a fake `fetch` in jsdom: no cookies, no CORS, no real server. The phase-5 audit found a bug only a browser shows (a `Retry-After` CORS hid, #86). The column makes the gap visible instead of implied by a ticked Test box.
-- **"Why are 2a-2c, 6a, 6b empty?"** The E2E cannot read the passcode mail (Ethereal never delivers, D67; so sign-up stops at the passcode step, D108), and it never waits out an access token. Those rows are the done-when's by-hand part.
+- **"Why were 2a-2c, 6a, 6b empty?"** (Filled since: 2a-2c on 2026-12-27, 6a and 6b on 2026-12-28, on a fake mailer.) The E2E cannot read the passcode mail (Ethereal never delivers, D67; so sign-up stops at the passcode step, D108), and it never waits out an access token. Those rows are the done-when's by-hand part.
 
 ## `fix/e2e-api-from-server`: the E2E API takes its database package and version from the server (WB-77 item 12, 2026-11-24)
 
@@ -2145,9 +2145,9 @@ questions an interviewer would ask about it, with the answer.
 - **"What did the review find?"** My first test repeated the sign-up with the same password, so it could not see the stranger's case.
 ## `test/vote-gaps`: vote rules nobody checked (WB-162, 2026-12-27)
 
-- **What:** a visitor never gets thumbs, a vote works while the chat and the tracing are off, and two votes at once keep the earlier time.
+- **What:** a visitor never gets thumbs, a vote works while the chat and the tracing are off, and two votes at once keep one time: the first to land (since #377).
 - **"Why did the old visitor test miss it?"** Its fake model gave no trace, and an answer with no trace takes no vote anyway. The right result came from the wrong rule. Now the answer is traced, so only the visitor rule can say no.
-- **"How do you test a race?"** Ten pairs of votes at once, in both orders. The database does it in one update, so no pair may lose the earlier time.
+- **"How do you test a race?"** Ten pairs of votes at once, in both orders. The database does it in one update, so both votes of a pair must show one and the same time.
 
 ## `fix/paid-card-sent`: a paid card is never told "cancelled" (D194, D214, 2026-12-27)
 
@@ -2247,5 +2247,11 @@ questions an interviewer would ask about it, with the answer.
 - **"Is a high score enough?"** No. The transfer file scored 88%, and the reviewer still found two money rules with no test: a key belongs to its sender, and a refused transfer does not use up its key. The code was right; the tool breaks one expression at a time and never tries such a change. Both have a test now.
 - **"And the lists of limits?"** The tool ran on the limits' own file, not on the lists that use them. I removed each limit from its list by hand, seven breaks in all, and each one failed a route test.
 - **"The scores?"** Mask 97%, limiter 96%, bank 94%, chat limits 93%, call limits 91%, transfer service 91%, Claude adapter 90%, database transfer 88%, confirmation 88%, assistant's transfer 86%.
-- **"Why isn't it in CI?"** Each break reruns tests with a real in-memory database, so one file takes from minutes to over an hour. It runs by hand, one file at a time, after a change to these files.
+- **"Why isn't it in CI?"** Each break reruns tests with a real in-memory database, so one file took from 30 seconds to 19 minutes on GitHub. It runs by hand, one file at a time, after a change to these files.
 - **"What does it cost?"** Two development packages. They bring 4 more moderate warnings from `npm audit`, none in what is deployed.
+
+## `docs/phase12-13-audit`: what the audit found in the docs (D49, 2026-12-28)
+
+- **What:** two browser tests the plan had promised, and text that no longer matched the code: this file, the README and the trackers.
+- **"Which tests were missing?"** The renewed login (the access cookie goes, the page gets a new one by itself) and the 60-second wait before a new passcode. The server tests covered both; nothing had checked them in a browser.
+- **"How did they get lost?"** An old to-do was closed with "phase 13 does it", but no task of phase 13 named them. The lesson: close a to-do only when the new task exists.

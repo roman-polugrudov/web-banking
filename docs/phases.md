@@ -200,7 +200,7 @@ call; a room or token in a push or a log.
 
 ## Phase 12 - Backend tests
 
-**Runs next (D77, D198).** **Kickoff nudge (D78):** a StrykerJS
+**Built 2026-12-27, but for the bots' box (D196).** **Kickoff nudge (D78):** a StrykerJS
 mutation run, which breaks the code on purpose many times and checks that
 a test fails each time. `@stryker-mutator/core` and `jest-runner` 10.1.1
 (npm, 2026-11-26; the runner is built against Jest 30.4.2; core needs
@@ -287,7 +287,7 @@ What is left runs beside phase 12, the other test phase (auto-picked
 
 **Decisions at kickoff** (★ = recommended; both decided: K1 D220, the
 local E2E and the page tests; K2 ★, D217):
-- **K1 the E2E in CI** (no job runs it today: `ci.yml` runs the lint,
+- **K1 the E2E in CI** (at the kickoff no job ran it: `ci.yml` ran the lint,
   types, build and `npm test`): ★ the local E2E as a job on each PR:
   nothing secret, each run slower; a `.github/` change, so guarded (D84)
   / also the deployed run after each deploy: your password becomes a
@@ -309,7 +309,8 @@ local E2E and the page tests; K2 ★, D217):
 - [x] (2026-12-27, `ci.yml`'s jobs `pages` and `browser`; two planted
   breaks turned both red, run 52169732798) (D220) The page tests and the
   browser tests run in CI on each PR (a guarded file, D84)
-- [x] (2026-12-27, `e2e/fakes.mjs`, `e2e/chat.spec.ts`) (D217) The
+- [x] (2026-12-27, `e2e/fakes.mjs`, `e2e/chat.spec.ts`; 2026-12-28,
+  `e2e/session.spec.ts` for rows 6a and 6b) (D217) The
   browser tests' API runs on fakes: mail, Claude, Langfuse. A fake JaaS
   account is wired too; the call tests below use it
 - [x] (2026-12-27, `ChatLost.test.tsx`) The chat panel after a lost
