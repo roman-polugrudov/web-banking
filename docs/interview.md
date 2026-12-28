@@ -2255,3 +2255,12 @@ questions an interviewer would ask about it, with the answer.
 - **What:** two browser tests the plan had promised, and text that no longer matched the code: this file, the README and the trackers.
 - **"Which tests were missing?"** The renewed login (the access cookie goes, the page gets a new one by itself) and the 60-second wait before a new passcode. The server tests covered both; nothing had checked them in a browser.
 - **"How did they get lost?"** An old to-do was closed with "phase 13 does it", but no task of phase 13 named them. The lesson: close a to-do only when the new task exists.
+## `fix/unsure-transfers`: a payment nobody knows the end of (D64, D215, phase-end audit, 2026-12-28)
+
+- **What:** three fixes for one case: the money moved, but the answer was lost on the way.
+- **"What was the worst one?"** The Transfer page remembered only one unsure payment. Send ₪1.25 and lose the answer, try another amount, go back to ₪1.25: it got a new key, so the server paid twice. Now each unsure payment keeps its own key until its own answer comes, also when the email is typed in other letters.
+- **"Why did the server not stop it?"** It can't tell a second try from a second payment. The key is how the page says "this is the same one", so the page must not lose it.
+- **"And the chat?"** A yes that paid, but whose answer was lost, took its card away at the next message without a word, as if it had been cancelled. Now the page reads the saved chat then, and shows "Transfer sent". It keeps reading at each message until it has the answer for every unsure card.
+- **"And the server?"** A demo account's repeat was refused once the receiver's demo had ended, though the first try had paid. Now it looks for the paid transfer before it refuses.
+- **"How was it found?"** An audit at the end of the phase ran the page against the real server and saw two rows. The old test edited the amount, but never edited it back. Two reviewers then found that my first fix still missed two cases: the email in other letters, and a second card the user never saw.
+- **"What is not covered?"** Leaving or reloading the Transfer page forgets the keys. The dashboard shows the payment, but the page can't warn about it.

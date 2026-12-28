@@ -63,13 +63,16 @@ describe('POST /api/auth/verify', () => {
   });
 
   describe('401 PASSCODE_EXPIRED: older than 5 minutes (D10)', () => {
-    it('edge: 5 minutes plus 1 ms is expired', async () => {
+    it('edge: 5 minutes plus 1 ms is expired; 5 minutes exactly is not', async () => {
       const { app, clock, code } = await signedUpApp();
       // Advance the fake clock past the 5-minute life of the code.
       clock.advance(5 * MINUTE + 1);
       const res = await postVerify(app, verifyBody(code));
       expectError(res, 401, 'PASSCODE_EXPIRED');
       expectNoCookie(res);
+      const edge = await signedUpApp();
+      edge.clock.advance(5 * MINUTE);
+      expect((await postVerify(edge.app, verifyBody(edge.code))).status).toBe(200);
     });
   });
 

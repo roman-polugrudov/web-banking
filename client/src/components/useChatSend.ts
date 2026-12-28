@@ -8,6 +8,7 @@
 import { type Dispatch, type RefObject, type SetStateAction, useRef, useState } from 'react';
 import { type Asker, type Chat, type ChatAnswer, MAX_MESSAGE, type ShownTurn, chatPath, messageLength } from '../api/chat';
 import { ApiError, SessionEnded, api } from '../api/http';
+import type { Reply } from './useConfirmCard';
 
 /** What sending needs from the panel. */
 interface Panel {
@@ -22,7 +23,9 @@ interface Panel {
   clearError: () => void;
   answering: boolean; // a card's answer is out (useConfirmCard)
   // After the pair is shown; one read from the saved chat has no card.
-  onReply: (reply: Pick<ChatAnswer, 'confirmation' | 'transfer'>) => void;
+  // Awaited, so no message goes while it reads the saved chat; `fresh` =
+  // that was just read.
+  onReply: (reply: Partial<Reply>, fresh?: boolean) => Promise<void>;
 }
 
 /** True when nobody knows whether the server saved the message. */
@@ -66,7 +69,8 @@ export function useChatSend(panel: Panel) {
     if (later.length === 0) return false;
     setTurns(turns);
     // The server settled any waiting card first (D177); one may have paid.
-    onReply({ transfer: later.find((l) => l.answer.transfer?.status === 'sent')?.answer.transfer });
+    await onReply({ transfer: later.find((l) => l.answer.transfer?.status === 'sent')?.answer.transfer }, true);
+    if (!here.current) return true;
     const own = later.find((l) => l.question === sent) ?? later.find((l) => isMasked(l.question));
     // Not found: it may still be running, so the next send looks again.
     lost.current = own?.question === sent ? null : { message: sent, known: read.current };
@@ -105,7 +109,7 @@ export function useChatSend(panel: Panel) {
         question,
         { id, role: 'assistant', content: answer, kind, votable, ...(transfer && { transfer }) },
       ]);
-      onReply(reply);
+      await onReply(reply);
     } catch (err) {
       if (posted && isLost(err)) {
         // `turns` is as it was at the press; an earlier message's answer may

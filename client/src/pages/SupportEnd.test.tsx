@@ -1,12 +1,9 @@
 // How a call with support ends (D209, D210; docs/design.md, section 1).
 // Run once (D109):  npx vitest run --config vitest.pages.config.ts
 import { act, cleanup, fireEvent, screen } from '@testing-library/react';
-import { Route } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { RequireLogin } from '../auth/RequireLogin';
 import { CALL, ended, jitsi, resetJitsi } from '../test-calls';
-import { type Answer, fakeFetch, renderAt } from '../test-utils';
-import { Support } from './Support';
+import { button, inCall, open, pick, timed, wait } from '../test-support';
 
 vi.mock('../api/jitsi', async (original) => ({
   ...(await original<object>()), ...(await import('../test-calls')).fakeJitsi,
@@ -15,48 +12,6 @@ vi.mock('../auth/Notices', async () => (await import('../test-calls')).fakeNotic
 
 beforeEach(resetJitsi);
 afterEach(cleanup);
-
-const ACCOUNT: Answer = {
-  status: 200,
-  body: { email: 'dana@example.com', phone: '+972501234567', balanceAgorot: 0, transactions: [], demo: true },
-};
-const button = () => screen.getByRole('button', { name: 'Talk to support' }) as HTMLButtonElement;
-const pick = (value: string) =>
-  fireEvent.change(screen.getByLabelText('What is it about?'), { target: { value } });
-
-async function open(answers: Answer[]) {
-  const calls = fakeFetch([ACCOUNT, ...answers]); // the guard asks first
-  renderAt('/support', (
-    <>
-      <Route path="/support" element={<RequireLogin><Support /></RequireLogin>} />
-      <Route path="/login" element={<p>LOGIN</p>} />
-    </>
-  ));
-  await screen.findByLabelText('What is it about?');
-  return calls;
-}
-async function inCall(answers: Answer[] = []) {
-  const calls = await open([CALL, ...answers]);
-  pick('assistant');
-  fireEvent.click(button());
-  await vi.waitFor(() => expect(jitsi.opened).toHaveLength(1), 5_000);
-  return calls;
-}
-
-const wait = (seconds: number) => act(() => vi.advanceTimersByTimeAsync(seconds * 1000));
-/** Runs `steps` in a second call, opened under fake timers. */
-async function timed(steps: () => Promise<void>, second: Answer = CALL) {
-  await inCall([second]);
-  vi.useFakeTimers();
-  try {
-    fireEvent.click(screen.getByRole('button', { name: 'Leave the call' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Go back' }));
-    await wait(0); // the answer arrives
-    await steps();
-  } finally {
-    vi.useRealTimers();
-  }
-}
 
 describe('The end of a call with support', () => {
   it('support hangs up: the screen closes, "session closed", and a new topic is asked (D209)', async () => {
@@ -138,38 +93,5 @@ describe('The end of a call with support', () => {
       await wait(5000);
       expect(jitsi.opened[1]?.disposed).toBe(false);
     });
-  });
-
-  // Support joined before, dropped, and may never come back (WB-231).
-  const { answerWithinSeconds: _, ...open60 } = CALL.body as Record<string, unknown>;
-  const RETURN: Answer = { status: 201, body: { ...open60, rejoinWithinSeconds: 600 } };
-
-  it('a return to a call that support left: it ends when support can no longer come back', async () => {
-    await timed(async () => {
-      await wait(659);
-      expect(jitsi.opened[1]?.disposed).toBe(false);
-      await wait(1);
-      expect(jitsi.opened[1]?.disposed).toBe(true);
-      expect(screen.getByText(/Support can't come back to this call/)).toBeTruthy();
-      expect(screen.queryByText(/Nobody could answer/)).toBeNull(); // somebody did
-      expect(button().disabled).toBe(false); // a new call, the same topic
-    }, RETURN);
-  });
-
-  it('the customer left that call: the page does not claim to know how it ended', async () => {
-    await timed(async () => {
-      act(() => jitsi.opened[1]?.fire.readyToClose?.());
-      await wait(660);
-      expect(screen.getByText(/may be over by now/)).toBeTruthy();
-      expect(screen.queryByText(/Support can't come back/)).toBeNull();
-    }, RETURN);
-  });
-
-  it('support is still in the room: the talk goes on past that time', async () => {
-    await timed(async () => {
-      act(() => jitsi.opened[1]?.fire.participantJoined?.({ displayName: 'Support' }));
-      await wait(5000);
-      expect(jitsi.opened[1]?.disposed).toBe(false);
-    }, RETURN);
   });
 });

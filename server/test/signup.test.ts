@@ -85,13 +85,18 @@ describe('POST /api/auth/signup', () => {
       'edge: 59.999 s after the first sign-up is refused,' +
         ' with Retry-After of at least 1',
       async () => {
-        const { app, clock } = await buildApp();
+        const { app, clock, mailer } = await buildApp();
         await postSignUp(app, validBody);
         // `60 * 1000 - 1` = 59,999 ms: one millisecond short of the window.
         clock.advance(60 * 1000 - 1);
         const res = await postSignUp(app, validBody);
         expectError(res, 429, 'RESEND_TOO_SOON');
         expectRetryAfter(res);
+        // Two at once: one is refused, and one mail goes out (D93).
+        const twin = { ...validBody, email: 'twin@example.com' };
+        const both = await Promise.all([postSignUp(app, twin), postSignUp(app, twin)]);
+        expect(both.map((r) => r.status).sort()).toEqual([201, 429]);
+        expect(mailer.sent.filter((m) => m.to === twin.email)).toHaveLength(1);
       },
     );
   });

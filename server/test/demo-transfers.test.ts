@@ -126,6 +126,8 @@ describe('POST /api/transfers from a demo account', () => {
       const toVisitor = { toEmail: visitor, amountAgorot: 100 };
       expect((await send(app, access, body)).status).toBe(201);
       expect((await send(app, real, toVisitor)).status).toBe(201);
+      const paid = await send(app, live, toVisitor, 'k-1');
+      expect(paid.status).toBe(201);
       expect((await read()).status).toBe(200);
       // The end itself. MongoDB's cleanup has not removed the account yet.
       clock.advance(1);
@@ -136,9 +138,15 @@ describe('POST /api/transfers from a demo account', () => {
       // A real sender hears "no such receiver"; a demo sender, its usual 422.
       expectError(await send(app, real, toVisitor), 422, 'RECEIVER_NOT_FOUND');
       expectError(await send(app, live, toVisitor), 422, 'DEMO_RECEIVER_ONLY');
-      // Only the transfers before the end moved money: -100 and +100.
+      // A repeat of a paid one is told so, whoever has ended since (D64);
+      // the same key with another amount is refused as the spec says.
+      const again = await send(app, live, toVisitor, 'k-1');
+      expect([again.status, again.body]).toEqual([201, paid.body]);
+      const other = { ...toVisitor, amountAgorot: 101 };
+      expectError(await send(app, live, other, 'k-1'), 422, 'IDEMPOTENCY_KEY_REUSED');
+      // Only the transfers before the end moved money: -100, +100 and +100.
       expect((await store.getAccount(RECEIVER))?.balanceAgorot).toBe(100_100);
-      expect((await store.getAccount(visitor))?.balanceAgorot).toBe(100_000);
+      expect((await store.getAccount(visitor))?.balanceAgorot).toBe(100_100);
     },
   );
 });

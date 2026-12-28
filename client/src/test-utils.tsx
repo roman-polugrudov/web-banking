@@ -13,13 +13,14 @@ export type Answer = {
 };
 
 /** Replaces `fetch`: each call takes the next answer; returns the calls.
- * 'lost' = the connection dropped, so nobody knows if the server did it. */
-export function fakeFetch(answers: (Answer | 'lost')[]) {
+ * 'lost' = the connection dropped, so nobody knows if the server did it;
+ * a promise = an answer that comes later. */
+export function fakeFetch(answers: (Answer | 'lost' | Promise<Answer>)[]) {
   resetRefreshForTests();
   const calls: { url: string; init: RequestInit }[] = [];
   vi.stubGlobal('fetch', async (url: string, init: RequestInit = {}) => {
     calls.push({ url, init });
-    const next = answers.shift() ?? { status: 500 };
+    const next = (await answers.shift()) ?? { status: 500 };
     if (next === 'lost') throw new TypeError('Failed to fetch');
     return new Response(
       next.body === undefined ? null : JSON.stringify(next.body),

@@ -84,7 +84,8 @@ export function ChatTurns(props: {
   const { turns, sending, voting } = props;
   // One list, so an answered question keeps its key and place: drawn anew, a
   // screen reader could read it twice.
-  const shown = sending ? [...turns, sending] : turns;
+  // Once answered, the question is in `turns` too: show it once.
+  const shown = sending && !turns.some((t) => t.id === sending.id) ? [...turns, sending] : turns;
   const list = useRef<HTMLDivElement>(null);
   // Show the newest message after each change.
   useEffect(() => {
