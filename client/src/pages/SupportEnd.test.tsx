@@ -39,7 +39,7 @@ async function inCall(answers: Answer[] = []) {
   const calls = await open([CALL, ...answers]);
   pick('assistant');
   fireEvent.click(button());
-  await vi.waitFor(() => expect(jitsi.opened).toHaveLength(1));
+  await vi.waitFor(() => expect(jitsi.opened).toHaveLength(1), 5_000);
   return calls;
 }
 
@@ -85,7 +85,7 @@ describe('The end of a call with support', () => {
     expect(screen.queryByLabelText('What is it about?')).toBeNull();
     expect(document.activeElement?.textContent).toMatch(/You left the call/);
     fireEvent.click(screen.getByRole('button', { name: 'Go back' }));
-    await vi.waitFor(() => expect(jitsi.opened).toHaveLength(2));
+    await vi.waitFor(() => expect(jitsi.opened).toHaveLength(2), 5_000);
     expect(JSON.parse(String(calls[2]?.init.body))).toEqual({ topic: 'assistant' });
     act(() => jitsi.opened[1]?.fire.readyToClose?.());
     ended('c1');

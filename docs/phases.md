@@ -303,8 +303,9 @@ local E2E and the page tests; K2 ★, D217):
   rows stay by hand.
 
 - [x] K1 decided (D220), K2 (D217)
-- [ ] (D220) The page tests and the browser tests run in CI on each PR (a
-  guarded file, D84)
+- [x] (2026-12-27, `ci.yml`'s jobs `pages` and `browser`; two planted
+  breaks turned both red, run 52169732798) (D220) The page tests and the
+  browser tests run in CI on each PR (a guarded file, D84)
 - [x] (2026-12-27, `e2e/fakes.mjs`, `e2e/chat.spec.ts`) (D217) The
   browser tests' API runs on fakes: mail, Claude, Langfuse. A fake JaaS
   account is wired too; the call tests below use it
@@ -330,7 +331,8 @@ local E2E and the page tests; K2 ★, D217):
   number and start; their layout was looked at in Chrome, both themes; an answer
   past the server's 20 turns shows no thumbs. Two votes at once both
   answer with one time (WB-235)
-- [ ] WB-84's item 6: page tests get 20 s; in the open PR #375 (D220)
+- [x] (2026-12-27, `vitest.pages.config.ts`) WB-84's item 6: page tests get
+  20 s (D220)
 - [x] (2026-12-27, the type check; `errors.test.ts`) `errors.ts` keys
   `BANNER_TEXT` by the spec's error-code union, so a new spec code is a
   compile error (WB-77)

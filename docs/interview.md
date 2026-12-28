@@ -2227,3 +2227,12 @@ questions an interviewer would ask about it, with the answer.
 - **"Why does old text matter?"** The client's types are generated from the spec, and the next reader builds from it. A sentence such as "if D32 rotates it" makes them guess.
 - **"What does Postman check?"** Nine requests with 16 checks: four error cases, a demo account that pays a real one, the health route and the demo login. All pass against the local server. The other requests are examples to send by hand, and the collection now says so.
 - **"Why not everything in Postman?"** The server's own tests cover every route on each pull request. Postman is for trying the API by hand.
+## `ci/page-browser-tests`: the page and browser tests run on every PR (D220, 2026-12-27)
+
+- **What:** GitHub now runs three jobs side by side on each pull request: the old checks, the page tests (155), and the browser tests in real Chrome.
+- **"Why three jobs, not one?"** They don't depend on each other. Side by side, a pull request waits for the slowest one, not for the sum.
+- **"Are there secrets in it?"** None. The browser tests use a throwaway database and stand-ins for every outside service, so a stranger's pull request can read nothing.
+- **"Why did you give the waits more time?"** Under load, 4 of 155 page tests failed once and then passed unchanged. The likely cause is a 1-second wait limit. It is now 5 seconds; a page that is ready still passes at once.
+- **"How do you know the new jobs catch anything?"** I broke two lines on a throwaway branch: the call page sent a wrong code, and a transfer moved one agora too much. The page job caught the first, the browser job the second.
+- **"What did the review find?"** A forgotten `test.only` would have skipped five of six browser tests and stayed green. In CI, Playwright now refuses it.
+- **"What is the cost?"** The live site deploys only after all checks pass on `main`, so a flaky browser test would hold up a deploy.

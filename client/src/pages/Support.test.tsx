@@ -47,7 +47,7 @@ describe('Talk to support', () => {
     expect(document.activeElement?.tagName).toBe('H1');
     expect(calls[1]?.url).toBe('/api/calls');
     expect(JSON.parse(String(calls[1]?.init.body))).toEqual({ topic: 'assistant' });
-    await vi.waitFor(() => expect(jitsi.opened).toHaveLength(1));
+    await vi.waitFor(() => expect(jitsi.opened).toHaveLength(1), 5_000);
     expect(jitsi.opened[0]?.domain).toBe('8x8.vc');
     expect(jitsi.opened[0]?.options).toMatchObject({ roomName: 'app/room1', jwt: 'a.b.c' });
   });
@@ -58,7 +58,7 @@ describe('Talk to support', () => {
     pick('other');
     fireEvent.click(button());
     fireEvent.click(await screen.findByRole('button', { name: 'Retry' }));
-    await vi.waitFor(() => expect(calls).toHaveLength(3));
+    await vi.waitFor(() => expect(calls).toHaveLength(3), 5_000);
   });
 
   it('503 and 429: their own texts, and the topic stays picked', async () => {

@@ -16,8 +16,8 @@ export default defineConfig({
     proxy: { '/api': { target: 'http://localhost:3000', ws: true } },
   },
   test: {
-    // D109: the recurring unit tests cover pure logic (`*.test.ts`). Page
-    // tests (`*.test.tsx`) run once per page, by hand, not in CI.
+    // `npm test` covers pure logic (`*.test.ts`). The page tests
+    // (`*.test.tsx`) have a config of their own, vitest.pages.config.ts.
     include: ['src/**/*.test.ts'],
   },
 });

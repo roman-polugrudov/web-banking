@@ -38,7 +38,7 @@ const openLink = (hash: string) =>
     window.history.pushState(null, '', `/call${hash}`);
     window.dispatchEvent(new PopStateEvent('popstate'));
   });
-const inCall = (n: number) => vi.waitFor(() => expect(jitsi.opened).toHaveLength(n));
+const inCall = (n: number) => vi.waitFor(() => expect(jitsi.opened).toHaveLength(n), 5_000);
 
 describe('Join a support call, more than once', () => {
   it("a second customer's link: the hang-up closes the first call, then the second can be joined", async () => {

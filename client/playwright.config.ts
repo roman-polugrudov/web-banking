@@ -61,6 +61,8 @@ export default defineConfig({
   testDir: 'e2e',
   outputDir: 'e2e/dist/results', // `dist/` is git-ignored
   reporter: 'list',
+  // A `test.only` left in by mistake would skip the rest and stay green.
+  forbidOnly: !!process.env.CI,
   workers: 1, // one sender: its transfers must not interleave
   use: { baseURL: APP, channel: 'chrome' }, // the installed Google Chrome
   // D118: a sleeping free instance wakes in about a minute; wait for it.
