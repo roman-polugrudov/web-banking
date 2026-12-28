@@ -101,6 +101,16 @@ export async function sendMoney(
   if (sender.demo) {
     const receiver = await deps.store.getAccount(input.toEmail);
     if (!receiver?.demo || hasEnded(receiver, now)) {
+      // A repeat of a transfer that was paid while the receiver still
+      // stood: say so (D64), never "refused". No money moves here.
+      const made = idempotencyKey
+        ? await deps.store.transfersByKey(fromEmail, idempotencyKey)
+        : [];
+      // `.find` = the first match, or undefined.
+      const paid = made.find(
+        (t) => t.toEmail === input.toEmail && t.amountAgorot === input.amountAgorot,
+      );
+      if (paid) return senderView(paid);
       throw new ApiError(
         422,
         'DEMO_RECEIVER_ONLY',
