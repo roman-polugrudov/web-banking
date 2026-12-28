@@ -57,6 +57,12 @@ describe('POST /api/auth/login', () => {
         .post('/api/auth/refresh')
         .set('Cookie', `refresh_token=${old}`);
       expectError(reuse, 401, 'INVALID_REFRESH');
+      // Only failures count (D10): 21 right logins in a row pass both the
+      // limit per email (5) and the one per IP (20).
+      for (let i = 0; i < 21; i += 1) {
+        const right = await postLogin(app, validBody.email, validBody.password);
+        expect(right.status).toBe(200);
+      }
     },
   );
 
