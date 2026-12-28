@@ -2249,3 +2249,9 @@ questions an interviewer would ask about it, with the answer.
 - **"The scores?"** Mask 97%, limiter 96%, bank 94%, chat limits 93%, call limits 91%, transfer service 91%, Claude adapter 90%, database transfer 88%, confirmation 88%, assistant's transfer 86%.
 - **"Why isn't it in CI?"** Each break reruns tests with a real in-memory database, so one file took from 30 seconds to 19 minutes on GitHub. It runs by hand, one file at a time, after a change to these files.
 - **"What does it cost?"** Two development packages. They bring 4 more moderate warnings from `npm audit`, none in what is deployed.
+
+## `docs/phase12-13-audit`: what the audit found in the docs (D49, 2026-12-28)
+
+- **What:** two browser tests the plan had promised, and text that no longer matched the code: this file, the README and the trackers.
+- **"Which tests were missing?"** The renewed login (the access cookie goes, the page gets a new one by itself) and the 60-second wait before a new passcode. The server tests covered both; nothing had checked them in a browser.
+- **"How did they get lost?"** An old to-do was closed with "phase 13 does it", but no task of phase 13 named them. A to-do now closes only when the new task exists.
