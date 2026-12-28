@@ -103,7 +103,7 @@ decisions.
    `<details><summary>Full description</summary>` block, with a blank
    line after `</summary>` or GitHub shows the Markdown raw (his pick
    2026-11-24). Never commit to `main` directly: a ruleset on `main`
-   refuses it (D200: a PR with green `checks` and `scan`). When
+   refuses it (D200, D220: a PR whose four checks are green). When
    `gh pr checks <number> --watch` is green,
    squash-merge it yourself from the worktree, pinned to the commit you
    checked: `gh pr merge <number> --squash
