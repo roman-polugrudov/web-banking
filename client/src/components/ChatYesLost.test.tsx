@@ -78,12 +78,38 @@ describe('a yes that paid but was not answered, then a message', () => {
     expect(onSent).toHaveBeenCalledTimes(1);
   });
 
+  it('the reply says sent but was not saved: it stays on the screen', async () => {
+    await lostYes(down, [hello('14', { transfer: { status: 'sent' } }), ok({ turns: [] })]);
+    await screen.findByText('Hello 14');
+    await ready();
+    expect(screen.getByText('Transfer sent')).toBeTruthy();
+    expect(screen.getAllByText('Hello 14')).toHaveLength(1);
+    expect(onSent).toHaveBeenCalledTimes(1);
+  });
+
+  it('a second card is paid before the first one\'s end is known: the next message still tells it', async () => {
+    const second = { ...card, confirmationId: 'c2' };
+    const paid = ok({ id: '20', kind: 'answered', answer: 'Paid.', votable: false, transfer: { status: 'sent' } });
+    const calls = await lostYes('lost', [hello('14', { confirmation: second }), { status: 500 }, down, paid, hello('15'), saved()]);
+    await screen.findByText('Hello 14');
+    await ready();
+    press('Confirm transfer');
+    await screen.findByRole('alert');
+    press('Confirm transfer');
+    await screen.findByText('Paid.');
+    expect(onSent).toHaveBeenCalledTimes(1);
+    ask('Bye');
+    await vi.waitFor(() => expect(onSent).toHaveBeenCalledTimes(2), 5_000);
+    expect(calls).toHaveLength(9);
+  });
+
   it('no message goes while the saved chat is read', async () => {
     let arrive = (_: Answer) => {};
     const calls = await lostYes('lost', [hello('14'), new Promise<Answer>((done) => (arrive = done))]);
     await vi.waitFor(() => expect(calls).toHaveLength(5), 5_000);
     ask('Bye');
     expect(calls).toHaveLength(5);
+    expect(screen.getAllByText('Hi')).toHaveLength(1);
     arrive(saved());
     expect(await screen.findByText('Transfer sent')).toBeTruthy();
   });
