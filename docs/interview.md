@@ -2145,9 +2145,9 @@ questions an interviewer would ask about it, with the answer.
 - **"What did the review find?"** My first test repeated the sign-up with the same password, so it could not see the stranger's case.
 ## `test/vote-gaps`: vote rules nobody checked (WB-162, 2026-12-27)
 
-- **What:** a visitor never gets thumbs, a vote works while the chat and the tracing are off, and two votes at once keep the earlier time.
+- **What:** a visitor never gets thumbs, a vote works while the chat and the tracing are off, and two votes at once keep one time: the first to land (since #377).
 - **"Why did the old visitor test miss it?"** Its fake model gave no trace, and an answer with no trace takes no vote anyway. The right result came from the wrong rule. Now the answer is traced, so only the visitor rule can say no.
-- **"How do you test a race?"** Ten pairs of votes at once, in both orders. The database does it in one update, so no pair may lose the earlier time.
+- **"How do you test a race?"** Ten pairs of votes at once, in both orders. The database does it in one update, so both votes of a pair must show one and the same time.
 
 ## `fix/paid-card-sent`: a paid card is never told "cancelled" (D194, D214, 2026-12-27)
 
@@ -2247,5 +2247,5 @@ questions an interviewer would ask about it, with the answer.
 - **"Is a high score enough?"** No. The transfer file scored 88%, and the reviewer still found two money rules with no test: a key belongs to its sender, and a refused transfer does not use up its key. The code was right; the tool breaks one expression at a time and never tries such a change. Both have a test now.
 - **"And the lists of limits?"** The tool ran on the limits' own file, not on the lists that use them. I removed each limit from its list by hand, seven breaks in all, and each one failed a route test.
 - **"The scores?"** Mask 97%, limiter 96%, bank 94%, chat limits 93%, call limits 91%, transfer service 91%, Claude adapter 90%, database transfer 88%, confirmation 88%, assistant's transfer 86%.
-- **"Why isn't it in CI?"** Each break reruns tests with a real in-memory database, so one file takes from minutes to over an hour. It runs by hand, one file at a time, after a change to these files.
+- **"Why isn't it in CI?"** Each break reruns tests with a real in-memory database, so one file took from 30 seconds to 19 minutes on GitHub. It runs by hand, one file at a time, after a change to these files.
 - **"What does it cost?"** Two development packages. They bring 4 more moderate warnings from `npm audit`, none in what is deployed.

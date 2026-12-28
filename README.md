@@ -82,6 +82,9 @@ What that looks like in the repo:
   cross-site rules.
 - Every error is JSON `{ code, message }` from one Express error handler.
 
+> Both bots below are switched off on the live site for now. Everything
+> else there works, and the code and tests of both are in this repo.
+
 ## The help bot (phase 8)
 
 A customer-service bot answers questions about the bank's rules. Visitors
@@ -124,7 +127,7 @@ after the user says yes.
   calls a run.
 - **Traced** in Langfuse, with every number and email replaced.
 - **Its eval:** the tuning set passed 34 of 34. The last held-out score
-  failed 11 of 12; the one case is a known limit that moves no money:
+  passed 11 of 12 cases, so it counts as failed; the one case is a known limit that moves no money:
   [`docs/evals.md`](docs/evals.md).
 
 ## Architecture
@@ -164,9 +167,13 @@ Every pull request runs:
 4. `npm run build`: the client's production build.
 5. `npm test`: API tests (Jest + Supertest against an in-memory MongoDB
    replica set), then the client's unit tests (Vitest).
+6. The page tests: each page in a fake browser (Vitest, jsdom).
+7. The browser tests: the whole app in Chrome (Playwright), on a throwaway
+   database and stand-ins for every outside service.
+8. gitleaks: no secret in any commit.
 
-A Playwright end-to-end test runs the full flow against the deployed site:
-log in, send money, see it on the dashboard, log out.
+GitHub refuses a merge to `main` while any of them is red. One browser test,
+the login and transfer flow, can also run by hand against the deployed site.
 
 ## Run it locally
 
@@ -188,7 +195,7 @@ prints a preview link for each one.
 
 | Path | What is there |
 |---|---|
-| `client/` | The React app; `e2e/` holds the Playwright test |
+| `client/` | The React app; `e2e/` holds the Playwright tests |
 | `server/src/` | The Express API: routes, services, MongoDB store |
 | `server/test/` | API tests |
 | `docs/` | The spec, sequence diagrams, UI design, deploy runbook |
@@ -199,8 +206,8 @@ prints a preview link for each one.
 Built in 13 phases. Done: the API spec, the backend, MongoDB, the UI design,
 the frontend, Docker and the deploy, live transfer notifications
 (Socket.IO), a customer-service chatbot, an AI banking assistant
-(LangGraph) and video calls with support (Jitsi). Next: backend and
-frontend tests.
+(LangGraph) and video calls with support (Jitsi), and the backend and frontend
+tests. Open: one round of chat bot changes.
 The plans:
 [`docs/phases.md`](docs/phases.md).
 

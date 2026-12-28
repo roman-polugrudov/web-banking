@@ -307,3 +307,4 @@ off, D143):
    "What's my balance?"; the answer must give the dashboard's balance
    (the FAQ bot can't). It went live with the same key, with no gate of
    its own (D155 was phase 8's); D193 keeps it live. Checked 2026-12-09.
+   Since 2026-12-27 both bots stay off until he decides (`PROGRESS.md`).
