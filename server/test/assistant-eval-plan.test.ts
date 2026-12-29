@@ -1,6 +1,6 @@
 // The assistant eval's plan, suite and spend (box 95; D138, D144, D181):
 // the graph's rules on phase 8's model settings, its own cases and result
-// files, and at most $5 over every run.
+// files, and at most $7 over every run.
 import * as fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -51,10 +51,10 @@ describe('the suite', () => {
   });
 });
 
-describe('the spend, at most $5 in all (D181)', () => {
+describe('the spend, at most $7 in all (D181, D222)', () => {
   const folder = () => fs.mkdtempSync(join(tmpdir(), 'spend-'));
   it("tokens cost the model's prices", () => {
-    expect(CAP_DOLLARS).toBe(5);
+    expect(CAP_DOLLARS).toBe(7);
     // Haiku 5.5, prompts up to 100,000 tokens: $0.10 a million in, $0.50 out.
     expect(dollarsOf('claude-haiku-5-5', { inputTokens: 1_000_000, outputTokens: 2_000_000 })).toBeCloseTo(1.1);
   });
