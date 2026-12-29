@@ -89,7 +89,9 @@ const RULES =
   'earlier ones are already answered and serve only as context. In your ' +
   'answer text, give amounts in shekels (₪), never agorot. The only way to ' +
   'reach a person is "Talk to support", in the facts: you can\'t start ' +
-  'that call or contact anyone yourself, and never give another contact.';
+  'that call or contact anyone yourself, and never give another contact. ' +
+  'When the user wants a person, or asks you to call or bring one, say ' +
+  'where that button is and use `answered`.';
 
 // Facts true only here. The help bot's "the money moves at once" skips
 // the card, and its "the saved copy hides emails" holds for the saved
