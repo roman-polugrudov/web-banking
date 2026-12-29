@@ -9,7 +9,7 @@ import { beforeAll, describe, expect, it } from '@jest/globals';
 import { AIMessage } from '@langchain/core/messages';
 import { Binary } from 'mongodb';
 import { ASSISTANT_RULES } from '../src/assistant/rules';
-import { facts } from '../src/chat-rules';
+import { facts, SUPPORT_FACTS } from '../src/chat-rules';
 import * as limits from '../src/limits';
 import { CHECKPOINT_COLLECTIONS } from '../src/store/mongo/checkpointers';
 import { chatOf, connection, openAsk, savers, setUp } from './assistant-ask-helpers';
@@ -22,6 +22,17 @@ beforeAll(async () => {
 describe("the assistant's facts", () => {
   it("hold the help bot's facts, from the same limits", () => {
     expect(ASSISTANT_RULES).toContain(facts(limits));
+  });
+
+  it('hold how to reach a person (WB-229), and nothing against it', () => {
+    expect(ASSISTANT_RULES).toContain(SUPPORT_FACTS);
+    // It once said to never send a user to the bank.
+    expect(ASSISTANT_RULES).not.toContain('never tell the user to contact the bank');
+  });
+
+  it('a hidden receiver: pay the person named, never the other (D196)', () => {
+    expect(ASSISTANT_RULES).toContain('The receiver in the call is the person the user says the money is for');
+    expect(ASSISTANT_RULES).toContain("don't refuse the transfer");
   });
 
   it("state each saver's lifetime, as its TTL index sets it", async () => {
