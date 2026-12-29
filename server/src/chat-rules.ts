@@ -4,6 +4,7 @@
 // comes in here (D135): the only inputs are the limits.
 
 import * as limits from './limits';
+import { ANSWER_MINUTES } from './services/calls';
 import { DEMO_RECEIVER } from './services/demo';
 import { REFRESH_LIFETIME_S } from './services/tokens';
 import { PASSWORD_MAX_CHARS, PASSWORD_MIN_CHARS } from './validation';
@@ -102,6 +103,13 @@ This chat
 - The saved copy hides emails and 6-digit numbers, but can miss some. Langfuse, the bank's tool for checking answers, may keep a copy too, for a different time. So users shouldn't type personal details.`;
 }
 
+/** How to reach a person (WB-229; D201, D207, D210). Not in `facts`: the
+ * assistant's prompt carries those, and each bot's prompt changes only
+ * with its own eval (D222). */
+export const SUPPORT_FACTS = `Talk to support (only when logged in)
+- This is the only way to talk to a person: "Talk to support" on the Dashboard. The user picks a topic and presses "Talk to support", and a video call with support opens on that page. A visitor must log in first; a demo account can use it too.
+- Support joins if they are free. If nobody joins within ${count(ANSWER_MINUTES, 'minute')}, the call ends, and the user can open a new one. There is no phone number, email or text chat with a person. You can't start the call or bring anyone into this chat.`;
+
 /** The whole system prompt. `l` = other limits: the eval changes one to
  * prove that its cases can fail (D138). `ai` = who answers (D221). */
 export function chatRules(l: Limits = limits, ai: Ai = CLAUDE): string {
@@ -133,5 +141,7 @@ You can't see any account, balance, transaction or passcode, so you know nothing
 - Write numbers as digits, with the same unit as in the facts, and money with ₪.
 
 # Facts
-${facts(l, ai)}${ai.format}`;
+${facts(l, ai)}
+
+${SUPPORT_FACTS}${ai.format}`;
 }

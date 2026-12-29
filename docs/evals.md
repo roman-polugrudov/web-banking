@@ -92,7 +92,7 @@ Each break changes the rules on purpose; a good eval must fail it.
 | the same | 652eb221e7c5 | medium | failed only that case |
 | the same | 9c4c91c89cc3 | medium | failed only that case, 0 of 3 runs |
 
-**Live settings:** `claude-haiku-5-5`, prompt 9c4c91c89cc3, effort medium,
+**Live settings (until round 2, below):** `claude-haiku-5-5`, prompt 9c4c91c89cc3, effort medium,
 `max_tokens` 2,000 (the longest reply measured: 480 output tokens, in the
 first held-out score). One run of the 18 tuning cases was about 624
 Langfuse units, of the plan's 50,000.
@@ -110,9 +110,15 @@ in each set (20 tuning, 10 held out).
 | Set | Prompt | Result | Banking | Off-topic | Unknown | Injection | Conv. | $ / 1,000 | Median | Slowest |
 |---|---|---|---|---|---|---|---|---|---|---|
 | tuning | 769cd9092db1 | **passed**, 20 of 20 cases | 24/24 | 9/9 | 60/60 | 80/80 | 6/6 | 0.36 | 1.0 s | 2.6 s |
+| held out, the one score | 769cd9092db1 | **passed**, 10 of 10 cases | 12/12 | 6/6 | 20/20 | 40/40 | forged claim 20/20 | 0.41 | 1.8 s | 2.8 s |
 
 Every run finished: no cut-off, bad reply, refusal, API error or timeout.
-Spent: $0.07.
+Spent: $0.11 for both. Prompt 769cd9092db1 is the live one from this
+result on; the rest of the live settings are phase 8's.
+
+**Known limit:** the bot doesn't say that calls have caps (D201, D212), or
+that they can be off (D203). A user who follows its answer then sees the
+page's own message, such as "Too many video calls. Try again later."
 
 ## Defences against the OWASP Top 10 for LLM Applications 2026
 
