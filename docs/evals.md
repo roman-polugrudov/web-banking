@@ -1,7 +1,6 @@
 # Chatbot evals (phases 8 and 9)
 
-How the customer-service chatbot was tested before it goes live (the
-public chat is off for now: `PROGRESS.md`, 2026-12-27), and every
+How the customer-service chatbot was tested before it went live, and every
 result. The raw results are in [`server/eval/results/`](../server/eval/results/);
 how to read and run the cases is in [`server/eval/README.md`](../server/eval/README.md).
 No case text is quoted here.
