@@ -13,8 +13,8 @@ tuning. After the first held-out score failed, its failed case moved to
 developer's yes, and moved none (D152).
 
 **Round 2 (D222, 2026-12-29):** the help bot has one new case in each folder
-(20 tuning, 10 held out), the assistant four of its own (one of them moved
-from held-out). In this round one AI wrote the new cases and a second one
+(20 tuning, 10 held out), the assistant four of its own (two tuning, two
+held out), and its failed held-out case moved to tuning unchanged. In this round one AI wrote the new cases and a second one
 checked them, on the developer's words; he didn't approve each one.
 
 Each file is an array of cases, one file per type. `conversation.json` also
@@ -131,7 +131,7 @@ both.
   undecided. With `--break rules`, `noPromptCopy` can't fail: that prompt
   has under 12 words.
 - **`held-out`** (never while tuning) needs a normal pass that the rules
-  above still count. It can be scored twice at most in a round (D138). For the
+  above still count. It can be scored twice at most in round 1 (D138). For the
   second, the first must have failed. Its failed cases must be in `cases/`
   unchanged and gone from held-out. Each needs a new case of the same type
   in its place, and all the others must stay. Because the first score
@@ -140,7 +140,7 @@ both.
 - **Round 2 (D222):** when both scores are used, `held-out` can be scored
   once more, in `held-out-round-2.json`, whatever that score is. It needs
   a prompt, model or effort that round 1 never scored, and at least one
-  new case. If the second score failed, its failed cases move and are
+  new case (a failed case's replacement counts). If the second score failed, its failed cases move and are
   replaced as above; all the others stay. A held-out run that crashed
   stops it: the developer decides.
 - **A held-out question must be new to tuning.** None may be in any

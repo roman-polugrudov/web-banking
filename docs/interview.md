@@ -2273,3 +2273,11 @@ questions an interviewer would ask about it, with the answer.
 - **"When is a second try pointless?"** Cloudflare sends 429 for two causes: "busy", which gets one retry, and "the day's free allowance is used up", which doesn't. Its own error code tells them apart.
 - **"What did the review catch?"** The assistant and the help bot share one saved chat. After a switch, Gemma would have got the assistant's last answers, a balance included. Now each help-bot turn is marked, and the bot gets only those.
 - **"Did Claude's prompt change?"** No: its hash is the same as before, so its eval results still count. Gemma has its own hash and its own eval.
+
+## `feat/eval-round-2`: one more exam for a changed prompt (D222, 2026-12-29)
+
+- **What:** the held-out score, the bots' final exam, may be taken once more after round 1's two tries, with a new prompt and at least one new case. A fixed file name makes a third try impossible.
+- **"Why not just run it again?"** Each extra try is a chance to pass by luck. A limit made in code holds when somebody is in a hurry.
+- **"Why allow a round 2 at all?"** The bots learn something new, so the old exam no longer covers what they say. A change that nothing tested is worse than a second, declared round.
+- **"Who wrote the new cases?"** One AI wrote them, a second one checked them, and the session that writes the prompts never saw the held-out ones. The docs say so.
+- **"What if the new score fails?"** It is published and that bot's live prompt stays as it was.

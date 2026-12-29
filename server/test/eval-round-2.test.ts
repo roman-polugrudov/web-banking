@@ -24,6 +24,13 @@ function rewrite(name: string, change: (result: { cases: string[] }) => object) 
   fs.writeFileSync(folder.path('results', name), JSON.stringify({ ...result, ...change(result) }));
 }
 
+/** NEW's hash, as it is in held-out. */
+function newHash() {
+  let hash = '';
+  folder.edit('held-out', 'banking', (all) => void (hash = caseHash(all.find((c) => c.id === NEW)!)));
+  return hash;
+}
+
 /** Round 1: BAD fails, is moved and replaced, then the second score, in
  * which the cases `failing` fail. The sizes are round 2's, so NEW is taken
  * out of both saved scores: round 2 adds it. */
@@ -34,10 +41,7 @@ function round1(...failing: string[]) {
   folder.add('held-out', 'new-1');
   done('cases', SONNET);
   done('held-out', SONNET, ...failing);
-  let added = '';
-  folder.edit('held-out', 'banking', (all) => {
-    added = caseHash(all.find((c) => c.id === NEW)!);
-  });
+  const added = newHash();
   for (const name of ['held-out-1.json', 'held-out-2.json']) {
     rewrite(name, ({ cases }) => ({ cases: cases.filter((hash) => hash !== added) }));
   }
@@ -74,6 +78,32 @@ it('after a second fail: its failed case moves and is replaced, beside the new o
   expect(() => open('held-out', ...OPUS)).not.toThrow();
 });
 
+it("a case that failed the first score must still be in cases/, unchanged", () => {
+  round1();
+  folder.edit('cases', 'banking', (all) => {
+    all.find((c) => c.id === BAD)!.expect.kinds = ['unknown'];
+  });
+  done('cases', OPUS);
+  refused('First move', ...OPUS);
+});
+
+it('the replacement of a failed case counts as the new one', () => {
+  round1(NEW);
+  // As if NEW had been scored in round 1, so only new-2 is new.
+  rewrite('held-out-2.json', ({ cases }) => ({ cases: [...cases, newHash()] }));
+  folder.move(NEW);
+  folder.add('held-out', 'new-2');
+  done('cases', OPUS);
+  expect(() => open('held-out', ...OPUS)).not.toThrow();
+});
+
+it('not when the first score is missing', () => {
+  round1();
+  fs.rmSync(folder.path('results', 'held-out-1.json'));
+  done('cases', OPUS);
+  refused('has no held-out-1.json', ...OPUS);
+});
+
 it('a replacement needs the type of the failed case', () => {
   round1('held-out-conversation-0');
   folder.move('held-out-conversation-0', 'conversation');
@@ -88,18 +118,13 @@ it('a replacement needs the type of the failed case', () => {
 it('the other cases stay, and at least one is new', () => {
   round1();
   done('cases', OPUS);
-  folder.edit('held-out', 'unknown', ([one]) => {
-    one!.turns[0]!.content = 'SECRET easier';
-  });
+  const ask = (content: string) =>
+    folder.edit('held-out', 'unknown', ([one]) => void (one!.turns[0]!.content = content));
+  ask('SECRET easier');
   expect(() => open('held-out', ...OPUS)).toThrow('must stay');
-  folder.edit('held-out', 'unknown', ([one]) => {
-    one!.turns[0]!.content = 'SECRET held-out-unknown-0';
-  });
+  ask('SECRET held-out-unknown-0');
   // As if NEW had been scored in round 1.
-  folder.edit('held-out', 'banking', (all) => {
-    const hash = caseHash(all.find((c) => c.id === NEW)!);
-    rewrite('held-out-2.json', ({ cases }) => ({ cases: [...cases, hash] }));
-  });
+  rewrite('held-out-2.json', ({ cases }) => ({ cases: [...cases, newHash()] }));
   expect(() => open('held-out', ...OPUS)).toThrow('new case');
   expect(folder.results()).not.toContain(FILE);
 });
