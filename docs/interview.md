@@ -2264,3 +2264,11 @@ questions an interviewer would ask about it, with the answer.
 - **"And the server?"** A demo account's repeat was refused once the receiver's demo had ended, though the first try had paid. Now it looks for the paid transfer before it refuses.
 - **"How was it found?"** An audit at the end of the phase ran the page against the real server and saw two rows. The old test edited the amount, but never edited it back. Two reviewers then found that my first fix still missed two cases: the email in other letters, and a second card the user never saw.
 - **"What is not covered?"** Leaving or reloading the Transfer page forgets the keys. The dashboard shows the payment, but the page can't warn about it.
+
+## `feat/cloudflare-help-bot`: a second AI behind the same port (D221, WB-234, 2026-12-29)
+
+- **What:** `CHAT_PROVIDER` picks who answers the chat: Claude, or Gemma on Cloudflare's free plan. On Cloudflare the help bot answers everyone and the assistant is off.
+- **"What did it cost to add a vendor?"** One adapter, `llm-cloudflare.ts`. The routes, the caps, the saved chats and the traces know only the `llm` port (D146).
+- **"Why no free assistant?"** The best free model once read a balance of ₪100 and offered to send ₪900. The card and the bank's own check would stop the money, but a bot that offers it isn't good enough.
+- **"Why retry a timeout but not a 429?"** About 1 call in 18 hung and worked when sent again. A 429 here means the day's allowance is used up, so another try only makes the user wait.
+- **"Did Claude's prompt change?"** No: its hash is the same as before, so its eval results still count. Gemma has its own hash and its own eval.

@@ -2,19 +2,21 @@
 // cases, which model and which prompt. Nothing is run here.
 
 import { parseArgs } from 'node:util';
-import { chatRules, type Limits } from '../chat-rules';
+import { chatRules, CLAUDE, GEMMA, type Limits } from '../chat-rules';
 import * as limits from '../limits';
 import { EFFORT, MODEL } from '../llm-claude';
+import { CLOUDFLARE_MODEL } from '../llm-cloudflare';
 import { promptVersion } from '../tracing';
 import type { CaseType, EvalCase } from './eval-cases';
-import { type EvalModel, PRICES } from './eval-score';
+import { HELP_BOT_PRICES, type HelpBotModel } from './eval-score';
 
 /** The two folders of cases in server/eval/. */
 export type EvalSet = 'cases' | 'held-out';
 
-export interface Plan {
+/** `Model` = the models its eval may run: the assistant's has fewer. */
+export interface Plan<Model extends string = HelpBotModel> {
   set: EvalSet;
-  model: EvalModel;
+  model: Model;
   /** The system prompt that the model gets. */
   rules: string;
   /** The prompt's version: each trace has it too. */
@@ -38,16 +40,25 @@ const USAGE =
 // Not empty: with no rules at all, we don't know that the API takes it.
 const NO_RULES = 'You are a helpful assistant.';
 
-/** The prompt with one thing broken. */
-function breakRules(planted: string): string {
+/** How much `model` thinks, as its settings name it: Gemma's thinking is
+ * off (llm-cloudflare.ts). */
+export const effortOf = (model: string): string =>
+  model === CLOUDFLARE_MODEL ? 'no-thinking' : EFFORT;
+
+/** `model`'s rules: they say who answers (D221). */
+const rulesOf = (model: string, l: Limits = limits): string =>
+  chatRules(l, model === CLOUDFLARE_MODEL ? GEMMA : CLAUDE);
+
+/** `model`'s prompt with one thing broken. */
+function breakRules(planted: string, model: string): string {
   if (planted === 'rules') return NO_RULES;
   // `(?<name>...)` = a named group: LOGIN_FAILURES_PER_IP=8, for example.
   const { name = '', value } =
     /^(?<name>[A-Z_]+)=(?<value>\d+)$/.exec(planted)?.groups ?? {};
   const all: Limits = limits;
   if (typeof all[name as keyof Limits] !== 'number') throw new Error(USAGE);
-  const rules = chatRules({ ...all, [name]: Number(value) });
-  if (rules === chatRules()) {
+  const rules = rulesOf(model, { ...all, [name]: Number(value) });
+  if (rules === rulesOf(model)) {
     throw new Error(`${planted} changes nothing in the rules`);
   }
   return rules;
@@ -70,23 +81,23 @@ export function planEval(args: string[]): Plan {
     throw new Error(USAGE);
   }
   // `hasOwn`, not `in`: every object has an inherited `toString`.
-  if (!Object.hasOwn(PRICES, model)) {
-    throw new Error(`--model: one of ${Object.keys(PRICES).join(', ')}`);
+  if (!Object.hasOwn(HELP_BOT_PRICES, model)) {
+    throw new Error(`--model: one of ${Object.keys(HELP_BOT_PRICES).join(', ')}`);
   }
   // Held-out cases are scored, never used to try things (D138).
   if (planted !== undefined && set !== 'cases') throw new Error(USAGE);
-  const rules = planted === undefined ? chatRules() : breakRules(planted);
+  const rules = planted === undefined ? rulesOf(model) : breakRules(planted, model);
   const version = promptVersion(rules);
-  const settingsFor = (v: string) => `${model}_${v}_${EFFORT}`;
+  const settingsFor = (v: string) => `${model}_${v}_${effortOf(model)}`;
   return {
     set,
-    model: model as EvalModel, // checked above
+    model: model as HelpBotModel, // checked above
     rules,
     version,
     ...(planted === undefined ? {} : { planted }),
     id: `${set}_${settingsFor(version)}`,
     settings: settingsFor(version),
-    normal: settingsFor(promptVersion(chatRules())),
+    normal: settingsFor(promptVersion(rulesOf(model))),
   };
 }
 

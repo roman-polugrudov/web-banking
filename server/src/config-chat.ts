@@ -4,6 +4,8 @@
 // start-up log. Those lines name a setting, never its value: each key here
 // is a secret.
 
+import type { CloudflareLogin } from './llm-cloudflare';
+
 /** Langfuse's keys and address (D146). `secretKey` is a secret. */
 export interface TracingSettings {
   publicKey: string;
@@ -13,8 +15,11 @@ export interface TracingSettings {
 }
 
 export interface ChatSettings {
-  /** Claude's API key (D139); absent = chat answers 503. */
+  /** Claude's API key (D139), for both bots. */
   chatKey?: string;
+  /** The free help bot's login (D221); never together with `chatKey`.
+   * With neither, chat answers 503. */
+  cloudflare?: CloudflareLogin;
   /** Absent = no call is traced. */
   tracing?: TracingSettings;
   /** One line per feature that is off, for the start-up log. */
@@ -51,9 +56,38 @@ export function traceEnvironment(
   return env.NODE_ENV === 'production' ? 'production' : 'development';
 }
 
-/** Reads the chat and tracing settings; never throws. */
-export function loadChat(env: NodeJS.ProcessEnv): ChatSettings {
-  const off: string[] = [];
+type Login = Pick<ChatSettings, 'chatKey' | 'cloudflare'>;
+
+/** The login of the AI that CHAT_PROVIDER picks (D221), if it is set right.
+ * One value moves the chat between the two, and back. */
+function loadLogin(env: NodeJS.ProcessEnv, off: string[]): Login {
+  // `||`: an empty line in server/.env means "not set".
+  const provider = env.CHAT_PROVIDER || 'claude';
+  if (provider === 'claude') return loadClaude(env, off);
+  if (provider !== 'cloudflare') {
+    off.push('Chat is off (503): CHAT_PROVIDER must be claude or cloudflare');
+    return {};
+  }
+  // No free model passed the assistant's eval, so it stays Claude's: POST
+  // /chat answers with the help bot, which sees no account data.
+  off.push('The assistant is off: it needs CHAT_PROVIDER=claude');
+  const accountId = env.CHAT_CLOUDFLARE_ACCOUNT_ID ?? '';
+  const token = env.CHAT_CLOUDFLARE_API_TOKEN ?? '';
+  // The id goes into the address we call, so nothing but an id may pass.
+  if (!/^[0-9a-f]{32}$/.test(accountId)) {
+    off.push('Chat is off (503): CHAT_CLOUDFLARE_ACCOUNT_ID must be 32 characters, 0-9 and a-f');
+    return {};
+  }
+  // `!-~` = every visible ASCII character: no spaces or line breaks.
+  if (!/^[!-~]+$/.test(token)) {
+    off.push('Chat is off (503): CHAT_CLOUDFLARE_API_TOKEN is not set, or holds spaces or line breaks');
+    return {};
+  }
+  return { cloudflare: { accountId, token } };
+}
+
+/** Claude's key, if it is set right. */
+function loadClaude(env: NodeJS.ProcessEnv, off: string[]): Login {
   // Never ANTHROPIC_API_KEY: other tools, Claude Code included, read that
   // name from a shell and would spend this key.
   const key = env.CHAT_ANTHROPIC_API_KEY;
@@ -68,6 +102,14 @@ export function loadChat(env: NodeJS.ProcessEnv): ChatSettings {
         'and hold no spaces or line breaks',
     );
   }
+  // An absent key, not `undefined` in it (see config.ts).
+  return keyOk ? { chatKey: key } : {};
+}
+
+/** Reads the chat and tracing settings; never throws. */
+export function loadChat(env: NodeJS.ProcessEnv): ChatSettings {
+  const off: string[] = [];
+  const login = loadLogin(env, off);
   const { LANGFUSE_PUBLIC_KEY: publicKey, LANGFUSE_SECRET_KEY: secretKey } =
     env;
   // `||`, not `??`: an empty line in server/.env means "not set" too.
@@ -76,7 +118,7 @@ export function loadChat(env: NodeJS.ProcessEnv): ChatSettings {
   if (problem) off.push(`Tracing is off: ${problem}`);
   return {
     // The spread leaves a key out when its feature is off (see config.ts).
-    ...(keyOk ? { chatKey: key } : {}),
+    ...login,
     // The two checks repeat tracingProblem's, for the type checker only.
     ...(!problem && publicKey && secretKey
       ? { tracing: { publicKey, secretKey, baseUrl } }

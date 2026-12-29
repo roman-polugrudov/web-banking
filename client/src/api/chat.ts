@@ -73,7 +73,8 @@ const KEPT: Record<Asker, string> = {
  * does not follow the times above. */
 export function chatNotice(asker: Asker): string {
   return (
-    "Claude, Anthropic's AI, answers here and can be wrong. " +
+    // Not which AI: a server setting picks it (D221), and the bot says.
+    'An AI answers here and can be wrong. ' +
     "Don't type personal details. " +
     `Your chat is saved ${KEPT[asker]}. ` +
     'A copy may also be kept in Langfuse, our tool for checking answers.' +

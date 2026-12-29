@@ -238,7 +238,10 @@ off, D143):
 
 | Name | What it is |
 |---|---|
-| `CHAT_ANTHROPIC_API_KEY` | Claude's key for the chatbot, a secret |
+| `CHAT_PROVIDER` | who answers (D221): `claude` (or unset), or `cloudflare` |
+| `CHAT_ANTHROPIC_API_KEY` | Claude's key for both bots, a secret |
+| `CHAT_CLOUDFLARE_ACCOUNT_ID` | with `cloudflare`: the account's id, 32 characters |
+| `CHAT_CLOUDFLARE_API_TOKEN` | with `cloudflare`: a token limited to Workers AI, a secret |
 | `LANGFUSE_PUBLIC_KEY` | Langfuse's public key; set both Langfuse keys or neither |
 | `LANGFUSE_SECRET_KEY` | Langfuse's secret key, a secret |
 | `LANGFUSE_BASE_URL` | unset = the EU region, `https://cloud.langfuse.com` |
@@ -307,4 +310,15 @@ off, D143):
    "What's my balance?"; the answer must give the dashboard's balance
    (the FAQ bot can't). It went live with the same key, with no gate of
    its own (D155 was phase 8's); D193 keeps it live. Checked 2026-12-09.
-   Since 2026-12-27 both bots stay off until he decides (`PROGRESS.md`).
+   Off since 2026-12-27, when Claude's credit ended (`PROGRESS.md`).
+10. **The free help bot, on Cloudflare (D221).** Only after its eval has
+   passed (`docs/evals.md`). On `web-banking-api` > Environment, set
+   `CHAT_PROVIDER` to `cloudflare` and add the two `CHAT_CLOUDFLARE_`
+   values, by hand, then Save and deploy. The log then says "The assistant
+   is off: it needs CHAT_PROVIDER=claude", and no "Chat is off" line. Check
+   it with one visitor message. Free: 10,000 units a day, about 500
+   messages, reset at 00:00 UTC; past that Cloudflare answers with an
+   error, never a bill (the Workers Free plan), and chat answers 503.
+   **Back to Claude:** a `CHAT_ANTHROPIC_API_KEY` with credit, and
+   `CHAT_PROVIDER` set to `claude`. Both bots are then on, with the prompts
+   that passed before.

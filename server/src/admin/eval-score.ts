@@ -3,6 +3,7 @@
 // cases must come from the suite's `load`, never from the results: a case
 // with no result would then be missed.
 
+import { CLOUDFLARE_MODEL } from '../llm-cloudflare';
 import type { CaseType } from './eval-cases';
 
 /** How often a type's cases run, and how many runs must pass (D144). */
@@ -169,15 +170,24 @@ export const PRICES = {
 } as const;
 export type EvalModel = keyof typeof PRICES;
 
+/** The help bot's eval can also run the free Gemma (D221): Cloudflare's list
+ * prices on 2026-12-29, of which the first 10,000 units a day are free. The
+ * assistant's eval can't: PRICES is its list. */
+export const HELP_BOT_PRICES = {
+  ...PRICES,
+  [CLOUDFLARE_MODEL]: [0.1, 0.3],
+} as const;
+export type HelpBotModel = keyof typeof HELP_BOT_PRICES;
+
 /** Dollars per 1,000 messages of the eval's mix, where some cases run 20
  * times, so real chats can differ. Without the calls whose tokens are
  * unknown, so the real cost can be higher. No replies = undefined. */
 export function costPer1000(
-  model: EvalModel,
+  model: HelpBotModel,
   total: Score,
 ): number | undefined {
   if (total.replies === 0) return undefined;
-  const [input, output] = PRICES[model];
+  const [input, output] = HELP_BOT_PRICES[model];
   const dollars = total.inputTokens * input + total.outputTokens * output;
   // Per million tokens, times 1,000 messages = divided by 1,000.
   return dollars / 1_000 / total.replies;

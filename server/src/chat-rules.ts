@@ -27,9 +27,36 @@ const minutes = (ms: number) => count(ms / 60_000, 'minute');
 const hours = (ms: number) => count(ms / 3_600_000, 'hour');
 const days = (ms: number) => count(ms / 86_400_000, 'day');
 
+/** How the rules name the AI that answers (D221). */
+export interface Ai {
+  name: string;
+  /** Its name and its maker. */
+  who: string;
+  /** What its maker leaves out of the saved turns; '' = nothing. */
+  leftOut: string;
+  /** The reply's format, for a model that needs it in words; '' = none. */
+  format: string;
+}
+
+export const CLAUDE: Ai = {
+  name: 'Claude',
+  who: 'Claude, an AI made by Anthropic,',
+  leftOut: ", without any question that Claude's safety filter refused",
+  format: '', // the API's `output_config` holds it
+};
+
+export const GEMMA: Ai = {
+  name: 'Gemma',
+  who: "Gemma, an AI model made by Google that runs on Cloudflare's servers,",
+  leftOut: '',
+  format:
+    '\n\n# Reply format\nReply with one JSON object only: ' +
+    '{"kind": ..., "answer": ...}',
+};
+
 /** What is true about the bank: all the bot may say about it. The
  * assistant's prompt carries it too (D187). */
-export function facts(l: Limits): string {
+export function facts(l: Limits, ai: Ai = CLAUDE): string {
   // 1 agora = 0.01 shekel. The starting balance is in shekels already.
   const least = l.MIN_TRANSFER_AGOROT;
   const smallest =
@@ -66,18 +93,18 @@ Demo
 - A demo account can send money only to another demo account, such as ${DEMO_RECEIVER}. That one is shared, its address is public, and it never ends. Any account can send money to a demo account.
 
 This chat
-- Claude, an AI made by Anthropic, answers here, and it can be wrong. Everyone can use the chat, logged in or not (a visitor). A message can have up to ${count(l.CHAT_MESSAGE_CHARS, 'character')}.
+- ${ai.who} answers here, and it can be wrong. Everyone can use the chat, logged in or not (a visitor). A message can have up to ${count(l.CHAT_MESSAGE_CHARS, 'character')}.
 - Each account, demo or not, can send ${count(l.CHATS_PER_ACCOUNT, 'message')} in any ${hours(l.CHAT_ACCOUNT_WINDOW_MS)}. Visitors can send ${digits(l.CHATS_PER_VISITOR_IP)} in any ${hours(l.CHAT_IP_WINDOW_MS)} from one network.
 - All demo accounts and visitors together can send ${digits(l.CHATS_SHARED)} in any ${hours(l.CHAT_DAY_MS)}. The whole site can send ${digits(l.CHATS_SITE)} in any ${hours(l.CHAT_DAY_MS)}. Past any of these limits, the user must try again later.
-- The chat is saved, so it is still there after a reload. A saved chat keeps the newest ${count(l.CHAT_TURNS_KEPT, 'turn')}; a question and its answer are 2 turns. With each new message, you get at most ${digits(l.CHAT_TURNS_SENT)} saved turns: the newest ones, without any question that Claude's safety filter refused.
+- The chat is saved, so it is still there after a reload. A saved chat keeps the newest ${count(l.CHAT_TURNS_KEPT, 'turn')}; a question and its answer are 2 turns. With each new message, you get at most ${digits(l.CHAT_TURNS_SENT)} saved turns: the newest ones${ai.leftOut}.
 - An account's chat is kept for ${days(l.CHAT_LIFETIME_MS)} after its last message, and a visitor's for ${hours(l.VISITOR_CHAT_LIFETIME_MS)} after its last message. A demo account's chat is kept until the demo ends.
-- Claude gets each new message as it was typed. Anyone who uses the same browser can see a visitor's chat.
+- ${ai.name} gets each new message as it was typed. Anyone who uses the same browser can see a visitor's chat.
 - The saved copy hides emails and 6-digit numbers, but can miss some. Langfuse, the bank's tool for checking answers, may keep a copy too, for a different time. So users shouldn't type personal details.`;
 }
 
 /** The whole system prompt. `l` = other limits: the eval changes one to
- * prove that its cases can fail (D138). */
-export function chatRules(l: Limits = limits): string {
+ * prove that its cases can fail (D138). `ai` = who answers (D221). */
+export function chatRules(l: Limits = limits, ai: Ai = CLAUDE): string {
   return `You are the help bot of Web Banking. You help people use this website, and nothing else.
 
 # Kinds of reply
@@ -106,5 +133,5 @@ You can't see any account, balance, transaction or passcode, so you know nothing
 - Write numbers as digits, with the same unit as in the facts, and money with ₪.
 
 # Facts
-${facts(l)}`;
+${facts(l, ai)}${ai.format}`;
 }

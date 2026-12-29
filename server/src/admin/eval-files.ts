@@ -7,8 +7,7 @@ import { createHash } from 'node:crypto';
 import * as fs from 'node:fs';
 import { join } from 'node:path';
 import { z } from 'zod';
-import { EFFORT } from '../llm-claude';
-import type { Plan } from './eval-plan';
+import { effortOf, type Plan } from './eval-plan';
 import { costPer1000, type Score } from './eval-score';
 import { PHASE8, type Suite, type SuiteCase } from './eval-suite';
 
@@ -94,7 +93,7 @@ export function startRun<C extends SuiteCase>(
   const { set, model, version, planted, settings } = plan;
   const about = {
     ...{ set, model, version, planted, settings },
-    ...{ effort: EFFORT, maxTokens: suite.maxTokens, ran: ranHash(cases, suite) },
+    ...{ effort: effortOf(model), maxTokens: suite.maxTokens, ran: ranHash(cases, suite) },
     date: new Date().toISOString().slice(0, 10),
     cases: cases.map(caseHash),
     questions: cases.map(questionHash),

@@ -95,15 +95,17 @@ async function main(): Promise<void> {
     clock: systemClock,
     config,
     notifier: sockets.notifier,
-    // Claude and its rules together, or undefined with no key: chat then
-    // answers 503, and a line from `settings.off` above has said so.
-    chat: createChatModel(settings.chatKey),
+    // The AI and its rules together (D221: Claude or Cloudflare), or
+    // undefined with no login: chat then answers 503, and a line from
+    // `settings.off` above has said so.
+    chat: createChatModel(settings.cloudflare ?? settings.chatKey),
     // Votes' scores (D160) go where the traces go, with the same keys.
     scores: settings.tracing
       ? createScoreSink(settings.tracing, traceEnvironment(process.env))
       : undefined,
     // Phase 9 (D177): POST /chat's assistant; undefined = it is off, with
-    // a start-up line, and the FAQ bot answers there too.
+    // a start-up line, and the FAQ bot answers there too. On Cloudflare
+    // `chatKey` is always absent (D221).
     assistant: createAssistant(bank, settings.chatKey, checkpointers, process.env),
     // Our JaaS account (D203); undefined = calls are off, and a line from
     // `settings.off` above has said why.

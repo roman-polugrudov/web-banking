@@ -30,7 +30,7 @@ export const EFFORT = 'medium';
 // them and reading the answer. Without the second limit, two slow tries
 // could take 24 s and more.
 export const TRY_MS = 12_000;
-const TOTAL_MS = 20_000;
+export const TOTAL_MS = 20_000;
 
 /** The decline a user gets when Claude refuses (stop_reason `refusal`). */
 export const DECLINE = 'I can only help with banking here.';

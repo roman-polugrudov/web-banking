@@ -88,9 +88,10 @@ What that looks like in the repo:
 ## The help bot (phase 8)
 
 A customer-service bot answers questions about the bank's rules. Visitors
-who are not logged in get it on `POST /chat/visitor`. It runs on Claude
-(`claude-haiku-5-5`) and never gets account data: no email, balance or
-transaction.
+who are not logged in get it on `POST /chat/visitor`. One setting picks its
+model: Claude (`claude-haiku-5-5`), or Gemma on Cloudflare's free plan, with
+the assistant below switched off. It never gets account data: no email,
+balance or transaction.
 
 - **One JSON answer.** Each reply says its kind: answered, off-topic, or
   unknown (the rules don't cover it). The server checks the shape before it
@@ -138,7 +139,7 @@ flowchart LR
     S -->|rewrite| A[API: Express in Docker]
     A --> M[(MongoDB Atlas)]
     A --> E[Resend: passcode and call emails]
-    A --> C[Claude API: help bot, assistant]
+    A --> C[Claude API: help bot, assistant<br/>or Cloudflare Workers AI: help bot only]
     A -.-> L[Langfuse: chat traces]
     B -.->|video call, signed token| J[8x8 JaaS: Jitsi]
 ```
@@ -151,7 +152,7 @@ The request flows, step by step: [`docs/sequence-diagrams.md`](docs/sequence-dia
 |---|---|
 | Frontend | React 19, TypeScript, Material UI, Vite |
 | Backend | Node.js 26, Express 5, TypeScript, Zod, jose (JWT), Argon2, Socket.IO |
-| AI | Claude API, LangGraph, Langfuse |
+| AI | Claude API, Cloudflare Workers AI (Gemma), LangGraph, Langfuse |
 | Data | MongoDB Atlas, Mongoose |
 | Testing | Jest + Supertest, an in-memory MongoDB, Vitest, Playwright |
 | Delivery | Docker, GitHub Actions, gitleaks, Render |

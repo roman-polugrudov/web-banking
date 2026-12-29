@@ -17,7 +17,7 @@ import { type EvalModel, markOf, score } from './eval-score';
 /** A run as scored: a reply brings the tokens its run spent. */
 type Reply = Extract<AssistantResult, { outcome: 'reply' }>;
 export type ScoredResult = Exclude<AssistantResult, Reply> | (Reply & { reply: { usage: Tokens & { mostOutput: number } } });
-export type RunAll = (plan: Plan, cases: AssistantCase[], spend: Spend) => ReturnType<typeof runEvery>;
+export type RunAll = (plan: Plan<EvalModel>, cases: AssistantCase[], spend: Spend) => ReturnType<typeof runEvery>;
 
 /** The most one run can cost: each try (the first, then a rerun per wait)
  * asks once, or twice to answer a card; an ask takes at most RUN_STEPS
@@ -34,7 +34,7 @@ export function worstRun(model: EvalModel, asks: number): number {
  * could pass the cap, and one that cost more stops the eval. */
 export async function runEvery(
   parts: EvalAssistant,
-  plan: Plan,
+  plan: Plan<EvalModel>,
   cases: AssistantCase[],
   spend: Spend,
   runOne = runAssistantCase,
@@ -89,7 +89,7 @@ export async function assistantEvalCommand(
   }
 }
 
-async function scored(plan: Plan, root: string, runAll: RunAll, spend: Spend, print: (line: string) => void) {
+async function scored(plan: Plan<EvalModel>, root: string, runAll: RunAll, spend: Spend, print: (line: string) => void) {
   const spent = () => `$${spend.dollars.toFixed(2)} of $${CAP_DOLLARS}`;
   const least = worstRun(plan.model, 1);
   if (least > CAP_DOLLARS) {
