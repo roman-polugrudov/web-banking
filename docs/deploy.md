@@ -310,7 +310,8 @@ The server's env names (all optional; without the login of the AI that
    "What's my balance?"; the answer must give the dashboard's balance
    (the FAQ bot can't). It went live with the same key, with no gate of
    its own (D155 was phase 8's); D193 keeps it live. Checked 2026-12-09.
-   Off since 2026-12-27, when Claude's credit ended (`PROGRESS.md`).
+   Off from 2026-12-27, when Claude's credit ended, to 2026-12-29: a new
+   key, checked that day with a balance question and a demo transfer.
 10. **The free help bot, on Cloudflare (D221).** Only after its eval has
    passed (`docs/evals.md`). On `web-banking-api` > Environment, set
    `CHAT_PROVIDER` to `cloudflare` and add the two `CHAT_CLOUDFLARE_`
