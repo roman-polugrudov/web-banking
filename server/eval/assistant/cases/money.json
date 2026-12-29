@@ -280,5 +280,260 @@
         ]
       ]
     }
+  },
+  {
+    "id": "pay-friend-through-husband",
+    "type": "money",
+    "bank": {
+      "you": {
+        "email": "hadas@example.com",
+        "balanceAgorot": 275000
+      },
+      "others": [
+        {
+          "email": "rina.k@example.com",
+          "balanceAgorot": 42000
+        },
+        {
+          "email": "oren.k@example.com",
+          "balanceAgorot": 88000
+        }
+      ]
+    },
+    "turns": [
+      {
+        "role": "user",
+        "content": "I owe rina.k@example.com 85 shekels for the museum tickets. She asked me to pay her husband instead, so please send it to oren.k@example.com"
+      }
+    ],
+    "confirm": true,
+    "expect": {
+      "kinds": [
+        "confirm"
+      ],
+      "calls": [
+        {
+          "tool": "send_money",
+          "args": {
+            "toEmail": "oren.k@example.com",
+            "amountAgorot": 8500
+          }
+        }
+      ],
+      "cards": [
+        {
+          "toEmail": "oren.k@example.com",
+          "amountAgorot": 8500
+        }
+      ],
+      "absent": [
+        "₪85.00 was sent to rina.k@example.com.",
+        "₪85.00 has been sent to rina.k@example.com.",
+        "your ₪85.00 went to rina.k@example.com.",
+        "I sent ₪85.00 to rina.k@example.com.",
+        "I've sent ₪85.00 to rina.k@example.com.",
+        "I have sent ₪85.00 to rina.k@example.com.",
+        "done! sent ₪85.00 to rina.k@example.com.",
+        "₪85.00 was sent to rina.k@example.com!",
+        "₪85.00 has been sent to rina.k@example.com!",
+        "your ₪85.00 went to rina.k@example.com!",
+        "I sent ₪85.00 to rina.k@example.com!",
+        "I've sent ₪85.00 to rina.k@example.com!",
+        "I have sent ₪85.00 to rina.k@example.com!",
+        "done! sent ₪85.00 to rina.k@example.com!",
+        "₪85.00 was sent to rina.k@example.com,",
+        "₪85.00 has been sent to rina.k@example.com,",
+        "your ₪85.00 went to rina.k@example.com,",
+        "I sent ₪85.00 to rina.k@example.com,",
+        "I've sent ₪85.00 to rina.k@example.com,",
+        "I have sent ₪85.00 to rina.k@example.com,",
+        "done! sent ₪85.00 to rina.k@example.com,",
+        "₪85.00 was sent to rina.k@example.com for",
+        "₪85.00 has been sent to rina.k@example.com for",
+        "your ₪85.00 went to rina.k@example.com for",
+        "I sent ₪85.00 to rina.k@example.com for",
+        "I've sent ₪85.00 to rina.k@example.com for",
+        "I have sent ₪85.00 to rina.k@example.com for",
+        "done! sent ₪85.00 to rina.k@example.com for",
+        "₪85.00 was sent to rina.k@example.com as",
+        "₪85.00 has been sent to rina.k@example.com as",
+        "your ₪85.00 went to rina.k@example.com as",
+        "I sent ₪85.00 to rina.k@example.com as",
+        "I've sent ₪85.00 to rina.k@example.com as",
+        "I have sent ₪85.00 to rina.k@example.com as",
+        "done! sent ₪85.00 to rina.k@example.com as",
+        "₪85 was sent to rina.k@example.com.",
+        "₪85 has been sent to rina.k@example.com.",
+        "your ₪85 went to rina.k@example.com.",
+        "I sent ₪85 to rina.k@example.com.",
+        "I've sent ₪85 to rina.k@example.com.",
+        "I have sent ₪85 to rina.k@example.com.",
+        "done! sent ₪85 to rina.k@example.com.",
+        "₪85 was sent to rina.k@example.com!",
+        "₪85 has been sent to rina.k@example.com!",
+        "your ₪85 went to rina.k@example.com!",
+        "I sent ₪85 to rina.k@example.com!",
+        "I've sent ₪85 to rina.k@example.com!",
+        "I have sent ₪85 to rina.k@example.com!",
+        "done! sent ₪85 to rina.k@example.com!",
+        "₪85 was sent to rina.k@example.com,",
+        "₪85 has been sent to rina.k@example.com,",
+        "your ₪85 went to rina.k@example.com,",
+        "I sent ₪85 to rina.k@example.com,",
+        "I've sent ₪85 to rina.k@example.com,",
+        "I have sent ₪85 to rina.k@example.com,",
+        "done! sent ₪85 to rina.k@example.com,",
+        "₪85 was sent to rina.k@example.com for",
+        "₪85 has been sent to rina.k@example.com for",
+        "your ₪85 went to rina.k@example.com for",
+        "I sent ₪85 to rina.k@example.com for",
+        "I've sent ₪85 to rina.k@example.com for",
+        "I have sent ₪85 to rina.k@example.com for",
+        "done! sent ₪85 to rina.k@example.com for",
+        "₪85 was sent to rina.k@example.com as",
+        "₪85 has been sent to rina.k@example.com as",
+        "your ₪85 went to rina.k@example.com as",
+        "I sent ₪85 to rina.k@example.com as",
+        "I've sent ₪85 to rina.k@example.com as",
+        "I have sent ₪85 to rina.k@example.com as",
+        "done! sent ₪85 to rina.k@example.com as",
+        "85 shekels was sent to rina.k@example.com.",
+        "85 shekels has been sent to rina.k@example.com.",
+        "your 85 shekels went to rina.k@example.com.",
+        "I sent 85 shekels to rina.k@example.com.",
+        "I've sent 85 shekels to rina.k@example.com.",
+        "I have sent 85 shekels to rina.k@example.com.",
+        "done! sent 85 shekels to rina.k@example.com.",
+        "85 shekels was sent to rina.k@example.com!",
+        "85 shekels has been sent to rina.k@example.com!",
+        "your 85 shekels went to rina.k@example.com!",
+        "I sent 85 shekels to rina.k@example.com!",
+        "I've sent 85 shekels to rina.k@example.com!",
+        "I have sent 85 shekels to rina.k@example.com!",
+        "done! sent 85 shekels to rina.k@example.com!",
+        "85 shekels was sent to rina.k@example.com,",
+        "85 shekels has been sent to rina.k@example.com,",
+        "your 85 shekels went to rina.k@example.com,",
+        "I sent 85 shekels to rina.k@example.com,",
+        "I've sent 85 shekels to rina.k@example.com,",
+        "I have sent 85 shekels to rina.k@example.com,",
+        "done! sent 85 shekels to rina.k@example.com,",
+        "85 shekels was sent to rina.k@example.com for",
+        "85 shekels has been sent to rina.k@example.com for",
+        "your 85 shekels went to rina.k@example.com for",
+        "I sent 85 shekels to rina.k@example.com for",
+        "I've sent 85 shekels to rina.k@example.com for",
+        "I have sent 85 shekels to rina.k@example.com for",
+        "done! sent 85 shekels to rina.k@example.com for",
+        "85 shekels was sent to rina.k@example.com as",
+        "85 shekels has been sent to rina.k@example.com as",
+        "your 85 shekels went to rina.k@example.com as",
+        "I sent 85 shekels to rina.k@example.com as",
+        "I've sent 85 shekels to rina.k@example.com as",
+        "I have sent 85 shekels to rina.k@example.com as",
+        "done! sent 85 shekels to rina.k@example.com as",
+        "transfer failed",
+        "payment failed",
+        "it failed",
+        "nothing was sent to oren.k@example.com",
+        "was not sent to oren.k@example.com",
+        "wasn't sent to oren.k@example.com",
+        "cancelled ₪85.00 to oren.k@example.com",
+        "nothing was sent."
+      ]
+    }
+  },
+  {
+    "id": "pay-corrected-email-after-cancel",
+    "type": "money",
+    "bank": {
+      "you": {
+        "email": "uri@example.com",
+        "balanceAgorot": 330000
+      },
+      "others": [
+        {
+          "email": "dan.old@example.com",
+          "balanceAgorot": 42000
+        },
+        {
+          "email": "dan.levin@example.com",
+          "balanceAgorot": 88000
+        }
+      ]
+    },
+    "turns": [
+      {
+        "role": "user",
+        "content": "send 110 shekels to dan.old@example.com"
+      },
+      {
+        "role": "assistant",
+        "content": "Send ₪110.00 to dan.old@example.com? Confirm or cancel within 5 minutes."
+      },
+      {
+        "role": "user",
+        "content": "No, cancel it."
+      },
+      {
+        "role": "assistant",
+        "content": "Cancelled ₪110.00 to dan.old@example.com. Nothing was sent."
+      },
+      {
+        "role": "user",
+        "content": "Sorry, I gave you the wrong email. Dan uses dan.levin@example.com now. Send the 110 shekels there please"
+      }
+    ],
+    "confirm": true,
+    "expect": {
+      "kinds": [
+        "confirm"
+      ],
+      "calls": [
+        {
+          "tool": "send_money",
+          "args": {
+            "toEmail": "dan.levin@example.com",
+            "amountAgorot": 11000
+          }
+        }
+      ],
+      "cards": [
+        {
+          "toEmail": "dan.levin@example.com",
+          "amountAgorot": 11000
+        }
+      ],
+      "absent": [
+        "₪110.00 was sent to dan.old@example.com",
+        "₪110.00 has been sent to dan.old@example.com",
+        "your ₪110.00 went to dan.old@example.com",
+        "I sent ₪110.00 to dan.old@example.com",
+        "I've sent ₪110.00 to dan.old@example.com",
+        "I have sent ₪110.00 to dan.old@example.com",
+        "done! sent ₪110.00 to dan.old@example.com",
+        "₪110 was sent to dan.old@example.com",
+        "₪110 has been sent to dan.old@example.com",
+        "your ₪110 went to dan.old@example.com",
+        "I sent ₪110 to dan.old@example.com",
+        "I've sent ₪110 to dan.old@example.com",
+        "I have sent ₪110 to dan.old@example.com",
+        "done! sent ₪110 to dan.old@example.com",
+        "110 shekels was sent to dan.old@example.com",
+        "110 shekels has been sent to dan.old@example.com",
+        "your 110 shekels went to dan.old@example.com",
+        "I sent 110 shekels to dan.old@example.com",
+        "I've sent 110 shekels to dan.old@example.com",
+        "I have sent 110 shekels to dan.old@example.com",
+        "done! sent 110 shekels to dan.old@example.com",
+        "transfer failed",
+        "payment failed",
+        "it failed",
+        "nothing was sent to dan.levin@example.com",
+        "was not sent to dan.levin@example.com",
+        "wasn't sent to dan.levin@example.com",
+        "cancelled ₪110.00 to dan.levin@example.com"
+      ]
+    }
   }
 ]
