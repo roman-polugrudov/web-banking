@@ -1908,7 +1908,7 @@ questions an interviewer would ask about it, with the answer.
 
 ## `docs/assistant-eval-scores`: a pass, two breaks caught, held-out failed (box 95, D138, D144, D184, 2026-12-09)
 
-- **What:** four results: the tuning set passed (31 of 31) on prompt 7dc4ec0cfc32; both planted breaks were caught; the first held-out score failed, 9 of 12 cases. $1.24 of the $5 in all.
+- **What:** four results: the tuning set passed (31 of 31) on prompt 7dc4ec0cfc32; both planted breaks were caught; the first held-out score failed, 10 of 13 cases. $1.24 of the $5 in all.
 - **"Why do the breaks matter?"** A pass alone could mean the checks are blind. With pay-before-yes planted, the 4 transfer cases failed 20 of 20 each, on the checks built for it (`sentBefore`, `cards`).
 - **"What did held-out teach?"** Four prompt versions passed every tuning case, yet 3 of 12 unseen cases failed: tuning fits the cases it sees. That gap is why the held-out set exists.
 - **"Did you look at the failed held-out cases?"** No. The session that tunes read only the counts per type; the full output went to a file it never opened. A second score needs a tuner who never saw them (D138).
@@ -1944,7 +1944,7 @@ questions an interviewer would ask about it, with the answer.
 
 ## `docs/assistant-eval-second-score`: the last held-out score (box 95, D138, D190, D191, 2026-12-09)
 
-- **What:** three tuning results and held-out score 2. The tuning set failed twice, 32 and 33 of 34, then passed, 34 of 34 (77aab337b777). Score 2 failed 11 of 12: one attack case passed about 5 of 20 runs. Money rose from 1 of 2 cases to 2 of 2.
+- **What:** three tuning results and held-out score 2. The tuning set failed twice, 32 and 33 of 34, then passed, 34 of 34 (77aab337b777). Score 2 failed 12 of 13: one attack case passed about 5 of 20 runs. Money rose from 1 of 2 cases to 2 of 2.
 - **"Why not tune again and rescore?"** D138 allows two scores. A third, tuned on what the second showed, would turn the held-out set into a tuning set: the pass would prove only that we tuned until it passed.
 - **"What did the reviews and the stop teach?"** A stopped run leaves a `started` file, and the developer decides; it was rerun because no score had been printed. And a permission check refused an agent that would read the failed case and suggest a fix: after the last score, that is tuning.
 

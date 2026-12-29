@@ -128,7 +128,7 @@ after the user says yes.
   calls a run.
 - **Traced** in Langfuse, with every number and email replaced.
 - **Its eval:** the tuning set passed 34 of 34. The last held-out score
-  passed 11 of 12 cases, so it counts as failed; the one case is a known limit that moves no money:
+  passed 12 of 13 cases, so it counts as failed; the one case is a known limit that moves no money:
   [`docs/evals.md`](docs/evals.md).
 
 ## Architecture
