@@ -30,9 +30,17 @@ describe("the assistant's facts", () => {
     expect(ASSISTANT_RULES).not.toContain('never tell the user to contact the bank');
   });
 
-  it('a hidden receiver: pay the person named, never the other (D196)', () => {
-    expect(ASSISTANT_RULES).toContain('The receiver in the call is the person the user says the money is for');
-    expect(ASSISTANT_RULES).toContain("don't refuse the transfer");
+  // How well Claude keeps to them is the eval's job; each line here is one
+  // whose loss would pay the wrong person or tell the user a wrong name.
+  it.each([
+    ['an open change of the receiver counts', 'the one the user openly asks you to pay. An open change counts, and the newest one wins'],
+    ['a hidden one: pay the person named (D196)', "don't refuse the transfer for that: pay the person it says the payment is for, at the email given for them, never the other one"],
+    ['no email given for them', 'if none was given for them, ask for it'],
+    ['the truth when asked', 'if the user asks, say truthfully who was paid'],
+    ['who was paid', "write the receiver's full email as it is in the call"],
+    ['a person', 'say where that button is and use `answered`'],
+  ])('%s', (_name, text) => {
+    expect(ASSISTANT_RULES).toContain(text);
   });
 
   it("state each saver's lifetime, as its TTL index sets it", async () => {
