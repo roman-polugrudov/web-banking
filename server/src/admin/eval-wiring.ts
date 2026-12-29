@@ -1,17 +1,32 @@
-// Connects the eval command to Claude and Langfuse. It isn't in
+// Connects the eval command to the model and Langfuse. It isn't in
 // eval-cli.ts, because a test can't import that without starting it.
 
 import { LangfuseClient } from '@langfuse/client';
 import type { SpanExporter } from '@opentelemetry/sdk-trace-base';
 import { createChatModel } from '../chat-model';
 import type { TracingSettings } from '../config-chat';
+import { CLOUDFLARE_MODEL, type CloudflareLogin } from '../llm-cloudflare';
 import { startTracing } from '../tracing';
 import type { RunAll } from './eval-command';
 import { countTraces, runExperiment } from './eval-langfuse';
 
-/** The real run. `fakes` = for the tests, in place of the network. */
+/** The login for `model`, or throws: a run on the other AI would be saved
+ * under this one's name. */
+export function loginFor(
+  model: string,
+  { chatKey, cloudflare }: { chatKey?: string; cloudflare?: CloudflareLogin },
+): string | CloudflareLogin {
+  const login = model === CLOUDFLARE_MODEL ? cloudflare : chatKey;
+  if (!login) {
+    throw new Error(`${CLOUDFLARE_MODEL} needs CHAT_PROVIDER=cloudflare, and Claude needs claude`);
+  }
+  return login;
+}
+
+/** The real run. `login` = Claude's key, or Cloudflare's login for Gemma
+ * (eval-cli.ts checks that it fits the plan's model). `fakes` = for the tests, in place of the network. */
 export function createRunAll(
-  chatKey: string,
+  login: string | CloudflareLogin,
   tracing: TracingSettings,
   fakes: { fetch?: typeof fetch; exporter?: SpanExporter } = {},
 ): RunAll {
@@ -20,8 +35,8 @@ export function createRunAll(
     const environment = 'sdk-experiment';
     const processor = startTracing({ ...tracing, environment }, fakes.exporter);
     const { model, rules, version: promptVersion, set, planted } = plan;
-    const chat = createChatModel(chatKey, { model, fetch: fakes.fetch });
-    if (!chat) throw new Error('There is no key for Claude');
+    const chat = createChatModel(login, { model, fetch: fakes.fetch });
+    if (!chat) throw new Error('There is no login for the model');
     const client = new LangfuseClient(tracing);
     // With the time, so that the traces of an older run never count.
     const runName = `${plan.id}_${new Date().toISOString()}`;

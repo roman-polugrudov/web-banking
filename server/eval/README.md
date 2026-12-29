@@ -73,7 +73,7 @@ finds something it can't check in full. Beyond the two tables, it refuses:
 
 Build first, from the repo root: `npm run build -w server`. Then, from
 `server/`, with the chat and Langfuse keys in `server/.env`. Every run
-calls Claude and costs money:
+calls the real model, and Claude costs money:
 
 ```
 node --env-file=.env dist/src/admin/eval-cli.js cases
@@ -82,6 +82,11 @@ node --env-file=.env dist/src/admin/eval-cli.js cases --break rules
 node --env-file=.env dist/src/admin/eval-cli.js cases --break LOGIN_FAILURES_PER_EMAIL=8
 node --env-file=.env dist/src/admin/eval-cli.js held-out
 ```
+
+The free Gemma (D221) needs `CHAT_PROVIDER=cloudflare` and its two values in
+the environment, and `--model gemma-4-26b-a4b-it`. A `cases` run is 176
+answers, about 3,500 of the day's 10,000 free units, so start it on a fresh
+allowance (00:00 UTC): once that is used up, the run ends undecided.
 
 A run's **settings** are its model, prompt and effort (D159). What it
 **ran** is its cases, token cap and pass marks. A pass counts only for

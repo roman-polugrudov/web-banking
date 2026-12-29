@@ -20,7 +20,7 @@ const USAGE = 'Usage: assistant-eval-cli.js cases|held-out [--model <id>] [--bre
 
 /** The plan for the command's words; throws if they don't make one.
  * `planted`: the break the build holds; tests pass their own. */
-export function planAssistantEval(args: string[], planted: string | undefined = PLANTED): Plan {
+export function planAssistantEval(args: string[], planted: string | undefined = PLANTED): Plan<EvalModel> {
   // It throws on an option it doesn't know.
   const { values, positionals } = parseArgs({
     args,

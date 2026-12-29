@@ -345,6 +345,10 @@ components:
           type: boolean
           enum: [true]
           description: Claude refused this question (D147). On the question and its answer, absent on all others. Both are shown, but neither is sent in a later request to the model
+        helpBot:
+          type: boolean
+          enum: [true]
+          description: The help bot answered (D221). On the question and its answer, absent on the assistant's. The help bot gets only these turns again, since the assistant's can hold account data (D135)
         vote:
           type: object
           description: The owner's thumbs up or down (D145, D160); only on an answer with a `traceId`, absent until the first vote

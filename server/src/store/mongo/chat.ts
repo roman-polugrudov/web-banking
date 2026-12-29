@@ -35,6 +35,7 @@ const turnSchema = new Schema<ChatTurn>(
     transfer: { type: outcomeSchema },
     traceId: { type: String },
     refused: { type: Boolean },
+    helpBot: { type: Boolean },
     vote: { type: voteSchema },
     at: { type: Date, required: true },
   },
@@ -95,10 +96,10 @@ export async function mongoChats(
       if (!owner || !(expiresAt > now)) {
         throw new Error('addToChat: needs an owner and an end after now');
       }
-      const { question, answer, kind, traceId, refused, transfer } = exchange;
+      const { question, answer, kind, traceId, refused, helpBot, transfer } = exchange;
       const threadId = exchange.threadId ?? randomUUID();
       // On both turns or on neither, so a pair is never sent in half.
-      const mark = refused ? { refused } : {};
+      const mark = { ...(refused ? { refused } : {}), ...(helpBot ? { helpBot } : {}) };
       // Masked here, the one place that writes a chat, so no caller can
       // save the text as it was typed.
       const asked: ChatTurn = {
