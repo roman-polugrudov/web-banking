@@ -18,7 +18,9 @@ describe('chat', () => {
   ] as const)('%s: says how long, who answers, what not to type', (who, how) => {
     const text = chatNotice(who);
     expect(text).toContain(how);
-    expect(text).toContain('Claude');
+    // Not which AI: the server's setting picks it (D221), and the bot says.
+    expect(text).toContain('An AI answers here and can be wrong');
+    expect(text).not.toContain('Claude');
     expect(text).toContain('Langfuse');
     expect(text).toContain("Don't type personal details");
   });
