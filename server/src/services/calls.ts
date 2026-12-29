@@ -13,7 +13,9 @@ import type { CallRecord, CallTopic, Store } from '../store/store';
 
 const MINUTE_MS = 60 * 1000;
 // D10. Not in limits.ts, for the vote cap's reason (chat-votes.ts).
-export const ANSWER_MINUTES = 15; // the mail states it too
+// The mail states it too, and the bots' prompts (chat-rules.ts): a new
+// value is a new prompt, which needs its evals first (D138, D222).
+export const ANSWER_MINUTES = 15;
 const REJOIN_MINUTES = 60;
 export const HANG_UP_HOURS = 24; // the cookie's life too
 // Longer than a mailer waits (10 s): then the mail is not coming.

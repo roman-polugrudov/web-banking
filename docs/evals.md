@@ -116,6 +116,10 @@ Every run finished: no cut-off, bad reply, refusal, API error or timeout.
 Spent: $0.11 for both. Prompt 769cd9092db1 is the live one from this
 result on; the rest of the live settings are phase 8's.
 
+**Known limit:** the bot doesn't say that calls have caps (D201, D212), or
+that they can be off (D203). A user who follows its answer then sees the
+page's own message, such as "Too many video calls. Try again later."
+
 ## Defences against the OWASP Top 10 for LLM Applications 2026
 
 The list: <https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/>
