@@ -4,9 +4,10 @@
 // eval's job; no test calls a real model.
 import { describe, expect, it } from '@jest/globals';
 import { failedChecks, words } from '../src/admin/eval-checks';
-import { chatRules } from '../src/chat-rules';
+import { CLAUDE, chatRules, facts, GEMMA, SUPPORT_FACTS } from '../src/chat-rules';
 import * as limits from '../src/limits';
 import { REPLY_KINDS } from '../src/llm';
+import { ANSWER_MINUTES } from '../src/services/calls';
 import { REFRESH_LIFETIME_S } from '../src/services/tokens';
 import { Password } from '../src/validation';
 
@@ -144,5 +145,33 @@ describe('the rules themselves', () => {
   it('the only email is the shared demo receiver (D125)', () => {
     const emails = rules.match(/[^\s"@]+@[^\s"@]+\.[a-z]+/g);
     expect(new Set(emails)).toEqual(new Set(['demo-receiver@example.com']));
+  });
+});
+
+// WB-229: how to reach a person. Most who ask this bot are visitors, so it
+// says to log in first (the page sits behind the login guard).
+describe('Talk to support', () => {
+  it('both help bots know it', () => {
+    for (const ai of [CLAUDE, GEMMA]) expect(chatRules(limits, ai)).toContain(SUPPORT_FACTS);
+  });
+
+  it.each([
+    ['who', 'only when logged in'],
+    ['a visitor', 'A visitor must log in first'],
+    ['a demo (D201)', 'a demo account can use it too'],
+    ['where', '"Talk to support" on the Dashboard'],
+    ['what', 'a video call with support opens on that page'],
+    ['no promise', 'Support joins if they are free'],
+    ['the wait', 'If nobody joins within 15 minutes, the call ends'],
+    ['nothing else', "There is no phone number, email or text chat with a person"],
+  ])('%s: %s', (_name, text) => {
+    expect(SUPPORT_FACTS).toContain(text);
+    expect(ANSWER_MINUTES).toBe(15);
+  });
+
+  // The assistant carries `facts` (D187): with the support text in it, this
+  // bot's change would go live there too, before that bot's own eval.
+  it('is a text of its own, not in the facts that both bots share', () => {
+    expect(facts(limits)).not.toContain('Talk to support');
   });
 });
