@@ -22,7 +22,7 @@ const { buildBreak } = require('./assistant-break');
 const SERVER = join(__dirname, '..');
 const CLI = 'dist/src/admin/assistant-eval-cli.js';
 /** One eval on this machine at a time: each folder has its own spend
- * file, so two folders' evals at once could pass the $5 cap together. */
+ * file, so two folders' evals at once could pass the cap together. */
 const MACHINE_LOCK = join(tmpdir(), 'web-banking-assistant-eval.lock');
 /** The keys: never read here, only handed to the eval's process. */
 const ENV_FILE = process.env.EVAL_ENV_FILE || join(SERVER, '.env');

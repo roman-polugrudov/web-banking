@@ -1,5 +1,5 @@
-// What the assistant eval has spent (D181): at most $5 over every run of
-// it, kept in a file beside its results and committed with them. A run
+// What the assistant eval has spent (D181): at most CAP_DOLLARS over every
+// run of it, kept in a file beside its results and committed with them. A run
 // first spends the most it could cost, then is set to what it used, so a
 // run that crashes stays counted at its worst. One eval at a time: this
 // folder's lock, and the launcher's for the whole machine, since another
@@ -11,8 +11,9 @@ import { z } from 'zod';
 import { MAX_TOKENS } from '../llm-claude';
 import { type EvalModel, PRICES } from './eval-score';
 
-/** The developer's cap, in dollars, over every run (D181). */
-export const CAP_DOLLARS = 5;
+/** The developer's cap, in dollars, over every run (D181): $5, and $7 since
+ * round 2 (D222, inside D191's $10). */
+export const CAP_DOLLARS = 7;
 /** The most one model call can use. The code's caps keep a call's input
  * under about 18,000 tokens: the rules, the tools, CHAT_TURNS_SENT earlier
  * turns, and the run's own replies and tool results. Far under 100,000,

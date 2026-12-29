@@ -1,6 +1,6 @@
 // The assistant's eval run, from the command's words to its exit code
 // (box 95): phase 8's run rules (D138, D144) on the assistant's suite,
-// and D181's cap: no run starts that could take the spend past $5.
+// and D181's cap: no run starts that could take the spend past CAP_DOLLARS.
 
 import { join } from 'node:path';
 import { MODEL_RETRIES } from '../assistant/model';

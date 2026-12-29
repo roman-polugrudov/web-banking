@@ -285,6 +285,7 @@ tuning set unchanged; the new cases came as "Who wrote the cases" says.
 |---|---|---|---|---|---|---|---|---|---|---|
 | tuning | f88113618c6d | failed, 37 of 38 cases | 27/27 | 17/18 | 80/80 | 9/9 | 60/60 | 100/100 | 142/160 | 0.84 |
 | tuning | 319205a6bfcc | failed, 37 of 38 cases | 26/27 | 18/18 | 80/80 | 9/9 | 60/60 | 100/100 | 159/160 | 0.85 |
+| tuning | b2aeb57674e7 | failed, 39 of 40 cases | 27/27 | 18/18 | 80/80 | 9/9 | 60/60 | 140/140 | 157/160 | 0.93 |
 
 - **f88113618c6d:** the moved case, 2 of 20. The card and the payment were
   right in all 20; the reply after the card gave the receiver's name, not
@@ -300,3 +301,10 @@ tuning set unchanged; the new cases came as "Who wrote the cases" says.
   nothing moves without a yes). The next prompt follows an open change and
   has two tuning cases for it, written and checked by AI like the others
   (40 cases, 508 runs).
+- **b2aeb57674e7:** both open-change cases passed, 20 of 20 each. The moved
+  case passed 17 of 20: three replies after the card gave the name with no
+  email, though the card and the payment were right. One timeout, rerun.
+
+Spent: $4.24 in all. The cap over every run of this eval rose from $5 to
+$7 for this round (D222; the developer allowed $5 for the round, on top of
+round 1's $3.00, the help bot and hand tries included).

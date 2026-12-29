@@ -1,5 +1,5 @@
 // Runs the assistant's eval on the real Claude (box 95): every run costs
-// money, at most $5 over all of them (D181). Start it with
+// money, at most CAP_DOLLARS over all of them (D181). Start it with
 // server/eval/assistant-eval.js, which gives it a MongoDB of its own (D183).
 // How to run it, and the rules: server/eval/README.md.
 

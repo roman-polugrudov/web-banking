@@ -1,5 +1,5 @@
 // The assistant's eval command (box 95; D138, D144, D181): its runs one at
-// a time, each with its tokens, until the $5 cap; then phase 8's rules:
+// a time, each with its tokens, until the $7 cap; then phase 8's rules:
 // the score, its file, and no rerun to get a pass.
 import * as fs from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -32,7 +32,7 @@ describe('the runs', () => {
   it("a run's worst case: 4 tries x 9 steps x 2 sends, each 30,000 tokens in and 2,000 out", () => {
     expect(worst).toBeCloseTo(0.288); // on Haiku; twice that with a card's answer
     expect(worstRun('claude-haiku-5-5', 2)).toBeCloseTo(0.576);
-    expect(worstRun('claude-sonnet-5-5', 1)).toBeGreaterThan(CAP_DOLLARS); // so only Haiku's eval can start
+    expect(worstRun('claude-opus-5-5', 1)).toBeGreaterThan(CAP_DOLLARS); // so Opus's eval can never start
   });
   it('one at a time, each spending its worst case first, then what it used', async () => {
     const { parts, use } = reader(1_000_000); // $0.10 on Haiku
@@ -101,7 +101,7 @@ describe('the command', () => {
     expect(fs.existsSync(join(root, 'results'))).toBe(false); // phase 8's untouched
     expect(lines[0]).toMatch(/^PASSED: assistant_cases_/);
     expect(lines).toContainEqual(expect.stringMatching(/^Most output tokens 1 of /)); // one call's, not a run's
-    expect(lines.at(-1)).toMatch(/^Spent: \$0\.\d+ of \$5 in all \(D181\)$/);
+    expect(lines.at(-1)).toMatch(/^Spent: \$0\.\d+ of \$7 in all \(D181\)$/);
     await expect(command(root, fake())).rejects.toThrow(/Never rerun/);
   });
   it('a fail is saved for good', async () => {
@@ -115,7 +115,7 @@ describe('the command', () => {
     expect(exit).toBe(EXIT.undecided);
     expect(files(root)).toEqual(['spent.json']);
     expect(openSpend(join(root, 'assistant/results')).dollars).toBeCloseTo(0.007);
-    expect(lines.join('\n')).toMatch(/STOPPED at the \$5 cap \(D181\).*ask the developer/);
+    expect(lines.join('\n')).toMatch(/STOPPED at the \$7 cap \(D181\).*ask the developer/);
   });
   it('one eval at a time', async () => {
     const root = assistantRoot();
@@ -124,14 +124,14 @@ describe('the command', () => {
     other.close();
   });
   it("a model whose one run could pass the cap can't start", async () => {
-    const sonnet = ['cases', '--model', 'claude-sonnet-5-5'];
-    await expect(command(assistantRoot(), fake(), sonnet)).rejects.toThrow(/one claude-sonnet-5-5 run could cost \$5\.76: over the \$5 cap \(D181\)/);
+    const opus = ['cases', '--model', 'claude-opus-5-5'];
+    await expect(command(assistantRoot(), fake(), opus)).rejects.toThrow(/one claude-opus-5-5 run could cost \$11\.52: over the \$7 cap \(D181\)/);
   });
   it('a spent budget stops the command before any run', async () => {
     const root = assistantRoot();
     fs.mkdirSync(join(root, 'assistant/results'), { recursive: true });
-    fs.writeFileSync(join(root, 'assistant/results/spent.json'), '{"dollars":4.98}');
-    await expect(command(root, fake())).rejects.toThrow(/\$4\.98 of \$5 spent \(D181\)/);
+    fs.writeFileSync(join(root, 'assistant/results/spent.json'), '{"dollars":6.98}');
+    await expect(command(root, fake())).rejects.toThrow(/\$6\.98 of \$7 spent \(D181\)/);
     expect(files(root)).toEqual(['spent.json']);
   });
 });

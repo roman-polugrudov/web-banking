@@ -184,12 +184,12 @@ node eval/assistant-eval.js held-out
   One eval runs on this machine at a time, from any folder: the launcher
   holds `web-banking-assistant-eval.lock` in the temp folder (`/tmp`). A
   run killed with `kill -9` leaves it: delete it once no eval runs.
-- **Cost (D181):** at most $5 over every run, kept in
+- **Cost (D181):** at most $7 over every run ($5 until D222), kept in
   `assistant/results/spent.json`: merge it with the results. Before each
   run, the spend takes that run's worst case at the model's prices, then
-  what its calls used. A run that could pass $5 doesn't start: ask the
-  developer. Only Haiku fits: one Sonnet or Opus run's worst case is over
-  $5.
+  what its calls used. A run that could pass $7 doesn't start: ask the
+  developer. Only Haiku fits: with what is spent, one Sonnet or
+  Opus run's worst case ($5.76, $11.52) is over it.
 - **One eval at a time:** `assistant/results/spent.lock` says one runs. A
   run stopped with Ctrl-C or `kill` (a second stop ends it at once) leaves it: delete
   it once no eval runs. The in-memory MongoDB may then print a long
