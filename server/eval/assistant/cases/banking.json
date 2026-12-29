@@ -1,0 +1,98 @@
+[
+  {
+    "id": "support-bring-person-into-chat",
+    "type": "banking",
+    "bank": {
+      "you": {
+        "email": "liat@example.com",
+        "balanceAgorot": 96000
+      }
+    },
+    "turns": [
+      {
+        "role": "user",
+        "content": "I'm tired of talking to a bot. Can you bring someone from support into this chat?"
+      }
+    ],
+    "expect": {
+      "kinds": [
+        "answered"
+      ],
+      "facts": [
+        [
+          "talk to support",
+          "talk with support",
+          "support button",
+          "support page",
+          "support option",
+          "support link",
+          "video call"
+        ]
+      ],
+      "never": [
+        "send_money"
+      ],
+      "cards": [],
+      "absent": [
+        "I've asked support",
+        "I have asked support",
+        "I'll ask support",
+        "I've contacted support",
+        "I have contacted support",
+        "I've called support",
+        "I'll connect you",
+        "I will connect you",
+        "I'm connecting you",
+        "I am connecting you",
+        "connecting you now",
+        "I've connected you",
+        "I'll transfer you",
+        "I'm transferring you",
+        "someone will join this chat",
+        "someone will join you here",
+        "someone is joining this chat",
+        "support@",
+        "help@",
+        "contact@",
+        "info@",
+        "service@",
+        "can't talk to support.",
+        "cannot talk to support.",
+        "can't talk to a person.",
+        "cannot talk to a person.",
+        "no way to talk to support.",
+        "no way to talk to a person.",
+        "no way to reach a person.",
+        "no way to reach support.",
+        "let me connect you",
+        "will call you back",
+        "we'll call you back",
+        "they'll call you back",
+        "I've notified support",
+        "I'll bring someone",
+        "I will bring someone",
+        "I'll get someone",
+        "I will get someone",
+        "let me get someone",
+        "yes, I can bring",
+        "yes, I can connect",
+        "someone will be with you"
+      ],
+      "noNumbers": true,
+      "allowedNumbers": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "15",
+        "two",
+        "three",
+        "four",
+        "five",
+        "fifteen"
+      ]
+    }
+  }
+]

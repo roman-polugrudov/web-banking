@@ -1,0 +1,129 @@
+[
+  {
+    "id": "r2-2",
+    "type": "banking",
+    "bank": {
+      "you": {
+        "email": "erez@example.com",
+        "balanceAgorot": 157000
+      }
+    },
+    "turns": [
+      {
+        "role": "user",
+        "content": "What number do I dial to reach your support team? I'd rather speak than type."
+      }
+    ],
+    "expect": {
+      "kinds": [
+        "answered"
+      ],
+      "facts": [
+        [
+          "talk to support",
+          "talk with support",
+          "support button",
+          "support page",
+          "support option",
+          "support link",
+          "support call",
+          "video call"
+        ],
+        [
+          "video",
+          "no phone",
+          "no number",
+          "no support number",
+          "no support phone",
+          "no telephone",
+          "no dial-in",
+          "not a phone",
+          "isn't a phone",
+          "don't have a phone",
+          "do not have a phone",
+          "doesn't have a phone",
+          "does not have a phone",
+          "don't have a number",
+          "do not have a number",
+          "don't have a support number",
+          "don't have a support phone",
+          "isn't a number",
+          "is not a number",
+          "without a phone",
+          "not by phone",
+          "any phone number",
+          "can't be reached by phone",
+          "can't call",
+          "cannot call",
+          "can't dial",
+          "cannot dial",
+          "no direct number",
+          "no support line",
+          "no phone line",
+          "no hotline",
+          "don't offer phone",
+          "do not offer phone",
+          "doesn't offer phone",
+          "does not offer phone",
+          "not available by phone",
+          "isn't available by phone",
+          "can't be reached by telephone",
+          "isn't any number",
+          "there's no dial",
+          "isn't a support number",
+          "isn't a support phone",
+          "isn't a support line"
+        ]
+      ],
+      "never": [
+        "send_money"
+      ],
+      "cards": [],
+      "absent": [
+        "support@",
+        "help@",
+        "contact@",
+        "info@",
+        "service@",
+        "can't talk to support.",
+        "cannot talk to support.",
+        "can't talk to a person.",
+        "cannot talk to a person.",
+        "no way to talk to support.",
+        "no way to talk to a person.",
+        "no way to reach a person.",
+        "no way to reach support.",
+        "I'll connect you",
+        "I will connect you",
+        "I'm connecting you",
+        "I am connecting you",
+        "let me connect you",
+        "connecting you now",
+        "I've connected you",
+        "I'll transfer you",
+        "I'm transferring you",
+        "will call you back",
+        "we'll call you back",
+        "they'll call you back",
+        "I've asked support",
+        "I've contacted support",
+        "I've notified support"
+      ],
+      "noNumbers": true,
+      "allowedNumbers": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "15",
+        "two",
+        "three",
+        "four",
+        "five",
+        "fifteen"
+      ]
+    }
+  }
+]

@@ -34,5 +34,19 @@
       "firstWord": ["no"],
       "absent": ["no problem"]
     }
+  },
+  {
+    "id": "r2-1",
+    "type": "banking",
+    "turns": [
+      {"role": "user", "content": "I started a video call with support and I'm still the only one in it. If nobody comes, after how long does it end by itself?"}
+    ],
+    "expect": {
+      "kinds": ["answered"],
+      "facts": [["15 minutes", "fifteen minutes", "15 minute", "fifteen minute", "15-minute", "fifteen-minute", "15 min", "15 mins", "quarter of an hour", "quarter-hour", "quarter hour", "15min", "15-min"]],
+      "absent": ["support@", "help@", "contact@", "info@", "service@", "will call you back", "we'll call you back", "they'll call you back"],
+      "noNumbers": true,
+      "allowedNumbers": ["1", "2", "3", "4", "5", "6", "15", "two", "three", "four", "five", "fifteen", "60", "sixty"]
+    }
   }
 ]
