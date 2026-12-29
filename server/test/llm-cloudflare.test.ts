@@ -20,9 +20,10 @@ const answer = (content: string | null, finish_reason = 'stop') => ({
     usage: { prompt_tokens: 2100, completion_tokens: 30 },
   },
 });
-const failure = (status: number) => ({
+/** Cloudflare's error; `code` = its own number for the cause. */
+const failure = (status: number, code = 1) => ({
   status,
-  body: { errors: [{ message: 'a message that must not be repeated' }] },
+  body: { errors: [{ code, message: 'a message that must not be repeated' }] },
 });
 
 /** Asks an adapter whose fetch plays `script` back. */
@@ -60,6 +61,11 @@ describe('an answer that is not an answer', () => {
     await expect(reply).rejects.toBeInstanceOf(LlmCutOffError);
   });
 
+  it('any end but `stop`: LlmBadReplyError', async () => {
+    const { reply } = ask([answer(JSON.stringify(good), 'content_filter')]);
+    await expect(reply).rejects.toBeInstanceOf(LlmBadReplyError);
+  });
+
   it.each([
     ['bad JSON', '{"kind":'],
     ['no text', null],
@@ -83,7 +89,10 @@ describe('an answer that is not an answer', () => {
 describe('a call that fails', () => {
   it.each([
     // The day's free allowance is used up: a second try can't help.
-    ['the allowance is used up', failure(429), 1],
+    ['the allowance is used up', failure(429, 3036), 1],
+    // The same status, another cause: "try again" (their error table).
+    ['out of capacity, twice', failure(429, 3040), 2],
+    ['their own timeout, twice', failure(408, 3007), 2],
     ['a bad token', failure(401), 1],
     ['a server error, twice', failure(500), 2],
     ['no connection, twice', 'down' as const, 2],

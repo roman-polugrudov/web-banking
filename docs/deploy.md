@@ -233,8 +233,8 @@ with an AI tool, a file in this repo or a `VITE_` variable.
 | 7: two questions to ask | done 2026-12-01: he reported a yes to both |
 | 8: Render | the deployed chat check (the done-when); the Claude key only after the held-out eval passes |
 
-The server's env names (all optional; without the Claude key only chat is
-off, D143):
+The server's env names (all optional; without the login of the AI that
+`CHAT_PROVIDER` picks, only chat is off, D143):
 
 | Name | What it is |
 |---|---|
@@ -321,4 +321,4 @@ off, D143):
    error, never a bill (the Workers Free plan), and chat answers 503.
    **Back to Claude:** a `CHAT_ANTHROPIC_API_KEY` with credit, and
    `CHAT_PROVIDER` set to `claude`. Both bots are then on, with the prompts
-   that passed before.
+   that were live before.

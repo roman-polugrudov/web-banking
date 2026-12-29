@@ -5,10 +5,23 @@ import { LangfuseClient } from '@langfuse/client';
 import type { SpanExporter } from '@opentelemetry/sdk-trace-base';
 import { createChatModel } from '../chat-model';
 import type { TracingSettings } from '../config-chat';
-import type { CloudflareLogin } from '../llm-cloudflare';
+import { CLOUDFLARE_MODEL, type CloudflareLogin } from '../llm-cloudflare';
 import { startTracing } from '../tracing';
 import type { RunAll } from './eval-command';
 import { countTraces, runExperiment } from './eval-langfuse';
+
+/** The login for `model`, or throws: a run on the other AI would be saved
+ * under this one's name. */
+export function loginFor(
+  model: string,
+  { chatKey, cloudflare }: { chatKey?: string; cloudflare?: CloudflareLogin },
+): string | CloudflareLogin {
+  const login = model === CLOUDFLARE_MODEL ? cloudflare : chatKey;
+  if (!login) {
+    throw new Error(`${CLOUDFLARE_MODEL} needs CHAT_PROVIDER=cloudflare, and Claude needs claude`);
+  }
+  return login;
+}
 
 /** The real run. `login` = Claude's key, or Cloudflare's login for Gemma
  * (eval-cli.ts checks that it fits the plan's model). `fakes` = for the tests, in place of the network. */

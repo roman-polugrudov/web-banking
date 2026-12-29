@@ -102,6 +102,9 @@ export interface ChatTurn {
   /** On a refused question and its answer: neither is sent in a later
    * request to the model (D147). */
   refused?: true;
+  /** On both turns of the help bot's pairs. It gets no other saved turns:
+   * the assistant's can hold a balance or a transfer (D135, D221). */
+  helpBot?: true;
   /** Answers only: the owner's thumbs up or down (D145, D160). */
   vote?: Vote;
   at: Date;
@@ -144,6 +147,7 @@ export interface Exchange {
   transfer?: CardOutcome;
   traceId?: string;
   refused?: true; // marks both turns (D147)
+  helpBot?: true; // marks both turns (D221)
   /** Used only if this starts a new chat; absent = the store makes one. */
   threadId?: string;
 }

@@ -73,7 +73,7 @@ finds something it can't check in full. Beyond the two tables, it refuses:
 
 Build first, from the repo root: `npm run build -w server`. Then, from
 `server/`, with the chat and Langfuse keys in `server/.env`. Every run
-calls Claude and costs money:
+calls the real model, and Claude costs money:
 
 ```
 node --env-file=.env dist/src/admin/eval-cli.js cases

@@ -61,6 +61,11 @@ const Completion = z.object({
   }),
 });
 
+// Cloudflare's own number for an error's cause.
+const Failure = z.object({ errors: z.tuple([z.object({ code: z.number() })], z.unknown()) });
+/** "You have used up your daily free allocation" (their error table). */
+const ALLOWANCE_USED_UP = 3036;
+
 /** Turns the model's reply into ours, or throws. */
 function read(body: unknown): LlmReply {
   const parsed = Completion.safeParse(body);
@@ -72,6 +77,9 @@ function read(body: unknown): LlmReply {
   // First: a cut-off text can still be valid JSON.
   if (finish_reason === 'length') {
     throw new LlmCutOffError('Cloudflare: cut off at max_tokens');
+  }
+  if (finish_reason !== 'stop') {
+    throw new LlmBadReplyError('Cloudflare: an unexpected end');
   }
   try {
     return {
@@ -128,10 +136,15 @@ export function createCloudflareLlm(
             signal: AbortSignal.any([one, total]),
           });
           if (res.ok) return { json: await res.json() };
-          // 4xx: a bad token, or the day's free allowance is used up (429).
-          // The status only: their text can repeat what we sent.
-          const error = new LlmUnavailableError(`Cloudflare: HTTP ${res.status}`);
-          return { retry: res.status >= 500, error };
+          // The two numbers only: their text can repeat what we sent.
+          const { status } = res;
+          const cause = Failure.safeParse(await res.json().catch(() => undefined));
+          const code = cause.success ? cause.data.errors[0].code : undefined;
+          const error = new LlmUnavailableError(`Cloudflare: HTTP ${status}, code ${code ?? 'unknown'}`);
+          // 408 is their timeout. 429 is "busy, try again", or the day's
+          // free allowance, which another try can't bring back.
+          const busy = status === 408 || (status === 429 && code !== ALLOWANCE_USED_UP);
+          return { retry: busy || status >= 500, error };
         } catch (err) {
           if (one.aborted || total.aborted) {
             const error = new LlmTimeoutError('Cloudflare: time budget used up');

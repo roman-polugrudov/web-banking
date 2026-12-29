@@ -733,8 +733,8 @@ paths:
         the browser, and the assistant goes on with its thread (D165). It
         reads the viewer's own balance and recent transactions through
         tools (D164), other people's emails masked; no other account's
-        data reaches the model. When the assistant is off (its checkpoints
-        could not be set up, or LangChain's own logging or tracing is
+        data reaches the model. When the assistant is off (the chat runs
+        on Cloudflare's free model (D221), its checkpoints could not be set up, or LangChain's own logging or tracing is
         switched on), the FAQ bot answers instead, as for visitors: no
         account data and no transfers (D177). The question and its answer are saved
         together, with emails and 6-digit codes masked, so the returned

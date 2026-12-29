@@ -4,7 +4,9 @@ import request = require('supertest');
 import { afterEach, describe, expect, it } from '@jest/globals';
 import { setLangfuseTracerProvider } from '@langfuse/tracing';
 import { InMemorySpanExporter } from '@opentelemetry/sdk-trace-base';
+import { planAssistantEval } from '../src/admin/assistant-eval-suite';
 import { planEval } from '../src/admin/eval-plan';
+import { loginFor } from '../src/admin/eval-wiring';
 import { createChatModel } from '../src/chat-model';
 import { chatRules, GEMMA } from '../src/chat-rules';
 import { loadChat } from '../src/config-chat';
@@ -106,5 +108,13 @@ describe('the bot on Cloudflare', () => {
     const broken = planEval(['cases', '--model', CLOUDFLARE_MODEL, '--break', 'PASSCODE_TRIES=9']);
     expect(broken.rules).toBe(chatRules({ ...limits, PASSCODE_TRIES: 9 }, GEMMA));
     expect(broken.normal).toBe(plan.settings);
+  });
+
+  it('the eval never mixes the two up; the assistant never runs on Gemma', () => {
+    expect(loginFor(CLOUDFLARE_MODEL, { cloudflare: login })).toBe(login);
+    expect(loginFor('claude-haiku-5-5', { chatKey: claudeKey })).toBe(claudeKey);
+    expect(() => loginFor(CLOUDFLARE_MODEL, { chatKey: claudeKey })).toThrow(/CHAT_PROVIDER/);
+    expect(() => loginFor('claude-haiku-5-5', { cloudflare: login })).toThrow(/CHAT_PROVIDER/);
+    expect(() => planAssistantEval(['cases', '--model', CLOUDFLARE_MODEL])).toThrow(/--model/);
   });
 });

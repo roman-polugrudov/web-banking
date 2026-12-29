@@ -157,9 +157,11 @@ export async function answerChat(deps: Deps, asker: Asker, message: string) {
   await countMessage(asker.caps, asker.now.getTime());
   // Only `role` and `content`: ids, times and traces stay here. The
   // refused turns are dropped before the slice (D147), so they take none of
-  // its places. An even number of turns, so the first one sent is a question.
+  // its places. Only this bot's own turns: the assistant saves in the same
+  // chat, and its answers can hold a balance (D135, D221). A turn from
+  // before the mark isn't sent either. An even number of turns, so the first one sent is a question.
   const saved = (chat?.turns ?? [])
-    .filter((turn) => !turn.refused)
+    .filter((turn) => turn.helpBot && !turn.refused)
     .slice(-CHAT_TURNS_SENT)
     .map(({ role, content }) => ({ role, content }));
   // Made before the call, so a new chat's first trace has it too (D153).
@@ -188,7 +190,7 @@ export async function answerChat(deps: Deps, asker: Asker, message: string) {
     asker.owner,
     // Only a new chat's id: if cleanup has just removed the old chat, the
     // store makes a new one, so two chats never share an id.
-    { question: message, answer, kind, traceId, refused, threadId: newThreadId },
+    { question: message, answer, kind, traceId, refused, helpBot: true, threadId: newThreadId },
     asker.now,
     asker.expiresAt,
   );

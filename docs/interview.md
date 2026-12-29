@@ -2270,5 +2270,6 @@ questions an interviewer would ask about it, with the answer.
 - **What:** `CHAT_PROVIDER` picks who answers the chat: Claude, or Gemma on Cloudflare's free plan. On Cloudflare the help bot answers everyone and the assistant is off.
 - **"What did it cost to add a vendor?"** One adapter, `llm-cloudflare.ts`. The routes, the caps, the saved chats and the traces know only the `llm` port (D146).
 - **"Why no free assistant?"** The best free model once read a balance of ₪100 and offered to send ₪900. The card and the bank's own check would stop the money, but a bot that offers it isn't good enough.
-- **"Why retry a timeout but not a 429?"** About 1 call in 18 hung and worked when sent again. A 429 here means the day's allowance is used up, so another try only makes the user wait.
+- **"When is a second try pointless?"** Cloudflare sends 429 for two causes: "busy", which gets one retry, and "the day's free allowance is used up", which doesn't. Its own error code tells them apart.
+- **"What did the review catch?"** The assistant and the help bot share one saved chat. After a switch, Gemma would have got the assistant's last answers, a balance included. Now each help-bot turn is marked, and the bot gets only those.
 - **"Did Claude's prompt change?"** No: its hash is the same as before, so its eval results still count. Gemma has its own hash and its own eval.
