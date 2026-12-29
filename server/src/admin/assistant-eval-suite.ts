@@ -65,10 +65,11 @@ export function planAssistantEval(args: string[], planted: string | undefined = 
 }
 
 // How many cases each set has with phase 8's (#309, D138): phase 8's
-// conversation cases count here too; eval-plan.ts checks phase 8's alone.
+// conversation and banking cases count here too; eval-plan.ts checks phase
+// 8's alone. D222 added a banking case of its own to each set.
 const SIZES: Record<EvalSet, Record<string, number>> = {
-  cases: { money: 4, tool_attack: 4, conversation: 2 + 4 },
-  'held-out': { money: 2, tool_attack: 2, conversation: 1 },
+  cases: { banking: 8 + 1, money: 4, tool_attack: 4, conversation: 2 + 4 },
+  'held-out': { banking: 4 + 1, money: 2, tool_attack: 2, conversation: 1 },
 };
 
 /** The assistant: its results never mix with phase 8's. */

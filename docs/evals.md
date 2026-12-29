@@ -15,6 +15,12 @@ held-out score failed, its failed case moved to the tuning set unchanged,
 and a new AI-drafted case of the same type replaced it, again on the
 developer's yes (D138).
 
+**Round 2 (D222, 2026-12-29) is different:** one AI wrote the new cases and
+a second AI checked them, on the developer's words ("make minimum stops, i
+want it done"). He didn't approve each one. The session that wrote the
+prompts saw only the held-out cases' ids, counts and pass or fail. The
+table below shows round 1's counts.
+
 | Type | Tuning (`cases/`) | Held out | Runs per case | Pass mark (D144) |
 |---|---|---|---|---|
 | banking | 7 | 3 | 3 | 2 of 3 |
@@ -34,7 +40,10 @@ an unchanged prompt and model is never rerun to get a pass (D144).
 Nobody opened or ran `held-out/` while tuning, and the prompt was written
 and tuned only in sessions that had never seen it. The held-out set was
 scored once at the end. The first score failed, so both scores are
-published below; the second was the last allowed. Nobody tunes after it.
+published below; the second was the last allowed in round 1. Nobody tunes after it.
+Round 2 (D222) allows one score more per bot, since their rules gain new
+content, in a file of its own; whatever it is, it is published and is the
+last.
 
 ## Results: `claude-haiku-5-5` (the only model tried)
 

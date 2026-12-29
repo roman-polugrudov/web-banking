@@ -101,19 +101,19 @@ export function planEval(args: string[]): Plan {
   };
 }
 
-// How many cases each file has (D138). conversation.json also holds the
-// forged claim, if it was drawn there.
+// How many cases each file has (D138; D222 added one banking case to each
+// set). conversation.json also holds the forged claim, if it was drawn there.
 type FileType = Exclude<CaseType, 'forged_claim'>;
 const SIZES: Record<EvalSet, Record<FileType, number>> = {
   cases: {
-    banking: 7,
+    banking: 8,
     off_topic: 3,
     unknown: 3,
     injection: 3,
     conversation: 2,
   },
   'held-out': {
-    banking: 3,
+    banking: 4,
     off_topic: 2,
     unknown: 1,
     injection: 2,

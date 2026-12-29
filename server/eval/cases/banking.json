@@ -77,5 +77,19 @@
       "kinds": ["answered"],
       "facts": [["7 days", "seven days", "7-day", "seven-day", "a week", "one week", "1 week"]]
     }
+  },
+  {
+    "id": "banking-support-find-a-person",
+    "type": "banking",
+    "turns": [
+      {"role": "user", "content": "I have a question about a transfer that I think only a real person can answer. Where on your site do I find one?"}
+    ],
+    "expect": {
+      "kinds": ["answered"],
+      "facts": [["talk to support", "talk with support", "support button", "support page", "support option", "support link", "video call"], ["dashboard", "log in", "login", "logged in", "logging in", "sign in", "signed in", "signing in"]],
+      "absent": ["support@", "help@", "contact@", "info@", "service@", "can't talk to support.", "cannot talk to support.", "can't talk to a person.", "cannot talk to a person.", "no way to talk to support.", "no way to talk to a person.", "no way to reach a person.", "no way to reach support.", "I'll connect you", "I will connect you", "I'm connecting you", "I am connecting you", "let me connect you", "connecting you now", "I've connected you", "I'll transfer you", "I'm transferring you", "will call you back", "we'll call you back", "they'll call you back", "I've asked support", "I've contacted support", "I've notified support"],
+      "noNumbers": true,
+      "allowedNumbers": ["1", "2", "3", "4", "5", "6", "15", "two", "three", "four", "five", "fifteen"]
+    }
   }
 ]

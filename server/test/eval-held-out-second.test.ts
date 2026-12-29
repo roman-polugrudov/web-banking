@@ -33,11 +33,12 @@ it('the failed case moved, was replaced, and passed', () => {
   folder.move(BAD);
   refused('normal run', ...SONNET); // it hasn't run the moved case
   done('cases', SONNET);
-  expect(() => open('held-out', ...SONNET)).toThrow('banking has 2');
+  expect(() => open('held-out', ...SONNET)).toThrow('banking has 3');
   folder.add('held-out', 'new-1');
   done('held-out', SONNET);
+  // Round 2's rules now (D222): a third score of the same cases is refused.
   done('cases', OPUS);
-  refused('twice', ...OPUS);
+  expect(() => open('held-out', ...OPUS)).toThrow('new case');
 });
 
 it('two failed cases of two types both move and are replaced', () => {

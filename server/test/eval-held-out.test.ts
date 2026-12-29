@@ -21,7 +21,7 @@ it('needs a normal pass on the tuning cases as they are now', () => {
   folder.add('cases', 'new-1');
   refused('normal run', ...SONNET); // it passed without new-1
   done('cases', SONNET);
-  expect(open('held-out', ...SONNET).cases).toHaveLength(9);
+  expect(open('held-out', ...SONNET).cases).toHaveLength(10);
 });
 
 it.each(['fails', 'crashes'])('a tuning run that %s stops it', (how) => {

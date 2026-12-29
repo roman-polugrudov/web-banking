@@ -42,7 +42,7 @@ it('a pass: exit 0, the report, and the result', async () => {
   expect(EXIT).toEqual({ passed: 0, crashed: 1, undecided: 2, failed: 3 });
   expect(await run(['cases'])).toBe(0);
   expect(printed).toMatch(/^PASSED: cases_claude-haiku-5-5_/);
-  expect(printed).toMatch(/\nTraces: 156 of 156 replies linked, 156 of 156 /);
+  expect(printed).toMatch(/\nTraces: 159 of 159 replies linked, 159 of 159 /);
   expect(result()).toMatchObject({ status: 'done', passed: true });
 });
 
@@ -60,7 +60,7 @@ it('a fail: exit 3, and the same run is refused before any call', async () => {
 it('an outage alone: exit 2, no score, and it may run again', async () => {
   expect(await run(['cases'], play('', true))).toBe(2);
   expect(printed).toBe(
-    'UNDECIDED, so no score: 1 of the 156 runs that started had no ' +
+    'UNDECIDED, so no score: 1 of the 159 runs that started had no ' +
       'result (API errors 4, timeouts 0). It may run again\n',
   );
   expect(folder.results()).toEqual([]);
@@ -148,13 +148,13 @@ it('the score is saved and printed before Langfuse is asked', async () => {
   });
   expect(await run(['cases'], runAll)).toBe(0);
   expect(seen).toEqual(['done PASSED']);
-  const text = 'WARNING: 156 of 156 replies linked, unknown of 156 traces';
+  const text = 'WARNING: 159 of 159 replies linked, unknown of 159 traces';
   expect(printed).toContain(text);
 });
 
 it.each([
-  ['a lost link', [1, 0], '155 of 156 replies linked, 156 of 156 traces'],
-  ['a lost trace', [0, 1], '156 of 156 replies linked, 155 of 156 traces'],
+  ['a lost link', [1, 0], '158 of 159 replies linked, 159 of 159 traces'],
+  ['a lost trace', [0, 1], '159 of 159 replies linked, 158 of 159 traces'],
 ])('%s is a warning, and the score stays', async (_name, less, text) => {
   expect(await run(['cases'], play('', false, less))).toBe(0);
   expect(printed).toContain(`\nWARNING: ${text} in Langfuse`);

@@ -36,7 +36,7 @@ describe('the real prompt', () => {
     done('cases', SONNET, 'cases-banking-0');
     open('cases', ...OPUS); // started, never saved
     folder.add('cases', 'new-1');
-    expect(open('cases').cases).toHaveLength(19);
+    expect(open('cases').cases).toHaveLength(20);
     for (const model of [SONNET, OPUS]) {
       expect(() => open('cases', ...model)).toThrow('D144');
     }

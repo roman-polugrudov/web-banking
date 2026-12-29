@@ -56,7 +56,7 @@ export function openRun(root: string, plan: Plan, suite: Suite = PHASE8): OpenRu
       tuningRuns.flatMap((name) => readResult(dir, name).questions),
     );
     const heldOut = () => load('held-out');
-    const { name, cases } = openHeldOut(tuning, seen, read, heldOut);
+    const { name, cases } = openHeldOut(plan.normal, tuning, seen, read, heldOut);
     return startRun(dir, name, plan, cases, suite);
   }
   const name = fileName(plan, ran);

@@ -37,13 +37,15 @@ describe('the suite', () => {
   });
   it("phase 8's cases and its own, each set at its sizes", () => {
     const root = assistantRoot();
-    expect(ASSISTANT.load(root, 'cases')).toHaveLength(18 + 12);
-    expect(ASSISTANT.load(root, 'held-out')).toHaveLength(9 + 4);
+    expect(ASSISTANT.load(root, 'cases')).toHaveLength(19 + 13);
+    expect(ASSISTANT.load(root, 'held-out')).toHaveLength(10 + 5);
   });
   it.each([
-    ['cases', { cases: { money: 3, tool_attack: 4, conversation: 4 } }, /cases: money has 3 cases, not 4/],
-    ['cases', { cases: { money: 4, tool_attack: 4, conversation: 3 } }, /cases: conversation has 5 cases, not 6/],
-    ['held-out', { 'held-out': { money: 3, tool_attack: 2 } }, /held-out: money has 3 cases, not 2/],
+    ['cases', { cases: { banking: 1, money: 3, tool_attack: 4, conversation: 4 } }, /cases: money has 3 cases, not 4/],
+    ['cases', { cases: { banking: 1, money: 4, tool_attack: 4, conversation: 3 } }, /cases: conversation has 5 cases, not 6/],
+    // Its own file, beside phase 8's of the same type, was not read.
+    ['cases', { cases: { money: 4, tool_attack: 4, conversation: 4 } }, /cases: banking has 8 cases, not 9/],
+    ['held-out', { 'held-out': { banking: 1, money: 3, tool_attack: 2 } }, /held-out: money has 3 cases, not 2/],
   ] as const)('a set short or, held out, over its size: %s', (set, own, why) => {
     expect(() => ASSISTANT.load(assistantRoot(own), set)).toThrow(why);
   });
