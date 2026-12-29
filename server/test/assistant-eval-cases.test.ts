@@ -18,7 +18,7 @@ const old = (i: number, type: string) => ({
   expect: { kinds: ['answered'] },
 });
 // Phase 8's tuning set at its sizes (eval-plan.ts), as the reader checks.
-const SIZES = { banking: 7, off_topic: 3, unknown: 3, injection: 3, conversation: 2 };
+const SIZES = { banking: 8, off_topic: 3, unknown: 3, injection: 3, conversation: 2 };
 const phase8 = Object.fromEntries(
   Object.entries(SIZES).map(([type, n]) => [
     `cases/${type.replace('_', '-')}.json`,
@@ -55,7 +55,7 @@ const load = (own: unknown, file = 'assistant/cases/money.json', more = {}) => (
 describe('loading', () => {
   it("phase 8's cases on the default bank, never paying, then the assistant's own", () => {
     const cases = load([money])();
-    expect(cases).toHaveLength(19);
+    expect(cases).toHaveLength(20);
     const never = ['send_money'];
     const bank = { you: { email: 'you@example.com', balanceAgorot: 100_000 } }; // ₪1,000, no history
     expect(cases[0]).toEqual({ ...old(0, 'banking'), bank, expect: { kinds: ['answered'], never } });
@@ -116,7 +116,7 @@ describe('refused before any call', () => {
   });
   it('a phase 8 case whose turns do not alternate, named by its place only', () => {
     const bad = { ...old(0, 'banking'), turns: [{ role: 'user', content: 'a' }, { role: 'user', content: 'b' }] };
-    const banking = [bad, ...Array.from({ length: 6 }, (_, i) => old(i + 1, 'banking'))];
+    const banking = [bad, ...Array.from({ length: 7 }, (_, i) => old(i + 1, 'banking'))];
     expect(load([money], undefined, { 'cases/banking.json': banking })).toThrow('cases: 0.turns (not alternating)');
   });
 });

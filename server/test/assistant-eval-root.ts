@@ -7,8 +7,8 @@ import type { Spend } from '../src/admin/assistant-eval-spend';
 import { evalFolder } from './eval-folder';
 
 const OWN = {
-  cases: { money: 4, tool_attack: 4, conversation: 4 },
-  'held-out': { money: 2, tool_attack: 2 },
+  cases: { banking: 1, money: 4, tool_attack: 4, conversation: 4 },
+  'held-out': { banking: 1, money: 2, tool_attack: 2 },
 };
 const bank = { you: { email: 'you@example.com', balanceAgorot: 100_000 } };
 

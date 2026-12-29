@@ -13,7 +13,7 @@ import type { RunResult } from '../src/admin/eval-run';
 const TYPES: CaseType[] = 'banking off_topic unknown injection conversation'
   .split(' ')
   .map((type) => type as CaseType);
-const SIZES = { cases: [7, 3, 3, 3, 2], 'held-out': [3, 2, 1, 2, 1] };
+const SIZES = { cases: [8, 3, 3, 3, 2], 'held-out': [4, 2, 1, 2, 1] };
 type SetName = keyof typeof SIZES;
 
 /** A folder with both sets of cases, and ways to change it. */

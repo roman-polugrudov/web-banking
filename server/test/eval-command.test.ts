@@ -153,8 +153,8 @@ it('the score is saved and printed before Langfuse is asked', async () => {
 });
 
 it.each([
-  ['a lost link', [1, 0], '155 of 156 replies linked, 156 of 156 traces'],
-  ['a lost trace', [0, 1], '156 of 156 replies linked, 155 of 156 traces'],
+  ['a lost link', [1, 0], '158 of 159 replies linked, 159 of 159 traces'],
+  ['a lost trace', [0, 1], '159 of 159 replies linked, 158 of 159 traces'],
 ])('%s is a warning, and the score stays', async (_name, less, text) => {
   expect(await run(['cases'], play('', false, less))).toBe(0);
   expect(printed).toContain(`\nWARNING: ${text} in Langfuse`);

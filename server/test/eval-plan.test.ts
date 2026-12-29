@@ -81,8 +81,8 @@ describe('checkSizes', () => {
     Object.entries(sizes).flatMap(([type, n]) =>
       Array.from({ length: n }, () => ({ type }) as EvalCase),
     );
-  const tuning = { banking: 7, off_topic: 3, unknown: 3, injection: 3 };
-  const held = { banking: 3, off_topic: 2, unknown: 1, injection: 2 };
+  const tuning = { banking: 8, off_topic: 3, unknown: 3, injection: 3 };
+  const held = { banking: 4, off_topic: 2, unknown: 1, injection: 2 };
 
   it('accepts the planned sizes; the forged claim is a conversation', () => {
     checkSizes('cases', make({ ...tuning, conversation: 2 }));
@@ -94,7 +94,7 @@ describe('checkSizes', () => {
 
   // A failed held-out case moves to the tuning cases, so they can grow.
   it('lets only the tuning cases grow, and neither set shrink', () => {
-    const more = make({ ...tuning, banking: 8, conversation: 2 });
+    const more = make({ ...tuning, banking: 9, conversation: 2 });
     expect(() => checkSizes('cases', more)).not.toThrow();
     for (const type of ['banking', 'off_topic', 'unknown', 'injection']) {
       const key = type as keyof typeof tuning;
