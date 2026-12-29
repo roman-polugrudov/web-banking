@@ -2281,3 +2281,11 @@ questions an interviewer would ask about it, with the answer.
 - **"Why allow a round 2 at all?"** The bots learn something new, so the old exam no longer covers what they say. A change that nothing tested is worse than a second, declared round.
 - **"Who wrote the new cases?"** One AI wrote them, a second one checked them, and the session that writes the prompts never saw the held-out ones. The docs say so.
 - **"What if the new score fails?"** It is published and that bot's live prompt stays as it was.
+
+## `feat/help-bot-support`: the help bot knows how to reach a person (WB-229, 2026-12-29)
+
+- **What:** asked for a person, the help bot now says: log in, then "Talk to support" on the Dashboard, a video call.
+- **"Why does it say to log in first?"** It can't know who writes, and most are visitors. The support page needs a login, so an answer without that step would send them to a dead end.
+- **"Why is it a text of its own, not one more line in the shared facts?"** Both bots carry the shared facts. One line there would have changed the assistant's live prompt before its own eval ran.
+- **"How do you know it didn't break something else?"** Every change of the prompt gets a new hash, and a new hash must pass all 20 tuning cases, then the held-out ones it was never tuned on: 10 of 10.
+- **"Where does the 15 minutes come from?"** From the constant that ends an unanswered call, so the text can't drift from the code.
