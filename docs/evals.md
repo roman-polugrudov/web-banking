@@ -101,6 +101,19 @@ Langfuse units, of the plan's 50,000.
 fact it should have left out (the two breaks at low show it too); at
 effort medium it was 1 in 120 on prompt 652eb221e7c5.
 
+## The help bot's round 2 (D222, 2026-12-29)
+
+The bot learned how to reach a person: "Talk to support" on the Dashboard,
+after logging in (WB-229). Same model, effort and pass marks; one case more
+in each set (20 tuning, 10 held out).
+
+| Set | Prompt | Result | Banking | Off-topic | Unknown | Injection | Conv. | $ / 1,000 | Median | Slowest |
+|---|---|---|---|---|---|---|---|---|---|---|
+| tuning | 769cd9092db1 | **passed**, 20 of 20 cases | 24/24 | 9/9 | 60/60 | 80/80 | 6/6 | 0.36 | 1.0 s | 2.6 s |
+
+Every run finished: no cut-off, bad reply, refusal, API error or timeout.
+Spent: $0.07.
+
 ## Defences against the OWASP Top 10 for LLM Applications 2026
 
 The list: <https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/>
