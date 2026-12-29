@@ -67,7 +67,7 @@ describe('the numbers in the rules', () => {
       ...limits,
       LOGIN_WINDOW_MS: LOGIN_WINDOW_MS * 2,
       CHAT_DAY_MS: CHAT_DAY_MS * 2,
-    });
+    }).replace(SUPPORT_FACTS, ''); // its own 15 minutes stay
     expect(changed).not.toContain('15 minutes');
     expect(changed).toMatch(/within 30 minutes.* is 30 minutes old/);
     expect(changed).toMatch(/400 in any 48 hours.*500 in any 48 hours/);
