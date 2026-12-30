@@ -61,7 +61,7 @@ describe('after the card settled', () => {
     const { answer } = await carded('sam@example.com');
     const saved = (await chatOf('sam@example.com'))?.turns.length;
     jest.spyOn(store, 'addToChat').mockRejectedValueOnce(new Error('down'));
-    expect(await answer(true)).toEqual(reply('ok', 'sent'));
+    expect(await answer(true)).toEqual(reply('Sent ₪10.50 to dov@example.com. ok', 'sent'));
     expect((await chatOf('sam@example.com'))?.turns).toHaveLength(saved ?? -1);
     expect(logged()).toEqual(['Assistant: the answer was not saved: Error']); // never 'down'
   });

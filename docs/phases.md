@@ -200,7 +200,7 @@ call; a room or token in a push or a log.
 
 ## Phase 12 - Backend tests
 
-**Built 2026-12-27, but for the bots' box (D196), tried and dropped on 2026-12-29.** **Kickoff nudge (D78):** a StrykerJS
+**Built 2026-12-27; the bots' box (D196) passed on 2026-12-30.** **Kickoff nudge (D78):** a StrykerJS
 mutation run, which breaks the code on purpose many times and checks that
 a test fails each time. `@stryker-mutator/core` and `jest-runner` 10.1.1
 (npm, 2026-11-26; the runner is built against Jest 30.4.2; core needs
@@ -242,12 +242,11 @@ From phase 9 (his picks, 2026-12-10), each with its test first:
   paid, and the user is never told sent (#297's card). The fix (D215): a
   repeated answer to the last settled card returns its saved outcome;
   the spec's 404 text changes with it.
-- [ ] (D196, WB-209) An eval round for the hidden-receiver refusal (D138):
+- [x] (2026-12-30, `evals.md`, "The assistant's round 2": tuning 40 of 40,
+  held out 15 of 15) (D196, WB-209) An eval round for the hidden-receiver refusal (D138):
   the case moves to tuning, fresh held-out cases of its type, a tuned
-  prompt, one new score. **Tried 2026-12-29 (D222), not live:** four
-  prompts failed the tuning set, so the change was dropped and the score is
-  unused (`evals.md`, "The assistant's round 2"). What happens next is the
-  developer's decision (WB-229).
+  prompt, one new score. Four prompts failed the tuning set on 2026-12-29
+  (D222); two guards in the code ended their faults (D223, WB-229).
 
 From phase 8's audit (WB-162, auto-picked (low): its server half here,
 its page half in phase 13):

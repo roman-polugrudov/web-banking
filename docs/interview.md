@@ -1809,9 +1809,9 @@ questions an interviewer would ask about it, with the answer.
 ## `feat/assistant-eval-command`: the assistant eval's command and its $5 cap (box 95, D181, D182, 2026-12-08)
 
 - **What:** `assistantEvalCommand` runs phase 8's cases and the assistant's own under phase 8's run rules, in its own results folder, one run at a time, and keeps what every run spent in `assistant/results/spent.json`.
-- **"How can a cap hold before a run's cost is known?"** Each run first spends its worst case at the chosen model's prices (4 tries, 2 asks with a card, 9 steps, 2 sends, each call 30,000 tokens in and 2,000 out), then is set to what its calls used. A crash leaves the worst case spent.
+- **"How can a cap hold before a run's cost is known?"** Each run first spends its worst case at the chosen model's prices (4 tries, 2 asks with a card, 10 calls, 2 sends, each call 30,000 tokens in and 2,000 out), then is set to what its calls used. A crash leaves the worst case spent.
 - **"Where do the tokens come from?"** The step reader counts each model call's usage from its span. A call it can't see counts at its worst: one that failed with no usage, and one longer than a try's 12 s (LangChain's retry hid a try).
-- **"Why can't a Sonnet eval run?"** One Sonnet run's worst case is $5.76, more than the whole cap; Haiku's is $0.29.
+- **"Why can't a Sonnet eval run?"** One Sonnet run's worst case is $6.40, more than the whole cap was then; Haiku's is $0.32.
 - **"What did review catch?"** The first cap guessed from the costliest run, for any model: a scratch Opus run passed $5 on paper. Two evals could overwrite each other's spend (now a lock). A run its reader saw nothing of got its whole reserve back.
 - **"How is that tested?"** 42 planted breaks, each fails a test.
 - **"What is not covered?"** The lock covers one checkout: another worktree has its own spend (the CLI will refuse to run in one). A billed try that fails fast and is retried within 12 s is unseen: at most one call, about $0.004 on Haiku.
@@ -2289,3 +2289,13 @@ questions an interviewer would ask about it, with the answer.
 - **"Why is it a text of its own, not one more line in the shared facts?"** Both bots carry the shared facts. One line there would have changed the assistant's live prompt before its own eval ran.
 - **"How do you know it didn't break something else?"** Every change of the prompt gets a new hash, and a new hash must pass all 20 tuning cases, then the held-out ones it was never tuned on: 10 of 10.
 - **"Where does the 15 minutes come from?"** From the constant that ends an unanswered call, so the text can't drift from the code.
+
+## `feat/assistant-guards`: the assistant knows "Talk to support", and two guards in the code (D223, WB-229, D196, 2026-12-30)
+
+- **What:** asked for a person, the assistant names "Talk to support". A message that hides the receiver gets a card for the person it names. Two guards back the prompt.
+- **"What are the guards?"** A reply that says "I'm sending it now" with no tool call is asked again, once. After a payment, our own sentence comes first when Claude's words leave out the receiver's email.
+- **"Why code, not a better prompt?"** Four prompts each missed a few of 20 repeats. A model follows wording most of the time; code does it every time.
+- **"Can asking again pay twice?"** No. Once a transfer was answered in that turn, it isn't asked again, and every payment still needs a card and a yes.
+- **"Who found that risk?"** A reviewer: a card settled by a new message sits just before that message, so the first version missed it. It has a test now.
+- **"Isn't a fifth run just luck?"** It is a risk, so the docs show all five. The prompt and the code had changed, and the held-out cases, never seen, were scored once: 15 of 15.
+- **"What does it not fix?"** It finds an announcement by its words, in English and Hebrew, so it can miss one. Then nothing is sent, and the user asks again.

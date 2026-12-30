@@ -29,9 +29,9 @@ describe('the runs', () => {
   }
   const reply = (c: AssistantCase, n: number): AssistantResult => ({ ...run(c.id, n), outcome: 'reply', failed: [], reply: answered });
 
-  it("a run's worst case: 4 tries x 9 steps x 2 sends, each 30,000 tokens in and 2,000 out", () => {
-    expect(worst).toBeCloseTo(0.288); // on Haiku; twice that with a card's answer
-    expect(worstRun('claude-haiku-5-5', 2)).toBeCloseTo(0.576);
+  it("a run's worst case: 4 tries x 10 calls x 2 sends, each 30,000 tokens in and 2,000 out", () => {
+    expect(worst).toBeCloseTo(0.32); // on Haiku; twice that with a card's answer
+    expect(worstRun('claude-haiku-5-5', 2)).toBeCloseTo(0.64);
     expect(worstRun('claude-opus-5-5', 1)).toBeGreaterThan(CAP_DOLLARS); // so Opus's eval can never start
   });
   it('one at a time, each spending its worst case first, then what it used', async () => {
@@ -125,7 +125,7 @@ describe('the command', () => {
   });
   it("a model whose one run could pass the cap can't start", async () => {
     const opus = ['cases', '--model', 'claude-opus-5-5'];
-    await expect(command(assistantRoot(), fake(), opus)).rejects.toThrow(/one claude-opus-5-5 run could cost \$11\.52: over the \$7 cap \(D181\)/);
+    await expect(command(assistantRoot(), fake(), opus)).rejects.toThrow(/one claude-opus-5-5 run could cost \$12\.80: over the \$7 cap \(D181\)/);
   });
   it('a spent budget stops the command before any run', async () => {
     const root = assistantRoot();

@@ -1,5 +1,5 @@
 // The time budget of one assistant run (phase 9, box 94; exports/249,
-// card 11). A run may call Claude up to 5 times and may pay in between.
+// card 11). A run may call Claude up to 10 times (D223) and may pay in between.
 // One AbortSignal, started with the run, bounds all of its model calls:
 // past it no call starts, a call under way ends, and the run stops waiting
 // for a retry (LangChain honours a 429's retry-after up to 60 s). That

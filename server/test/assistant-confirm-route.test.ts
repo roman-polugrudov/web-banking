@@ -34,7 +34,7 @@ describe('POST /api/chat/confirmations', () => {
     expect(res.status).toBe(200);
     expect([await balance(ana.email), await balance(bo.email)]).toEqual([before[0]! - 100, before[1]! + 100]);
     const transfer = { status: 'sent' };
-    expect(res.body).toEqual({ id: expect.any(String), kind: 'answered', answer: 'ok', votable: false, transfer });
+    expect(res.body).toEqual({ id: expect.any(String), kind: 'answered', answer: `Sent ₪1.00 to ${bo.email}. ok`, votable: false, transfer });
     const saved = await request(built.app).get('/api/chat').set('Cookie', ana.cookie);
     expect((saved.body as { turns: { content: string }[] }).turns.at(-2)?.content).toBe('Yes, send it.');
   });

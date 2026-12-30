@@ -86,14 +86,28 @@ export function isRefusal(reply: BaseMessage): boolean {
   return metadata?.stop_reason === 'refusal';
 }
 
-/** A transfer's result that says the money moved. */
-function paidIn(m: BaseMessage): boolean {
-  if (!ToolMessage.isInstance(m) || m.name !== SEND_MONEY) return false;
+/** The status in a transfer's result; '?' if it can't be read, and
+ * undefined for any other message. */
+function transferStatus(m: BaseMessage): string | undefined {
+  if (!ToolMessage.isInstance(m) || m.name !== SEND_MONEY) return undefined;
   try {
-    return (JSON.parse(m.text) as { status?: unknown }).status === 'sent';
+    return String((JSON.parse(m.text) as { status?: unknown }).status);
   } catch {
-    return false;
+    return '?';
   }
+}
+
+/** A transfer's result that says the money moved. */
+const paidIn = (m: BaseMessage): boolean => transferStatus(m) === 'sent';
+
+/** Whether the turn in progress already got an answer to a transfer: any
+ * result but the two that come before the bank or a card saw it. A card
+ * that the newest message settled counts too: its result sits just before
+ * that message (thread.ts). */
+export function transferAnswered(messages: BaseMessage[]): boolean {
+  const from = Math.max(turnStart(messages) - 1, 0);
+  const statuses = messages.slice(from).map(transferStatus);
+  return statuses.some((status) => status !== undefined && !['invalid', 'refused_mixed'].includes(status));
 }
 
 /** Removes the turn in progress from the saved thread. LangGraph's

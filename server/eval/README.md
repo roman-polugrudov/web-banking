@@ -189,7 +189,7 @@ node eval/assistant-eval.js held-out
   run, the spend takes that run's worst case at the model's prices, then
   what its calls used. A run that could pass $7 doesn't start: ask the
   developer. Only Haiku fits: with what is spent, one Sonnet or
-  Opus run's worst case ($5.76, $11.52) is over it.
+  Opus run's worst case ($6.40, $12.80) is over it.
 - **One eval at a time:** `assistant/results/spent.lock` says one runs. A
   run stopped with Ctrl-C or `kill` (a second stop ends it at once) leaves it: delete
   it once no eval runs. The in-memory MongoDB may then print a long

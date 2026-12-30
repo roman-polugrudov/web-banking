@@ -4,7 +4,7 @@
 
 import { join } from 'node:path';
 import { MODEL_RETRIES } from '../assistant/model';
-import { RUN_STEPS } from '../assistant/run-graph';
+import { RUN_CALLS } from '../assistant/run-graph';
 import { type AssistantCase, type AssistantResult, type EvalAssistant, RERUN_WAITS, runAssistantCase } from './assistant-eval-run';
 import { CAP_DOLLARS, dollarsOf, openSpend, type Spend, type Tokens, WORST_CALL } from './assistant-eval-spend';
 import { ASSISTANT, planAssistantEval } from './assistant-eval-suite';
@@ -20,11 +20,11 @@ export type ScoredResult = Exclude<AssistantResult, Reply> | (Reply & { reply: {
 export type RunAll = (plan: Plan<EvalModel>, cases: AssistantCase[], spend: Spend) => ReturnType<typeof runEvery>;
 
 /** The most one run can cost: each try (the first, then a rerun per wait)
- * asks once, or twice to answer a card; an ask takes at most RUN_STEPS
- * steps, so as many model calls, each sent once more on LangChain's retry,
- * each at its worst. */
+ * asks once, or twice to answer a card; an ask makes at most RUN_CALLS
+ * model calls, each sent once more on LangChain's retry, each at its
+ * worst. */
 export function worstRun(model: EvalModel, asks: number): number {
-  const calls = (RERUN_WAITS.length + 1) * asks * RUN_STEPS * (MODEL_RETRIES + 1);
+  const calls = (RERUN_WAITS.length + 1) * asks * RUN_CALLS * (MODEL_RETRIES + 1);
   const { inputTokens, outputTokens } = WORST_CALL;
   return dollarsOf(model, { inputTokens: calls * inputTokens, outputTokens: calls * outputTokens });
 }
