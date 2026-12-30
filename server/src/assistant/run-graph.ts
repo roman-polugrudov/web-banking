@@ -11,6 +11,9 @@ import type { RunTrace } from './trace';
  * or 3 tool rounds and then a card (`propose` and `confirm`, 2 steps).
  * Past it LangGraph throws, and the answer is a 503. */
 export const RUN_STEPS = 9;
+/** The most model calls those steps make: `agent` runs at most 5 times,
+ * and may ask Claude twice each time (D223, graph.ts). */
+export const RUN_CALLS = 10;
 
 /** `err` with `cause` kept on it for the eval (assistant-eval-why.ts),
  * which reruns only Claude's outages (D156). Not enumerable, so not in

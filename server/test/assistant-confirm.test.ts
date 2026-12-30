@@ -19,12 +19,12 @@ const balanceOf = async (email: string) => (await store.getAccount(email))?.bala
 const cap = (email: string) => counted(`chat:account:${email}`);
 
 describe('the answer to a transfer card', () => {
-  it("a yes pays once: Claude's words, our outcome; a repeat gets the outcome again (D215)", async () => {
+  it("a yes pays once: our sentence (D223), Claude's words, our outcome; a repeat gets the outcome again (D215)", async () => {
     const { answer } = await carded('kim@example.com');
     const sent = { transfer: { status: 'sent' } };
-    expect(await answer(true)).toEqual({ id: expect.any(String), kind: 'answered', answer: 'ok', votable: false, ...sent });
-    expect(await balanceOf('kim@example.com')).toBe(100_000 - 1050);
     const words = 'Sent ₪10.50 to dov@example.com.';
+    expect(await answer(true)).toEqual({ id: expect.any(String), kind: 'answered', answer: `${words} ok`, votable: false, ...sent });
+    expect(await balanceOf('kim@example.com')).toBe(100_000 - 1050);
     const again = { id: expect.any(String), kind: 'answered', votable: false, ...sent };
     expect(await answer(true)).toEqual({ ...again, answer: words });
     // A no now changes nothing, and says why.
@@ -33,7 +33,7 @@ describe('the answer to a transfer card', () => {
     // The card and the yes; the repeats count, call and save nothing.
     expect(await cap('kim@example.com')).toBe(2);
     const turns = ((await chatOf('kim@example.com'))?.turns ?? []).slice(2);
-    expect(turns.map((t) => [t.content, t.transfer?.status])).toEqual([['Yes, send it.', undefined], ['ok', 'sent']]);
+    expect(turns.map((t) => [t.content, t.transfer?.status])).toEqual([['Yes, send it.', undefined], [expect.stringMatching(/^Sent ₪10\.50 to .+ ok$/), 'sent']]);
   });
 
   it.each([

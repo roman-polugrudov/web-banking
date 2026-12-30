@@ -11,7 +11,7 @@
 import type {
   BaseLanguageModelInput,
 } from '@langchain/core/language_models/base';
-import { type BaseMessage, SystemMessage } from '@langchain/core/messages';
+import { AIMessage, type BaseMessage, SystemMessage } from '@langchain/core/messages';
 import type { Runnable } from '@langchain/core/runnables';
 import type { StructuredToolInterface } from '@langchain/core/tools';
 import {
@@ -23,9 +23,10 @@ import {
   StateGraph,
 } from '@langchain/langgraph';
 import { ToolNode, toolsCondition } from '@langchain/langgraph/prebuilt';
+import { announces } from './announce';
 import type { Settled } from './bank';
 import { modelSignal } from './budget';
-import { dropTurn, isCut, isRefusal, sent } from './context';
+import { dropTurn, isCut, isRefusal, sent, transferAnswered } from './context';
 import {
   type ConfirmCard,
   confirmNode,
@@ -57,6 +58,14 @@ const AssistantState = Annotation.Root({
    * confirmation route's outcome, kept apart from Claude's words (D177). */
   settled: Annotation<Settled | undefined>,
 });
+
+/** Claude announced a step and called no tool (D223). Never true once the
+ * turn holds a transfer's result: asked again there, Claude could propose
+ * the same payment twice. */
+function onlyAnnounced(messages: BaseMessage[], reply: BaseMessage): boolean {
+  const called = AIMessage.isInstance(reply) && (reply.tool_calls ?? []).length > 0;
+  return !called && !isCut(reply) && !transferAnswered(messages) && announces(reply.text);
+}
 
 /** Everything the graph uses is passed in, so the server, a test and the
  * eval each build it with their own parts. */
@@ -100,7 +109,14 @@ export function buildAssistantGraph(parts: AssistantParts) {
       signal?.throwIfAborted();
       // The rules go first in each request and are never saved. `sent`
       // picks the turns this call gets (context.ts).
-      const reply = await model.invoke([rules, ...sent(state.messages)], { signal });
+      const input = [rules, ...sent(state.messages)];
+      let reply = await model.invoke(input, { signal });
+      // Once more on the same input; the second reply stands, whatever it
+      // says, and the first is never saved.
+      if (onlyAnnounced(state.messages, reply)) {
+        signal?.throwIfAborted();
+        reply = await model.invoke(input, { signal });
+      }
       // Kept, a refused question would make Claude refuse the next ones
       // too, so its whole turn goes, in the same step that saw the refusal.
       if (isRefusal(reply)) {

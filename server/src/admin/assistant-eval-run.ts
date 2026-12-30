@@ -166,7 +166,8 @@ export async function runAssistantCase(
     // Outside the `try` above, so a bug in a check can't cause a rerun.
     const result = soFar();
     try {
-      return { ...result, outcome: 'reply', failed: failed(evalCase, done), reply: done.reply };
+      // `answer` = the words the text checks read: after a card, those.
+      return { ...result, outcome: 'reply', failed: failed(evalCase, done), reply: { ...done.reply, answer: done.final } };
     } catch {
       return { ...result, outcome: 'no_result' };
     }

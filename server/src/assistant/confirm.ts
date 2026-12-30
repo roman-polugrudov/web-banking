@@ -18,7 +18,7 @@ import { runTrace } from './trace';
 import { saveTurn } from './save';
 import { userConfig } from './tools';
 import { cardPaid, type ConfirmCard } from './transfer';
-import { CARD_QUESTIONS, outcomeSentence } from './words';
+import { CARD_QUESTIONS, outcomeSentence, withReceiver } from './words';
 
 const gone = () =>
   new ApiError(404, 'CONFIRMATION_NOT_FOUND', 'This transfer is no longer waiting for an answer.');
@@ -101,8 +101,10 @@ export async function answerCard(
       if (!run) throw unavailable(); // Claude failed after the card settled
       return run;
     };
-    const ending = await endingOf(ran, outcomeSentence(card, transfer, confirm));
-    const { kind, answer, card: another, refused, fallback } = ending;
+    const ours = outcomeSentence(card, transfer, confirm);
+    const { kind, answer: words, card: another, refused, fallback } = await endingOf(ran, ours);
+    // Another card's own sentence stays as it is; `transfer` tells this one.
+    const answer = another ? words : withReceiver(words, card, transfer, ours);
     const question = confirm ? CARD_QUESTIONS.yes : CARD_QUESTIONS.no;
     const traceId = fallback ? undefined : trace.id();
     const exchange = { question, answer, kind, refused, transfer, threadId, traceId };

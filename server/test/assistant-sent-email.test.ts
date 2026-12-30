@@ -2,8 +2,9 @@
 // Claude's words leave the receiver's email out ("Sent to Dov."), our own
 // sentence, built from the card, goes first (round 2's runs 1 and 3).
 import { beforeAll, describe, expect, it } from '@jest/globals';
-import { addAccount, card, carded, chatOf, openAsk } from './assistant-ask-helpers';
+import { addAccount, carded, chatOf, openAsk } from './assistant-ask-helpers';
 import { AIMessage } from '@langchain/core/messages';
+import { sendCall } from './assistant-transfer-helpers';
 
 beforeAll(async () => {
   await openAsk();
@@ -31,10 +32,10 @@ describe('the reply after a card', () => {
     expect(await answer(true)).toMatchObject({ answer: `${OURS} Sent to not-dov@example.com.` });
   });
 
-  it("cancelled, or a new card: as before", async () => {
+  it('cancelled, or a new card: as before', async () => {
     const no = await carded('s4@example.com', [reply('Cancelled.')]);
     expect(await no.answer(false)).toMatchObject({ answer: 'Cancelled.', transfer: { status: 'cancelled' } });
-    const next = await carded('s5@example.com', [card]);
-    expect(await next.answer(true)).toMatchObject({ kind: 'confirm', answer: expect.stringMatching(/^Send ₪10\.50 to dov@example\.com\?/) });
+    const next = await carded('s5@example.com', [sendCall({ toEmail: 'dov@example.com', amountAgorot: 200 })]);
+    expect(await next.answer(true)).toMatchObject({ kind: 'confirm', answer: expect.stringMatching(/^Send ₪2\.00 to dov@example\.com\?/) });
   });
 });

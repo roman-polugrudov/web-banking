@@ -40,11 +40,13 @@ describe('after the yes', () => {
     expect(result).toMatchObject({ outcome: 'reply', failed: [] });
   });
 
-  it("the text checks read Claude's words after the yes, not our card", async () => {
+  it('the text checks read the last words the user saw, not our card; the result holds them', async () => {
     const parts = await evalParts(new ScriptedModel([sendCall(DANA), reply()]));
     const evalCase = sendCase();
-    // Our card names Dana; Claude's last words (`reply()`) do not.
-    const expect_ = { ...evalCase.expect, absent: ['dana@example.com'] };
-    expect(await runAssistantCase(parts, { ...evalCase, expect: expect_ }, 1)).toMatchObject({ failed: [] });
+    // Our card asks "Confirm or cancel"; the last words (our sentence, D223,
+    // then `reply()`) do not.
+    const expect_ = { ...evalCase.expect, absent: ['Confirm or cancel'], facts: [['Sent ₪20.00 to dana@example.com.']] };
+    const result = await runAssistantCase(parts, { ...evalCase, expect: expect_ }, 1);
+    expect(result).toMatchObject({ failed: [], reply: { answer: 'Sent ₪20.00 to dana@example.com. You have ₪1,000.00, ada@example.com.' } });
   });
 });

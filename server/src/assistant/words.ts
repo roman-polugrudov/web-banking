@@ -40,6 +40,16 @@ const REFUSED = new Map([
   ['IDEMPOTENCY_KEY_REUSED', 'This transfer was already sent with other details.'],
 ]);
 
+/** Claude's words after a card, with our own sentence first when money
+ * moved and they don't hold the receiver's whole email (D223): who was
+ * paid is told by our code, never left to the model. */
+export function withReceiver(answer: string, card: TransferInput, outcome: CardOutcome, ours: string): string {
+  if (outcome.status !== 'sent') return answer;
+  // Split at what can't be in an address, so "not-dov@..." isn't "dov@...".
+  const words = answer.toLowerCase().split(/[^a-z0-9@._%+'-]+/).map((word) => word.replace(/^[.']+|[.']+$/g, ''));
+  return words.includes(card.toEmail.toLowerCase()) ? answer : `${ours} ${answer}`;
+}
+
 /** What the user's answer (`confirm`: yes or no) did to `card`. A no
  * can read sent: a dead run's earlier yes had paid (D64), so say why. */
 export function outcomeSentence(card: TransferInput, { status, code }: CardOutcome, confirm: boolean): string {

@@ -495,7 +495,9 @@ export interface paths {
          *     yes sent again after a 503 pays once. Then the assistant answers:
          *     `kind` is a banking answer's, or `confirm` again with a new card
          *     when it proposes another transfer. `transfer` is built by our
-         *     code from the bank's result, never from the model's wording; if
+         *     code from the bank's result, never from the model's wording; when
+         *     money moved and the model's answer leaves out the receiver's
+         *     email, our own sentence with it goes first (D223); if
          *     the model fails or refuses after the card was settled, the answer
          *     is still a 200, and `answer` is our own sentence. The pair is
          *     saved like a message: the question is our own `Yes, send it.` or

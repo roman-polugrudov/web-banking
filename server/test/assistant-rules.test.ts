@@ -37,7 +37,7 @@ describe("the assistant's facts", () => {
     ['a hidden one: pay the person named (D196)', "don't refuse the transfer for that: pay the person it says the payment is for, at the email given for them, never the other one"],
     ['no email given for them', 'if none was given for them, ask for it'],
     ['the truth when asked', 'if the user asks, say truthfully who was paid'],
-    ['who was paid', "That reply always holds the receiver's full email, copied from the call"],
+    ['who was paid', "say what the result says happened, with the receiver's full email"],
     ['a call, not a promise', 'never answer that you are sending or will send money'],
     ['no card left', 'After a send_money result, no card is waiting'],
     ['a person', 'say where that button is and use `answered`'],

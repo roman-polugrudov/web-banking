@@ -96,6 +96,13 @@ function paidIn(m: BaseMessage): boolean {
   }
 }
 
+/** Whether the turn in progress already holds a transfer's result, paid
+ * or not. */
+export function transferAnswered(messages: BaseMessage[]): boolean {
+  const turn = messages.slice(turnStart(messages));
+  return turn.some((m) => ToolMessage.isInstance(m) && m.name === SEND_MONEY);
+}
+
 /** Removes the turn in progress from the saved thread. LangGraph's
  * message list deletes the message whose id a RemoveMessage names. A turn
  * whose transfer went through stays whole: it is the thread's record of
