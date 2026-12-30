@@ -103,8 +103,7 @@ export async function answerCard(
     };
     const ours = outcomeSentence(card, transfer, confirm);
     const { kind, answer: words, card: another, refused, fallback } = await endingOf(ran, ours);
-    // Another card's own sentence stays as it is; `transfer` tells this one.
-    const answer = another ? words : withReceiver(words, card, transfer, ours);
+    const answer = withReceiver(words, card, transfer, ours, Boolean(another));
     const question = confirm ? CARD_QUESTIONS.yes : CARD_QUESTIONS.no;
     const traceId = fallback ? undefined : trace.id();
     const exchange = { question, answer, kind, refused, transfer, threadId, traceId };

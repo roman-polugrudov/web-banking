@@ -27,15 +27,23 @@ describe('the reply after a card', () => {
     expect(await answer(true)).toMatchObject({ answer: 'I sent it to Dov@Example.com.' });
   });
 
+  it.each([
+    ['h', 'שלחתי ₪10.50 ל-dov@example.com.'],
+    ['p', "₪10.50 is now in dov@example.com's account."],
+  ])("inside other text it still counts (%s)", async (name, words) => {
+    const { answer } = await carded(`in-${name}@example.com`, [reply(words)]);
+    expect(await answer(true)).toMatchObject({ answer: words });
+  });
+
   it("another address that only contains it is not the receiver's", async () => {
     const { answer } = await carded('s3@example.com', [reply('Sent to not-dov@example.com.')]);
     expect(await answer(true)).toMatchObject({ answer: `${OURS} Sent to not-dov@example.com.` });
   });
 
-  it('cancelled, or a new card: as before', async () => {
+  it('cancelled: as before; paid, then a new card: both are told', async () => {
     const no = await carded('s4@example.com', [reply('Cancelled.')]);
     expect(await no.answer(false)).toMatchObject({ answer: 'Cancelled.', transfer: { status: 'cancelled' } });
     const next = await carded('s5@example.com', [sendCall({ toEmail: 'dov@example.com', amountAgorot: 200 })]);
-    expect(await next.answer(true)).toMatchObject({ kind: 'confirm', answer: expect.stringMatching(/^Send ₪2\.00 to dov@example\.com\?/) });
+    expect(await next.answer(true)).toMatchObject({ kind: 'confirm', answer: expect.stringMatching(/^Sent ₪10\.50 to dov@example\.com\. Send ₪2\.00 to dov@example\.com\?/) });
   });
 });

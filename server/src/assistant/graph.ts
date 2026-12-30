@@ -59,12 +59,12 @@ const AssistantState = Annotation.Root({
   settled: Annotation<Settled | undefined>,
 });
 
-/** Claude announced a step and called no tool (D223). Never true once the
- * turn holds a transfer's result: asked again there, Claude could propose
+/** Claude announced a step and called no tool (D223). Never true once a
+ * transfer was answered in this turn (context.ts): asked again there, Claude could propose
  * the same payment twice. */
 function onlyAnnounced(messages: BaseMessage[], reply: BaseMessage): boolean {
   const called = AIMessage.isInstance(reply) && (reply.tool_calls ?? []).length > 0;
-  return !called && !isCut(reply) && !transferAnswered(messages) && announces(reply.text);
+  return !called && !isCut(reply) && !isRefusal(reply) && !transferAnswered(messages) && announces(reply.text);
 }
 
 /** Everything the graph uses is passed in, so the server, a test and the
@@ -111,11 +111,11 @@ export function buildAssistantGraph(parts: AssistantParts) {
       // picks the turns this call gets (context.ts).
       const input = [rules, ...sent(state.messages)];
       let reply = await model.invoke(input, { signal });
-      // Once more on the same input; the second reply stands, whatever it
-      // says, and the first is never saved.
-      if (onlyAnnounced(state.messages, reply)) {
-        signal?.throwIfAborted();
-        reply = await model.invoke(input, { signal });
+      // Once more on the same input: the second reply stands, whatever it
+      // says, and the first is not saved. If that call fails, or the budget
+      // is spent, the first one stands: it may be a good answer.
+      if (onlyAnnounced(state.messages, reply) && !signal?.aborted) {
+        reply = await model.invoke(input, { signal }).catch(() => reply);
       }
       // Kept, a refused question would make Claude refuse the next ones
       // too, so its whole turn goes, in the same step that saw the refusal.
