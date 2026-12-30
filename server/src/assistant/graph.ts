@@ -60,8 +60,8 @@ const AssistantState = Annotation.Root({
 });
 
 /** Claude announced a step and called no tool (D223). Never true once a
- * transfer was answered in this turn (context.ts): asked again there, Claude could propose
- * the same payment twice. */
+ * transfer was answered in this turn (context.ts): asked again there,
+ * Claude could propose the same payment twice. */
 function onlyAnnounced(messages: BaseMessage[], reply: BaseMessage): boolean {
   const called = AIMessage.isInstance(reply) && (reply.tool_calls ?? []).length > 0;
   return !called && !isCut(reply) && !isRefusal(reply) && !transferAnswered(messages) && announces(reply.text);

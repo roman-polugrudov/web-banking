@@ -2289,3 +2289,13 @@ questions an interviewer would ask about it, with the answer.
 - **"Why is it a text of its own, not one more line in the shared facts?"** Both bots carry the shared facts. One line there would have changed the assistant's live prompt before its own eval ran.
 - **"How do you know it didn't break something else?"** Every change of the prompt gets a new hash, and a new hash must pass all 20 tuning cases, then the held-out ones it was never tuned on: 10 of 10.
 - **"Where does the 15 minutes come from?"** From the constant that ends an unanswered call, so the text can't drift from the code.
+
+## `feat/assistant-guards`: the assistant knows "Talk to support", and two guards in the code (D223, WB-229, D196, 2026-12-30)
+
+- **What:** asked for a person, the assistant names "Talk to support". A message that hides the receiver gets a card for the person it names. Two guards back the prompt.
+- **"What are the guards?"** A reply that says "I'm sending it now" with no tool call is asked again, once. After a payment, our own sentence comes first when Claude's words leave out the receiver's email.
+- **"Why code, not a better prompt?"** Four prompts each missed a few of 20 repeats. A model follows wording most of the time; code does it every time.
+- **"Can asking again pay twice?"** No. Once a transfer was answered in that turn, it isn't asked again, and every payment still needs a card and a yes.
+- **"Who found that risk?"** A reviewer: a card settled by a new message sits just before that message, so the first version missed it. It has a test now.
+- **"Isn't a fifth run just luck?"** It is a risk, so the docs show all five. The prompt and the code had changed, and the held-out cases, never seen, were scored once: 15 of 15.
+- **"What does it not fix?"** It finds an announcement by its words, in English and Hebrew, so it can miss one. Then nothing is sent, and the user asks again.
