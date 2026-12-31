@@ -9,8 +9,8 @@ for a throwaway account with a random balance: no sign-up, deleted after
 minute. Signing up there works only for my own address: the free mail sender
 delivers to no one else.
 
-[![CI](https://github.com/roman1597-lang/web-banking/actions/workflows/ci.yml/badge.svg)](https://github.com/roman1597-lang/web-banking/actions/workflows/ci.yml)
-[![gitleaks](https://github.com/roman1597-lang/web-banking/actions/workflows/gitleaks.yml/badge.svg)](https://github.com/roman1597-lang/web-banking/actions/workflows/gitleaks.yml)
+[![CI](https://github.com/roman-polugrudov/web-banking/actions/workflows/ci.yml/badge.svg)](https://github.com/roman-polugrudov/web-banking/actions/workflows/ci.yml)
+[![gitleaks](https://github.com/roman-polugrudov/web-banking/actions/workflows/gitleaks.yml/badge.svg)](https://github.com/roman-polugrudov/web-banking/actions/workflows/gitleaks.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 Built by **Roman Pologrudov**:

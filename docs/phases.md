@@ -11,7 +11,7 @@ inside 6); the repo went public 2026-12-17 (D200).
 ## Phase 7 - Socket.IO notifications
 
 Done 2026-11-29 (his "looks good"); its quiz and explain-back were
-taken 2026-11-29, 10 of 15; its re-test and the quiz file's fixes wait
+taken 2026-11-29; its re-test and the quiz file's fixes wait
 (WB-136). Its block: `git show 43d2ca5:PROGRESS.md`; decisions
 D131-D134: `archive/decisions-phase7.md`. The plan with its reasons:
 `git show 50fc3da:docs/phases.md`.

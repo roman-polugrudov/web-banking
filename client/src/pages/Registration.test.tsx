@@ -94,6 +94,13 @@ describe('Registration, step 1', () => {
     expect(screen.queryByText('Invalid string')).toBeNull();
   });
 
+  it('says that sign-up is closed on the live site and leads to the demo (D224)', async () => {
+    renderAt('/signup', routes);
+    expect(screen.getByRole('note').textContent).toContain('closed on the live site');
+    fireEvent.click(screen.getByRole('link', { name: 'Try the demo' }));
+    expect(await screen.findByText('LOGIN')).toBeTruthy();
+  });
+
   it('409 EMAIL_TAKEN: under Email, with "Log in instead"; no banner', async () => {
     fakeFetch([fail(409, 'EMAIL_TAKEN')]);
     renderAt('/signup', routes);
@@ -109,7 +116,7 @@ describe('Registration, step 1', () => {
     renderAt('/signup', routes);
     submit();
     expect(
-      await screen.findByText("We can't send email to this address. Use another one."),
+      await screen.findByText("We can't send email to this address. Try the demo instead."),
     ).toBeTruthy();
     expect(screen.queryByRole('alert')).toBeNull();
   });

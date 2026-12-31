@@ -80,6 +80,16 @@ export function SignUpStep() {
 
   return (
     <AuthCard step="Step 1 of 2" heading="Create your account">
+      {/* D224: the live site's mail sender reaches only its owner (D112). A
+          note, not an alert: nothing went wrong yet. */}
+      <Alert severity="info" role="note" sx={{ mb: 3 }}>
+        New accounts are closed on the live site: its mail service can't reach
+        new users.{' '}
+        <Link component={RouterLink} to="/login">
+          Try the demo
+        </Link>
+        , no sign-up needed.
+      </Alert>
       {error?.code === 'RESEND_TOO_SOON' && (
         <Alert severity="warning" sx={{ mb: 3 }}>
           {bannerText(error.code)}
