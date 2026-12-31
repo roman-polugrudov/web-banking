@@ -2299,3 +2299,10 @@ questions an interviewer would ask about it, with the answer.
 - **"Who found that risk?"** A reviewer: a card settled by a new message sits just before that message, so the first version missed it. It has a test now.
 - **"Isn't a fifth run just luck?"** It is a risk, so the docs show all five. The prompt and the code had changed, and the held-out cases, never seen, were scored once: 15 of 15.
 - **"What does it not fix?"** It finds an announcement by its words, in English and Hebrew, so it can miss one. Then nothing is sent, and the user asks again.
+
+## `docs/readme-current`: the README says what is true today (WB-243, 2026-12-31)
+
+- **What:** eight stale statements fixed in the two READMEs. The main ones: both bots are live, the newest eval scores, and that only my address can sign up on the live site.
+- **"Why say that sign-up is closed?"** The free mail sender delivers only to its owner's address. A visitor would meet an error that no address can fix, so the page says so first and points to the demo.
+- **"Why show round 1's failed score?"** The fifth tuning run passed after four failures. A reader can judge 15 of 15 only next to the misses.
+- **"How did it go stale?"** The bots were switched back on and the docs of that change didn't touch the README. Two reviewers compared each README claim with the code.

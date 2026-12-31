@@ -6,7 +6,8 @@ balance and recent transactions, and send money to another user by email.
 **Live:** <https://web-banking-app.onrender.com>. Press **Try the demo**
 for a throwaway account with a random balance: no sign-up, deleted after
 24 hours. The free host sleeps when idle, so the first load can take up to a
-minute.
+minute. Signing up there works only for my own address: the free mail sender
+delivers to no one else.
 
 [![CI](https://github.com/roman1597-lang/web-banking/actions/workflows/ci.yml/badge.svg)](https://github.com/roman1597-lang/web-banking/actions/workflows/ci.yml)
 [![gitleaks](https://github.com/roman1597-lang/web-banking/actions/workflows/gitleaks.yml/badge.svg)](https://github.com/roman1597-lang/web-banking/actions/workflows/gitleaks.yml)
@@ -34,7 +35,7 @@ What that looks like in the repo:
 - **Spec first.** [`docs/openapi.yaml`](docs/openapi.yaml) is the contract.
   The server adds no endpoint, field or status code outside it, and CI
   fails if the client's generated types drift from it.
-- **Every decision is logged.** Nearly 200 numbered decisions, each with its
+- **Every decision is logged.** More than 220 numbered decisions, each with its
   options and trade-offs: [`PROGRESS.md`](PROGRESS.md) and
   [`docs/archive/`](docs/archive/).
 - **Rules the agent must follow:** [`AGENTS.md`](AGENTS.md), including the
@@ -82,9 +83,6 @@ What that looks like in the repo:
   cross-site rules.
 - Every error is JSON `{ code, message }` from one Express error handler.
 
-> Both bots below are unavailable on the live site for now. The rest of the
-> bank runs there, and the code and tests of both are in this repo.
-
 ## The help bot (phase 8)
 
 A customer-service bot answers questions about the bank's rules. Visitors
@@ -96,8 +94,9 @@ balance or transaction.
 - **One JSON answer.** Each reply says its kind: answered, off-topic, or
   unknown (the rules don't cover it). The server checks the shape before it
   trusts the text, and the page shows it as plain text.
-- **Tested before it goes live.** 28 AI-written cases, each approved by me,
-  are checked by code, not by another LLM. Attack cases must pass 20 runs
+- **Tested before it goes live.** AI-written cases are checked by code, not
+  by another LLM. I approved each of round 1's 28; round 2's new ones were
+  checked by a second AI instead. Attack cases must pass 20 runs
   of 20. A held-out set was scored only at the end, and two planted breaks
   prove the eval can fail. Every result, the failed ones too:
   [`docs/evals.md`](docs/evals.md).
@@ -124,11 +123,12 @@ after the user says yes.
   call is refused whole in code.
 - **Demo accounts** may pay only another demo account, such as the shared
   one.
-- **Bounded.** One 30 s budget per run for all its model calls, at most 5
+- **Bounded.** One 30 s budget per run for all its model calls, at most 10
   calls a run.
 - **Traced** in Langfuse, with every number and email replaced.
-- **Its eval:** the tuning set passed 34 of 34. The last held-out score
-  passed 12 of 13 cases, so it counts as failed; the one case is a known limit that moves no money:
+- **Its eval:** in round 2 the tuning set passed 40 of 40 cases on its fifth
+  run, then the held-out set, scored once, passed 15 of 15. Round 1's last
+  held-out score had failed, 12 of 13. Every result:
   [`docs/evals.md`](docs/evals.md).
 
 ## Architecture
@@ -205,11 +205,11 @@ prints a preview link for each one.
 
 ## Roadmap
 
-Built in 13 phases. Done: the API spec, the backend, MongoDB, the UI design,
+Built in 13 phases, all done: the API spec, the backend, MongoDB, the UI design,
 the frontend, Docker and the deploy, live transfer notifications
 (Socket.IO), a customer-service chatbot, an AI banking assistant
-(LangGraph) and video calls with support (Jitsi), and the backend and frontend
-tests. Open: one round of chat bot changes.
+(LangGraph), video calls with support (Jitsi), and the backend and frontend
+tests.
 The plans:
 [`docs/phases.md`](docs/phases.md).
 
