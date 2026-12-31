@@ -2321,3 +2321,8 @@ questions an interviewer would ask about it, with the answer.
 - **"GitHub redirects old links, so why change them?"** The old name is free for anyone to take. If its new owner makes a repo with the same name, the redirect ends and our links lead to a stranger's code.
 - **"Why a note and not an alert?"** An alert is read out at once by a screen reader. Nothing has gone wrong yet, so the box has the role `note`.
 - **"Why is the text fixed and not a setting?"** A setting would need a second value on the host and a test for both. The note goes in one edit when a mail domain is bought.
+
+## `docs/quiz-results-out`: the last quiz results leave the docs (WB-244, 2026-12-31)
+
+- **What:** the archived tracker of 2026-11-17 still listed the answers of the first quiz. They are gone; the fact that the quiz was taken stays.
+- **"Why did the first cut miss them?"** It searched for scores such as "10 of 15". This one was written in words, so a reviewer who read the file found it.
