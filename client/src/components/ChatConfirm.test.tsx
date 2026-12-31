@@ -47,6 +47,15 @@ describe('the transfer card', () => {
     expect(onSent).toHaveBeenCalledTimes(1);
   });
 
+  it('a double press sends one answer', async () => {
+    const calls = await carded([{ status: 200, body: { id: '11', kind: 'answered', answer: 'Done.', votable: false, transfer: { status: 'sent' } } }]);
+    const yes = screen.getByRole('button', { name: 'Confirm transfer' });
+    fireEvent.click(yes);
+    fireEvent.click(yes);
+    await screen.findByText('Transfer sent');
+    expect(calls.filter((c) => c.url === '/api/chat/confirmations')).toHaveLength(1);
+  });
+
   it.each([
     [409, 'THREAD_BUSY', 'Your last message is still being answered. Try again in a moment.'],
     [429, 'TOO_MANY_MESSAGES', 'Too many messages were sent. Try again later.'],

@@ -58,3 +58,18 @@ it('a page whose account fails hides the chat; once it loads, the draft is back'
   expect(await screen.findByRole('button', { name: 'Close chat' })).toBeTruthy();
   expect((await box()).value).toBe('A draft');
 });
+
+it("a hidden panel's transfer card can't be answered: no money moves for a page nobody sees", async () => {
+  const card = { confirmationId: 'c1', toEmail: 'b@example.com', amountAgorot: 100, expiresAt: '2100-01-01T00:00:00Z' };
+  const { calls, replies } = await draftOn('/dashboard', {
+    'GET /account': account('a@example.com'),
+    'POST /chat': [200, { id: '2', kind: 'confirm', answer: 'Send ₪1?', votable: false, confirmation: card }],
+  });
+  await click('Send');
+  const yes = await screen.findByRole('button', { name: 'Confirm transfer' });
+  replies['GET /account'] = [500];
+  fireEvent.click(screen.getByRole('link', { name: 'Send money' }));
+  await screen.findByText(/Something went wrong/);
+  fireEvent.click(yes); // Chrome can leave the focus on it for a moment
+  expect(calls).not.toContain('POST /chat/confirmations');
+});

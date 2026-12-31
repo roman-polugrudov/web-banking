@@ -11,7 +11,7 @@ import { assistantOn } from '../src/assistant/wiring';
 import { accountAsker } from '../src/services/chat';
 import { createChatLimits } from '../src/services/chat-caps';
 import { type Checkpointers, openCheckpointers } from '../src/store/mongo/checkpointers';
-import { newVersion, type Store } from '../src/store/store';
+import { type Account, newVersion, type Store } from '../src/store/store';
 import { FakeClock } from './fakes';
 import { fileStore } from './mongo';
 import { ANSWER, sendCall } from './assistant-transfer-helpers';
@@ -41,17 +41,17 @@ export class GatedModel extends ScriptedModel {
   }
 }
 
-export async function addAccount(email: string, balanceAgorot: number) {
-  const account = { email, verified: true, balanceAgorot, phone: '0501234567' };
+export async function addAccount(email: string, balanceAgorot: number, more: Partial<Account> = {}) {
+  const account = { email, verified: true, balanceAgorot, phone: '0501234567', ...more };
   await store.swapAccount(email, undefined, { ...account, version: newVersion() });
 }
 export const chatOf = (email: string) => store.getChat(`account:${email}`, clock.now());
 
 /** `email`'s account with ₪1,000 and the assistant, Claude played by
  * `model`; `ask` is one message from `email`, `askWith` the same through
- * another assistant. */
-export async function setUp(email: string, model: ScriptedModel) {
-  await addAccount(email, 100_000);
+ * another assistant; `more` = account fields, such as a demo's. */
+export async function setUp(email: string, model: ScriptedModel, more: Partial<Account> = {}) {
+  await addAccount(email, 100_000, more);
   const assistant: Assistant = assistantOn({ store, clock, notifier }, model, savers);
   const asker = await accountAsker({ store, clock }, createChatLimits(store), email);
   const askWith = (other: Assistant, text: string) =>
@@ -65,8 +65,8 @@ export const card = sendCall({ toEmail: 'dov@example.com', amountAgorot: 1050 })
 
 /** `email` (₪1,000) asks to send Dov ₪10.50 and gets the card; Claude
  * then plays `after`. `answer` is a confirmation of that card. */
-export async function carded(email: string, after: AIMessage[] = [ANSWER], model?: ScriptedModel) {
-  const parts = await setUp(email, model ?? new ScriptedModel([card, ...after]));
+export async function carded(email: string, after: AIMessage[] = [ANSWER], model?: ScriptedModel, more: Partial<Account> = {}) {
+  const parts = await setUp(email, model ?? new ScriptedModel([card, ...after]), more);
   const shown = await parts.ask('Send ₪10.50 to Dov.');
   const id = String(shown.confirmation?.confirmationId);
   const answer = (confirm: boolean, confirmationId = id) =>

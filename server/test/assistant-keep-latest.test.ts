@@ -10,7 +10,7 @@ import { processLocks } from '../src/assistant/busy';
 import { onThread } from '../src/assistant/run';
 import { CHECKPOINT_COLLECTIONS } from '../src/store/mongo/checkpointers';
 import { addAccount, carded, chatOf, connection, openAsk, savers, setUp, store } from './assistant-ask-helpers';
-import { on } from './assistant-transfer-helpers';
+import { on, sendCall } from './assistant-transfer-helpers';
 import { ScriptedModel, toolCall } from './scripted-model';
 
 beforeAll(async () => {
@@ -77,6 +77,15 @@ describe('after each run', () => {
     expect((await store.getAccount('rui@example.com'))?.balanceAgorot).toBe(100_000 - 1050);
     const { checkpoints } = await saved(await threadOf('rui@example.com'));
     expect(checkpoints).toHaveLength(1);
+  });
+
+  it("a demo's card: the demo saver keeps one checkpoint after the answer", async () => {
+    await addAccount('demo-2@example.com', 0, { demo: true }); // a demo pays demos only (D125)
+    const model = new ScriptedModel([sendCall({ toEmail: 'demo-2@example.com', amountAgorot: 1050 }), reply(1)]);
+    const { answer } = await carded('demo-1@example.com', [], model, { demo: true });
+    expect(await answer(true)).toMatchObject({ transfer: { status: 'sent' } });
+    const kept = { thread_id: await threadOf('demo-1@example.com') };
+    expect(await connection.collection(CHECKPOINT_COLLECTIONS.demo.checkpoints).countDocuments(kept)).toBe(1);
   });
 
   it("another thread's checkpoints stay", async () => {
