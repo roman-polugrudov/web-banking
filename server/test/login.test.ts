@@ -122,6 +122,14 @@ describe('POST /api/auth/login', () => {
       const wait = Number(blocked.headers['retry-after']);
       expect(wait).toBeGreaterThanOrEqual(1);
       expect(wait).toBeLessThanOrEqual(15 * 60);
+      // The refused tries don't count against the IP (D10: only failures
+      // do): after 20 more, its 6th failure is still a 401, not a 429.
+      for (let i = 0; i < 20; i += 1) {
+        const again = await postLogin(app, validBody.email, wrongPassword);
+        expect(again.status).toBe(429);
+      }
+      const another = await postLogin(app, 'nobody@example.com', wrongPassword);
+      expectError(another, 401, 'INVALID_CREDENTIALS');
       // Move the fake clock past the 15-minute window; then login works again.
       clock.advance(FIFTEEN_MIN_MS + 1);
       expect(

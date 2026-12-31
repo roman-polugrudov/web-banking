@@ -86,6 +86,18 @@ describe('the keyboard keeps its place', () => {
     expect(document.activeElement).toBe(close);
   });
 
+  it('an ad closed from the keyboard lets go: the next one rotates again', () => {
+    show();
+    const close = screen.getByRole('button', { name: 'Close banner ad' });
+    act(() => close.focus()); // held
+    fireEvent.click(close);
+    wait(AD_SECONDS.comeback);
+    const back = ad('Banner ad')?.textContent;
+    expect(back).toBeTruthy();
+    wait(AD_SECONDS.rotate);
+    expect(ad('Banner ad')?.textContent).not.toBe(back);
+  });
+
   it('the bait goes when pressed: the focus moves to what it revealed', () => {
     show();
     const bait = screen.getByRole('button', { name: SCAMS[0]!.bait });

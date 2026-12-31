@@ -99,7 +99,8 @@ describe('POST /api/auth/demo', () => {
     '429 TOO_MANY_DEMOS on the 21st call from one IP in an hour, with ' +
       'Retry-After; an hour later it works again',
     async () => {
-      const { app, clock } = await buildApp();
+      // One proxy in front, so a test can name the caller's address.
+      const { app, clock } = await buildApp({ trustProxy: 1 });
       // The limit is 20: the 20th still passes (the edge).
       for (let i = 0; i < 20; i += 1) {
         expect((await postDemo(app)).status).toBe(200);
@@ -111,6 +112,9 @@ describe('POST /api/auth/demo', () => {
       expect(Number.isInteger(seconds)).toBe(true);
       expect(seconds).toBeGreaterThanOrEqual(1);
       expect(seconds).toBeLessThanOrEqual(3600);
+      // Per IP: a visitor at another address (RFC 5737) still gets a demo.
+      const other = await postDemo(app).set('X-Forwarded-For', '198.51.100.7');
+      expect(other.status).toBe(200);
       clock.advance(HOUR_MS + 1);
       expect((await postDemo(app)).status).toBe(200);
     },

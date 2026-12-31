@@ -1,13 +1,23 @@
 // The login guard: a page behind it asks GET /api/account (the cookie is
 // httpOnly, so only the server knows). Run once (D109).
 import { cleanup, fireEvent, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Route } from 'react-router';
 import { RequireLogin, useAccount, useSession } from './RequireLogin';
 import { Login } from '../pages/Login';
 import { fakeFetch, renderAt } from '../test-utils';
 
-afterEach(cleanup);
+// D131: the tab's notices socket, as a spy (`vi.hoisted` runs before the
+// mock below, which Vitest moves to the top of the file).
+const notices = vi.hoisted(() => ({
+  online: vi.fn(), offline: vi.fn(), reload: vi.fn(), onReload: () => () => {}, onCallEnded: () => () => {},
+}));
+vi.mock('./Notices', () => ({ useNotices: () => notices }));
+
+afterEach(() => {
+  cleanup();
+  vi.clearAllMocks();
+});
 
 function Email() {
   return <p>{useAccount().email}</p>;
@@ -86,7 +96,10 @@ describe('RequireLogin', () => {
     ]);
     renderAt('/reload', routes);
     fireEvent.click(await screen.findByRole('button', { name: 'Reload' }));
+    expect(notices.online).toHaveBeenCalledWith('demo-3f2b8c1e6d4a4f7e@example.com');
+    expect(notices.offline).not.toHaveBeenCalled(); // the session still runs
     expect(await screen.findByText('Your demo ended. Try the demo again for a new one.')).toBeTruthy();
     expect(screen.queryByText('Log in again.')).toBeNull();
+    expect(notices.offline).toHaveBeenCalled(); // no session, no socket
   });
 });

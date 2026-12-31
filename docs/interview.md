@@ -2306,3 +2306,11 @@ questions an interviewer would ask about it, with the answer.
 - **"Why say that sign-up is closed?"** The free mail sender delivers only to its owner's address. A visitor would meet an error that no address can fix, so the page says so first and points to the demo.
 - **"Why show round 1's failed score?"** The fifth tuning run passed after four failures. A reader can judge 15 of 15 only next to the misses.
 - **"How did it go stale?"** The bots were switched back on and the docs of that change didn't touch the README. Two reviewers compared each README claim with the code.
+
+## `test/audit-gaps`: ten lines that could break unseen (WB-240, 2026-12-31)
+
+- **What:** the last audit broke lines on purpose and ten breaks failed no test. Now each has a test: five on the server, five on the pages. No app code changed.
+- **"How do you know the new tests work?"** Each break was planted again, and its own test turned red. A test that never failed proves nothing.
+- **"Which one matters most?"** Verify: a second sign-up may replace the first while a code is checked. The account must not be verified with a password that is no longer the latest.
+- **"Why count a refused login back?"** Five wrong passwords block one email. If its refused tries also counted against the IP, one blocked user could lock out everybody behind the same router.
+- **"What is still not pinned?"** A double press on Confirm is stopped twice: the button is disabled, and the code checks again. The test fails only when both are gone.
