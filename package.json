@@ -10,14 +10,14 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/roman1597-lang/web-banking.git"
+    "url": "git+https://github.com/roman-polugrudov/web-banking.git"
   },
   "license": "MIT",
   "type": "commonjs",
   "bugs": {
-    "url": "https://github.com/roman1597-lang/web-banking/issues"
+    "url": "https://github.com/roman-polugrudov/web-banking/issues"
   },
-  "homepage": "https://github.com/roman1597-lang/web-banking#readme",
+  "homepage": "https://github.com/roman-polugrudov/web-banking#readme",
   "private": true,
   "workspaces": [
     "server",

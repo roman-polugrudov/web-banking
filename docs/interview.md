@@ -2314,3 +2314,10 @@ questions an interviewer would ask about it, with the answer.
 - **"Which one matters most?"** Verify: a second sign-up may replace the first while a code is checked. The account must not be verified with a password that is no longer the latest.
 - **"Why count a refused login back?"** Five wrong passwords block one email. If its refused tries also counted against the IP, one blocked user could lock out everybody behind the same router.
 - **"What is still not pinned?"** A double press on Confirm is stopped twice: the button is disabled, and the code checks again. The test fails only when both are gone.
+
+## `chore/github-rename`: the new GitHub name, and an honest sign-up page (D224, WB-244, 2026-12-31)
+
+- **What:** the repo's links, badges and licence use the new account name, `roman-polugrudov`. The sign-up page says that new accounts are closed on the live site and links to the demo. Quiz scores left the docs.
+- **"GitHub redirects old links, so why change them?"** The old name is free for anyone to take. If its new owner makes a repo with the same name, the redirect ends and our links lead to a stranger's code.
+- **"Why a note and not an alert?"** An alert is read out at once by a screen reader. Nothing has gone wrong yet, so the box has the role `note`.
+- **"Why is the text fixed and not a setting?"** A setting would need a second value on the host and a test for both. The note goes in one edit when a mail domain is bought.
